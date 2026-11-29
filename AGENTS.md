@@ -1,7 +1,7 @@
 # AGENTS.md — Bracelet Builder
 
-- Versión: 0.3
-- Estado: organización, identificadores, permisos, reglas y flujo de trabajo aprobados; configuración técnica pendiente.
+- Versión: 0.4
+- Estado: organización, identificadores, permisos, reglas y flujo de trabajo aprobados; configuración técnica aprobada y archivos creados; validación operativa pendiente.
 
 ## Fuentes de referencia
 
@@ -102,7 +102,16 @@ La aplicación técnica de protecciones de rama y validaciones automáticas qued
 
 ## Pendientes de aprobación
 
-- Configuración técnica de agentes en Codex y archivos individuales.
 - Mecanismos técnicos de aplicación de permisos y revisión independiente.
 
-Este documento registra instrucciones y roles aprobados; no configura ni activa agentes ejecutables.
+## Configuración técnica aprobada de Codex
+
+- Configuración general: .codex/config.toml.
+- Once agentes individuales en .codex/agents/ mediante archivos TOML.
+- max_threads = 3; max_depth = 1.
+- Instrucciones en inglés; modelo heredado de la sesión principal.
+- Orquestación centralizada y delegación bajo demanda desde la sesión principal.
+- Sandbox workspace-write para AG-001 a AG-010; read-only para AG-011.
+- Los límites de escritura por directorio son instrucciones, no aislamiento técnico garantizado por workspace-write.
+- Pendiente verificar compatibilidad con la versión instalada de Codex, reconocimiento de agentes, delegación, permisos y revisión independiente.
+
