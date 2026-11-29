@@ -1,7 +1,7 @@
 # Design System — Bracelet Builder
 
-- Versión: 0.3
-- Estado: dirección visual, tema, tipografía, distribución de escritorio y dispositivos aprobados; especificaciones pendientes.
+- Versión: 0.4
+- Estado: dirección visual, layouts, paleta, tokens y componentes iniciales aprobados; detalles pendientes.
 
 ## DS-001 — Dirección visual
 
@@ -56,13 +56,56 @@ Desktop, mobile y tablet tienen igual prioridad. Distribución adaptativa, contr
 
 Rotación, zoom y selección de piedras mediante controles táctiles.
 
+## DS-011 — Espaciado
+
+Escala aprobada: 4, 8, 12, 16, 24, 32, 48 y 64 px.
+
+## DS-012 — Border radius
+
+Escala aprobada: 4, 8, 12 y 16 px.
+
+## DS-013 — Escala tipográfica
+
+Fuente: Inter.
+
+| Token | Tamaño | Peso |
+|---|---|---|
+| Heading 1 | 32 px | 700 |
+| Heading 2 | 24 px | 600 |
+| Heading 3 | 20 px | 600 |
+| Body | 16 px | 400 |
+| Label | 14 px | 500 |
+| Caption | 12 px | 400 |
+
+## DS-014 — Componentes reutilizables
+
+- Button: variantes primaria y secundaria.
+- SizeSelector: selector de tamaño de muñeca.
+- DiameterSelector: selector de diámetro.
+- MaterialCard: tarjeta de material.
+- PatternSelector: selector de patrones.
+
+Las selecciones y materiales ilustrativos de los ejemplos no son valores predeterminados aprobados.
+
+## DS-015 — Área táctil
+
+Mínimo 44 × 44 px.
+
+## DS-016 — Animaciones
+
+Duración de animaciones de interfaz: 150–250 ms.
+
+## DS-017 — Accesibilidad
+
+Objetivo: WCAG 2.2 nivel AA.
+
 ## Decisiones pendientes
 
-- Escala tipográfica, pesos y tamaños de Inter e identidad de marca.
-- Tokens adicionales, dimensiones, espaciado y componentes reutilizables.
-- Detalles de gestos, interacciones, animaciones y accesibilidad.
+- Identidad de marca y logotipo.
+- Dimensiones exactas de paneles, asignación específica de tokens y contratos de componentes.
+- Detalles de gestos e interacciones.
 - Presentación gráfica de piedras y accesorios.
-- Criterios de validación responsive.
+- Criterios y procedimientos de validación responsive y accesibilidad.
 
 ## Política obligatoria
 
