@@ -1,6 +1,6 @@
 # Design System — Bracelet Builder
 
-- Versión: 0.2
+- Versión: 0.3
 - Estado: dirección visual, tema, tipografía, distribución de escritorio y dispositivos aprobados; especificaciones pendientes.
 
 ## DS-001 — Dirección visual
@@ -9,7 +9,7 @@ El propietario aprueba el estilo Nike By You como referencia para una experienci
 
 ## DS-002 — Tema visual
 
-Negro y dorado. Los valores exactos de color quedan pendientes.
+Negro y dorado. Los valores exactos se registran en DS-007.
 
 ## DS-003 — Tipografía
 
@@ -17,7 +17,7 @@ Inter. Pesos, tamaños y escala tipográfica pendientes.
 
 ## DS-004 — Distribución de escritorio
 
-Visor central con dos paneles laterales. Contenido, dimensiones y comportamiento de paneles pendientes.
+Visor central con dos paneles laterales. Catálogo izquierdo, visor central y configuración derecha. Dimensiones exactas pendientes.
 
 ## DS-005 — Plataforma
 
@@ -25,15 +25,44 @@ Configurador 3D para web, accesible desde navegadores en desktop, mobile y table
 
 ## DS-006 — Prioridad de dispositivos
 
-Desktop, mobile y tablet tienen igual prioridad. La distribución adaptativa, controles táctiles, breakpoints y criterios de validación quedan pendientes de aprobación.
+Desktop, mobile y tablet tienen igual prioridad. Distribución adaptativa, controles táctiles y breakpoints aprobados en DS-008 a DS-010. Criterios de validación pendientes.
+
+## DS-007 — Paleta aprobada
+
+| Token | HEX |
+|---|---|
+| Background | #101010 |
+| Surface | #1C1C1C |
+| Surface elevated | #292929 |
+| Primary | #C6A66B |
+| Primary hover | #E3C48C |
+| Text primary | #F5F5F5 |
+| Text secondary | #A3A3A3 |
+| Border | #383838 |
+
+## DS-008 — Distribución responsive
+
+- Desktop: catálogo izquierdo, visor central y configuración derecha.
+- Tablet: visor superior y paneles inferiores.
+- Mobile: visor superior y pestañas inferiores.
+
+## DS-009 — Breakpoints
+
+- Mobile: 0–767 px.
+- Tablet: 768–1023 px.
+- Desktop: desde 1024 px.
+
+## DS-010 — Controles táctiles
+
+Rotación, zoom y selección de piedras mediante controles táctiles.
 
 ## Decisiones pendientes
 
-- Distribución de la interfaz en mobile y tablet, detalles de escritorio y comportamiento responsive.
-- Valores exactos de la paleta, escala tipográfica e identidad de marca.
-- Design tokens y componentes reutilizables.
-- Interacciones, animaciones y accesibilidad.
+- Escala tipográfica, pesos y tamaños de Inter e identidad de marca.
+- Tokens adicionales, dimensiones, espaciado y componentes reutilizables.
+- Detalles de gestos, interacciones, animaciones y accesibilidad.
 - Presentación gráfica de piedras y accesorios.
+- Criterios de validación responsive.
 
 ## Política obligatoria
 
