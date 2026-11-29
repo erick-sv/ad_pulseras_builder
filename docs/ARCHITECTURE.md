@@ -1,7 +1,7 @@
 # Architecture — Bracelet Builder
 
-- Versión: 0.3
-- Estado: decisiones tecnológicas y arquitectura modular por capas y estructura de directorios aprobadas; detalles internos pendientes.
+- Versión: 0.4
+- Estado: decisiones tecnológicas y arquitectura modular por capas y estructura de directorios y principios arquitectónicos aprobados; detalles internos pendientes.
 - Referencias: REQUIREMENTS.md, DOMAIN_RULES.md.
 
 ## ADR-001 — Aplicación independiente
@@ -33,7 +33,7 @@ Aprobado por el propietario: desarrollar el simulador como aplicación independi
 
 Aprobada por el propietario. La aplicación se organiza en Presentation Layer (interfaz React, SCSS Modules y drag and drop), Application Layer (estado y operaciones con Zustand), Domain Engine (reglas, dimensiones, validaciones y patrones en TypeScript), 3D Engine (geometría, materiales, iluminación y renderizado con Three.js, React Three Fiber y Drei), y Assets & Catalog (texturas, modelos y datos de materiales). El dominio se puede desarrollar y probar independientemente de la representación gráfica.
 
-Los diez principios arquitectónicos propuestos (AP-001 a AP-010) no han sido aprobados como conjunto. POL-001 sigue siendo obligatoria por su aprobación previa en REQUIREMENTS.md.
+Los principios arquitectónicos aprobados se registran en ADR-005.
 
 ## ADR-004 — Estructura de directorios
 
@@ -75,10 +75,24 @@ ad_pulseras_builder/
 
 Los nombres de archivos internos, subdirectorios adicionales, distribución de agentes y momento de creación de carpetas quedan pendientes de aprobación específica.
 
+## ADR-005 — Principios arquitectónicos
+
+Aprobados por el propietario:
+
+- AP-001 — Separación de responsabilidades: cada capa y módulo tendrá una responsabilidad claramente delimitada.
+- AP-002 — Dominio independiente: el dominio no dependerá de React, Zustand ni Three.js.
+- AP-003 — Single Source of Truth: Zustand será la única fuente de verdad de la configuración activa de la pulsera.
+- AP-004 — Motor 3D independiente del negocio: el motor gráfico representa la configuración, pero no determina su validez comercial o física.
+- AP-005 — Interfaz sin lógica de negocio: los componentes visuales delegarán las reglas de fabricación al dominio.
+- AP-006 — TypeScript estricto: utilizar strict mode.
+- AP-007 — Domain Testing: todas las reglas de negocio deberán contar con pruebas unitarias.
+- AP-008 — Buenas prácticas de ingeniería: aplicar SOLID, DRY, KISS y YAGNI, evitando abstracciones innecesarias.
+- AP-009 — Trazabilidad arquitectónica: documentar las decisiones arquitectónicas mediante ADRs.
+- AP-010 — No asumir: cumplimiento obligatorio de POL-001 por todos los agentes.
+
 ## Decisiones pendientes
 
 - Detalles de responsabilidades y dependencias entre módulos.
-- Aprobación de los principios arquitectónicos propuestos.
 - Detalle de subdirectorios internos y contratos de datos.
 - Versiones de Node.js y dependencias.
 - Gestión del catálogo, modelos y texturas.
