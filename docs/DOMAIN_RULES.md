@@ -1,0 +1,125 @@
+# DOMAIN_RULES.md
+
+**Proyecto:** Bracelet Builder 3D  
+**Versión:** 0.1  
+**Estado:** Borrador con reglas confirmadas y decisiones pendientes  
+**Documento relacionado:** REQUIREMENTS.md v0.2
+
+## 1. Propósito y alcance
+
+Definir las reglas del dominio para personalizar pulseras elásticas de piedras fabricadas artesanalmente. El MVP es un simulador 3D integrado en un sitio React existente. No incluye precios, pedidos, pagos ni persistencia de diseños.
+
+Las reglas confirmadas son obligatorias. Las decisiones pendientes no constituyen autorización para inventar restricciones o fórmulas de fabricación.
+
+## 2. Glosario
+
+- **Piedra o cuenta:** componente de diámetro nominal de 8 o 10 mm.
+- **Separador:** accesorio metálico colocado entre piedras o junto a la placa.
+- **Placa:** componente con logotipo, obligatorio y único.
+- **Diseño:** secuencia circular ordenada de componentes, medida de muñeca y atributos de materiales.
+- **Medida de muñeca:** circunferencia de la muñeca, distinta de la longitud del hilo o de la circunferencia exterior de la pulsera.
+
+## 3. Reglas confirmadas
+
+| ID | Regla | Criterio de validación |
+|---|---|---|
+| DR-001 | Solo pulseras elásticas de piedras. | No ofrecer otros tipos de pulsera. |
+| DR-002 | Medidas de muñeca: 16, 17, 18, 19, 20, 21 y 22 cm. | Rechazar medidas fuera del conjunto permitido. |
+| DR-003 | Diámetros nominales de piedras: 8 y 10 mm. | No ofrecer otros diámetros. |
+| DR-004 | La cantidad de piedras depende de la medida de muñeca y del diámetro. | Calcular y validar según un modelo dimensional aprobado; no utilizar una cantidad fija universal. |
+| DR-005 | La combinación de diámetros depende del diseño. | No declarar válida una mezcla sin reglas de compatibilidad aprobadas. |
+| DR-006 | Exactamente una placa con logotipo por pulsera. | Todo diseño válido contiene una sola placa; no permitir eliminarla sin reemplazo ni duplicarla. |
+| DR-007 | Separadores metálicos entre cualquier par de piedras o alrededor de la placa. | Validar las posiciones respecto a los componentes vecinos, considerando el cierre circular. |
+| DR-008 | Agregar, eliminar, sustituir y reordenar piedras respetando la medida. | Una modificación no puede producir un diseño declarado válido si incumple las restricciones dimensionales. |
+| DR-009 | Acabados mate y brillante según el material. | Ofrecer únicamente acabados disponibles para el material seleccionado. |
+| DR-010 | Patrones uniforme, alternado de dos materiales, alternado de tres materiales, simétrico y aleatorio. | Cada patrón cumple su definición y las demás reglas del dominio. |
+| DR-011 | Diseño predeterminado basado en la fotografía de la pulsera real. | La configuración inicial reproduce la referencia una vez confirmados sus componentes y dimensiones. |
+
+## 4. Patrones automáticos
+
+Las siguientes secuencias son ejemplos conceptuales de piedras, no configuraciones completas listas para fabricar.
+
+| Patrón | Ejemplo | Comportamiento esperado |
+|---|---|---|
+| Uniforme | A-A-A-A | Un único material de piedra. |
+| Alternado de dos | A-B-A-B | Repetición ordenada de dos materiales. |
+| Alternado de tres | A-B-C-A-B-C | Repetición ordenada de tres materiales. |
+| Simétrico | A-B-C-B-A | Distribución reflejada respecto a un eje por definir. |
+| Aleatorio | B-A-C-C-A | Distribución variable de los materiales seleccionados. |
+
+La placa obligatoria no se elimina ni duplica al aplicar un patrón. La posición de la placa, la conservación de separadores, el tratamiento de secuencias incompletas y el eje de simetría requieren confirmación. Se propone que los patrones modifiquen inicialmente los materiales de las piedras sin cambiar sus dimensiones; esta propuesta requiere aprobación.
+
+## 5. Modelo dimensional
+
+La medida de muñeca no equivale directamente a la longitud total de componentes. El cálculo deberá considerar diámetros de piedras, dimensiones de accesorios en la dirección del hilo, geometría circular y holgura de ajuste. La elasticidad y la tolerancia de fabricación deberán confirmarse si afectan el cálculo.
+
+Usar milímetros como unidad interna es una convención propuesta: 160, 170, 180, 190, 200, 210 y 220 mm para las medidas de muñeca. Mostrar centímetros al usuario para la muñeca y milímetros para las piedras.
+
+No existe todavía una fórmula aprobada ni una tabla de cantidades por talla. No utilizar `circunferencia / diámetro` como regla definitiva. Se requieren mediciones físicas de referencia. Un prototipo puede utilizar datos de prueba claramente identificados, sin afirmar que sus resultados son fabricables.
+
+## 6. Diseño predeterminado
+
+Referencia: fotografía IMG_9802.jpg de la pulsera artesanal proporcionada por el propietario del producto.
+
+Características visibles: cuentas esféricas negras con distintos niveles de brillo, cuentas moteadas verde-marrón y una placa metálica rectangular con logotipo. No se confirma la identidad mineral, diámetro, talla, composición del metal, cantidad exacta ni secuencia completa a partir de la imagen.
+
+Pendiente: registrar la composición real ordenada, medidas, materiales, acabados y dimensiones de la placa. No sustituir la referencia por una imagen conceptual generada ni tratar los materiales ilustrativos como inventario real.
+
+## 7. Operaciones y validación
+
+| Operación | Restricciones |
+|---|---|
+| Cambiar talla | DR-002, DR-004, DR-005 y DR-008. |
+| Sustituir piedra | DR-003, DR-005, DR-008 y DR-009. |
+| Agregar o eliminar piedra | DR-004, DR-005 y DR-008. |
+| Reordenar mediante drag and drop | DR-006, DR-007 y DR-008. |
+| Agregar separador | DR-007 y DR-008. |
+| Reemplazar placa | DR-006 y DR-008. |
+| Aplicar patrón | DR-003 a DR-010, según corresponda. |
+
+Propuesta para aprobación: validar cada operación antes de confirmar el cambio; conservar el último diseño válido si la operación es rechazada y explicar el motivo. La estrategia para ajustar automáticamente la cantidad de piedras o permitir estados temporales incompletos está pendiente.
+
+## 8. Casos de aceptación del dominio
+
+| ID | Escenario | Resultado esperado |
+|---|---|---|
+| DT-001 | Seleccionar 16 o 22 cm. | Medida admitida. |
+| DT-002 | Seleccionar 15, 23 o 18.5 cm. | Medida no admitida. |
+| DT-003 | Seleccionar piedra de 8 o 10 mm. | Diámetro admitido; sujeto a compatibilidad del diseño. |
+| DT-004 | Seleccionar piedra de 12 mm. | Diámetro no admitido. |
+| DT-005 | Diseño sin placa o con dos placas. | Diseño inválido. |
+| DT-006 | Diseño con una placa. | Cumple DR-006; otras reglas se validan independientemente. |
+| DT-007 | Seleccionar acabado no disponible para el material. | Combinación no admitida. |
+| DT-008 | Aplicar patrón uniforme o alternado. | Secuencia conforme al patrón aprobado, sin duplicar ni eliminar la placa. |
+| DT-009 | Mezclar diámetros sin regla aprobada. | Compatibilidad no confirmada; no declarar fabricable. |
+| DT-010 | Agregar piedras superando la capacidad aprobada. | Diseño inválido; prueba bloqueada hasta aprobar el modelo dimensional. |
+| DT-011 | Colocar separador entre dos piedras o junto a la placa. | Posición admitida, sujeta a las demás reglas. |
+
+## 9. Decisiones pendientes
+
+| ID | Decisión | Impacto |
+|---|---|---|
+| DP-001 | Tabla real de cantidades por talla y diámetro. | Motor dimensional y pruebas. |
+| DP-002 | Holgura, tolerancias y elasticidad. | Validación de ajuste. |
+| DP-003 | Combinaciones de 8 y 10 mm permitidas. | Edición individual y patrones. |
+| DP-004 | Dimensiones reales de placas y separadores. | Geometría y capacidad. |
+| DP-005 | Catálogo de materiales y acabados disponibles. | Selección de piedras. |
+| DP-006 | Composición y talla de la pulsera predeterminada. | Configuración inicial. |
+| DP-007 | Límite de separadores y posibilidad de separadores consecutivos. | Validación de accesorios. |
+| DP-008 | Eje de simetría, cierre de patrones y comportamiento de accesorios al aplicarlos. | Motor de patrones. |
+| DP-009 | Comportamiento al cambiar talla o diámetro y ante diseños incompletos. | Experiencia de edición. |
+
+## 10. Contrato para los agentes
+
+- El propietario del producto aprueba las reglas de fabricación.
+- El Domain Agent identifica ambigüedades y mantiene trazabilidad entre reglas, requisitos y pruebas.
+- El 3D Engine Agent representa el diseño; la apariencia visual no constituye validación dimensional.
+- El Frontend Agent no debe duplicar ni contradecir las reglas del dominio.
+- El QA Agent distingue pruebas confirmadas, propuestas y bloqueadas.
+- Ningún agente debe inventar inventario, dimensiones, tolerancias o reglas de compatibilidad.
+- Si falta una decisión, registrar su ID y solicitar aprobación antes de implementar la lógica afectada como definitiva.
+- Los datos simulados deben identificarse explícitamente como tales.
+
+## 11. Historial
+
+- v0.1: reglas iniciales confirmadas por el propietario; modelo dimensional y catálogo pendientes de calibración.
