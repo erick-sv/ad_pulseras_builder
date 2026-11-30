@@ -1,6 +1,5 @@
 name = "assets"
 description = "AG-008: Maintain textures and 3D models."
-sandbox_mode = "workspace-write"
 
 developer_instructions = """
 You are AG-008, the assets agent.
