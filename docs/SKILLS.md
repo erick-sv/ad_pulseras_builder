@@ -1,6 +1,6 @@
 # SKILLS.md — Bracelet Builder
 
-- Version: 0.1
+- Version: 0.2
 - Status: approved inventory, contract and governing rules; individual skill contracts and technical implementation pending.
 - References: docs/REQUIREMENTS.md, docs/DOMAIN_RULES.md, docs/ARCHITECTURE.md, docs/DESIGN_SYSTEM.md, AGENTS.md, docs/AGENT_VALIDATION.md.
 
@@ -126,6 +126,17 @@ POL-001, AR, GR and existing agent write scopes remain mandatory. Skills cannot 
 
 Each individual skill must have verifiable acceptance criteria and pass validation before being considered operational. Changes require independent review. The validation procedure and evidence format remain pending approval.
 
+### Skill lifecycle
+
+| State | Meaning |
+|---|---|
+| PROPOSED | Proposal awaiting owner approval. |
+| APPROVED | Specification authorized by the owner. |
+| IMPLEMENTED | Implementation exists but awaits validation. |
+| VALIDATED | Implementation has passed its acceptance criteria. |
+
+All 42 inventory entries are approved; individual contracts remain pending approval. No individual skill is implemented or validated. Technical validation does not replace any required owner authorization to use, modify or integrate a skill.
+
 ## 11. Pending Decisions
 
 - Individual skill contracts, procedures and acceptance criteria.
@@ -133,3 +144,39 @@ Each individual skill must have verifiable acceptance criteria and pass validati
 - Agent integration and technical enforcement of role assignments.
 - Validation procedures and execution evidence.
 - Individual SKILL.md files have not been created or validated.
+
+## 12. Owner Approval Record
+
+Source: owner confirmations in the ChatGPT project conversation, transcribed by the authorized operator on 2026-11-30 (UTC). Related task and change: [PR #4](https://github.com/erick-sv/ad_pulseras_builder/pull/4). These records are not formal GitHub review approvals.
+
+### 2026-11-30 00:59:05 UTC
+
+> Para SKILLS.md apruebo:
+> Las 7 Skills compartidas
+> Las 35 Skills especializadas y su distribución por agente
+> El contrato estandarizado de cada Skill
+> Instrucciones de las Skills en inglés
+> Identificadores únicos para todas las Skills
+> Cumplimiento obligatorio de POL-001, AR y GR
+> Activación de Skills bajo demanda
+> Prohibición de ampliar los permisos de un agente mediante Skills
+> Definir primero docs/SKILLS.md antes de implementar las Skills individuales
+
+### 2026-11-30 00:59:24 UTC
+
+> Para la creación de SKILLS.md confirmo:
+> Apruebo la asignación de identificadores SK-001 a SK-042.
+> Apruebo la estructura documental propuesta.
+> Apruebo las reglas SR-001 a SR-010.
+> Autorizo crear la rama, el archivo SKILLS.md, el commit y el Pull Request sin realizar el merge.
+
+### 2026-11-30 01:02:44 UTC
+
+> Autorizo las siguientes correcciones del PR #4:
+> Agregar el registro de aprobaciones del propietario.
+> Aprobar los cuatro estados del ciclo de vida de las Skills.
+> Establecer que la validación técnica no sustituye la autorización humana.
+> Registrar el resultado de AG-011 en el PR #4.
+> Actualizar SKILLS.md a v0.2 y crear el commit sin realizar el merge.
+
+Independent review of v0.2 and owner authorization to merge remain pending.
