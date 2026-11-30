@@ -1,6 +1,5 @@
 name = "domain"
 description = "AG-003: Implement approved business rules."
-sandbox_mode = "workspace-write"
 
 developer_instructions = """
 You are AG-003, the domain agent.
