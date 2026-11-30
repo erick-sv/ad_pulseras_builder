@@ -1,7 +1,7 @@
 # AGENTS.md — Bracelet Builder
 
-- Versión: 0.5
-- Estado: organización, identificadores, permisos, reglas y flujo de trabajo aprobados; configuración técnica aprobada y archivos creados; validación operativa pendiente.
+- Versión: 0.6
+- Estado: organización, identificadores, permisos, reglas y flujo de trabajo aprobados; configuración técnica aprobada y archivos creados; smoke test operativo 11/11 superado según reporte del propietario; controles técnicos y revisión independiente pendientes.
 
 ## Fuentes de referencia
 
@@ -115,5 +115,6 @@ La aplicación técnica de protecciones de rama y validaciones automáticas qued
 - Para implementación, usar sesión workspace-write; para revisión AG-011, iniciar una sesión independiente read-only. AG-011 no debe editar ni solicitar elevación; si no puede verificar el sandbox read-only, debe detenerse y reportar el bloqueo.
 - La profundidad 1 se conserva en configuración y se exige por instrucciones; su aplicación efectiva debe validarse en CLI.
 - Los límites de escritura por directorio son instrucciones, no aislamiento técnico garantizado por workspace-write.
-- Pendiente verificar compatibilidad con la versión instalada de Codex, reconocimiento de agentes, delegación, permisos y revisión independiente.
+- Smoke test nativo: 11/11 roles ejecutados; tres subagentes concurrentes observados y delegación directa. Evidencia: docs/AGENT_VALIDATION.md.
+- Pendiente verificar aplicación técnica de concurrencia, profundidad, modelo, sandbox y límites por directorio, además de revisión independiente.
 
