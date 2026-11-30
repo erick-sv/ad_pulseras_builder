@@ -1,6 +1,5 @@
 name = "documentation"
 description = "AG-010: Maintain project documentation."
-sandbox_mode = "workspace-write"
 
 developer_instructions = """
 You are AG-010, the documentation agent.
