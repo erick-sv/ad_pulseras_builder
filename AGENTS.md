@@ -1,7 +1,7 @@
 # AGENTS.md — Bracelet Builder
 
-- Versión: 0.2
-- Estado: organización, identificadores, permisos, reglas y flujo de trabajo aprobados; configuración técnica pendiente.
+- Versión: 0.4
+- Estado: organización, identificadores, permisos, reglas y flujo de trabajo aprobados; configuración técnica aprobada y archivos creados; validación operativa pendiente.
 
 ## Fuentes de referencia
 
@@ -79,11 +79,39 @@ Todos pueden consultar el repositorio completo. Las modificaciones de especifica
 
 Si un agente encuentra un error, debe reportarlo y devolver la tarea al responsable correspondiente. No puede resolver ambigüedades de negocio por iniciativa propia.
 
+## Responsabilidades operativas aprobadas
+
+- Architect Agent (AG-002): archivos de configuración raíz, incluidos package.json, tsconfig.json, vite.config.ts, ESLint y Prettier. AR-005 sigue vigente.
+- Orchestrator Agent (AG-001): planes de trabajo en docs/plans/.
+- Reportes de agentes: en el Pull Request correspondiente.
+
+## Reglas de Git aprobadas
+
+- GR-001 — Proteger main: no permitir cambios directos.
+- GR-002 — Ramas por tarea: crear una rama por tarea aprobada.
+- GR-003 — Convenciones de ramas: main, feature/*, fix/*, refactor/*, docs/*, test/* y chore/*.
+- GR-004 — Conventional Commits: utilizar mensajes estandarizados.
+- GR-005 — Pull Requests obligatorios: todos los cambios pasan por PR.
+- GR-006 — Validaciones automáticas: ejecutar lint, type checking, build y pruebas correspondientes antes de integrar.
+- GR-007 — Code Review obligatorio: revisión independiente antes de integrar.
+- GR-008 — Aprobación humana: integrar únicamente con autorización del propietario.
+- GR-009 — Prohibir operaciones destructivas: no ejecutar force push ni eliminar ramas sin autorización.
+- GR-010 — Trazabilidad: relacionar cada PR con su tarea o requerimiento.
+
+La aplicación técnica de protecciones de rama y validaciones automáticas queda pendiente.
+
 ## Pendientes de aprobación
 
-- Configuración técnica de agentes en Codex y archivos individuales.
-- Estrategia de ramas, commits y pull requests.
-- Responsabilidad sobre archivos raíz de configuración y ubicación exacta de planes y reportes.
 - Mecanismos técnicos de aplicación de permisos y revisión independiente.
 
-Este documento registra instrucciones y roles aprobados; no configura ni activa agentes ejecutables.
+## Configuración técnica aprobada de Codex
+
+- Configuración general: .codex/config.toml.
+- Once agentes individuales en .codex/agents/ mediante archivos TOML.
+- max_threads = 3; max_depth = 1.
+- Instrucciones en inglés; modelo heredado de la sesión principal.
+- Orquestación centralizada y delegación bajo demanda desde la sesión principal.
+- Sandbox workspace-write para AG-001 a AG-010; read-only para AG-011.
+- Los límites de escritura por directorio son instrucciones, no aislamiento técnico garantizado por workspace-write.
+- Pendiente verificar compatibilidad con la versión instalada de Codex, reconocimiento de agentes, delegación, permisos y revisión independiente.
+
