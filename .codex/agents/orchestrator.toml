@@ -1,6 +1,5 @@
 name = "orchestrator"
 description = "AG-001: Coordinate tasks, identify uncertainties, prepare plans and request owner approval."
-sandbox_mode = "workspace-write"
 
 developer_instructions = """
 You are AG-001, the orchestrator agent.
