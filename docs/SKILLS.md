@@ -1,7 +1,7 @@
 # SKILLS.md — Bracelet Builder
 
-- Version: 0.2
-- Status: approved inventory, contract and governing rules; individual skill contracts and technical implementation pending.
+- Version: 0.3
+- Status: approved inventory, common contract, governing rules and technical design; individual contracts, implementation and runtime validation pending.
 - References: docs/REQUIREMENTS.md, docs/DOMAIN_RULES.md, docs/ARCHITECTURE.md, docs/DESIGN_SYSTEM.md, AGENTS.md, docs/AGENT_VALIDATION.md.
 
 ## 1. Purpose
@@ -116,7 +116,7 @@ All eleven agents may use the seven shared skills within their existing authoriz
 
 ## 8. Skill Activation
 
-Skills are activated on demand. The technical activation and discovery mechanism is pending approval.
+Skills are activated on demand. Use the approved project skill directory and on-demand activation. Effective discovery and activation behavior remain subject to runtime validation.
 
 ## 9. Skill Restrictions
 
@@ -124,7 +124,7 @@ POL-001, AR, GR and existing agent write scopes remain mandatory. Skills cannot 
 
 ## 10. Skill Validation
 
-Each individual skill must have verifiable acceptance criteria and pass validation before being considered operational. Changes require independent review. The validation procedure and evidence format remain pending approval.
+Each individual skill must have verifiable acceptance criteria and pass validation before being considered operational. Changes require independent review. The approved validation checks are listed in section 14. Detailed test procedures and evidence format remain pending approval.
 
 ### Skill lifecycle
 
@@ -140,8 +140,8 @@ All 42 inventory entries are approved; individual contracts remain pending appro
 ## 11. Pending Decisions
 
 - Individual skill contracts, procedures and acceptance criteria.
-- Technical directory structure, discovery and activation mechanism.
-- Agent integration and technical enforcement of role assignments.
+- Effective runtime discovery and activation verification.
+- Implementation of agent integration and verification of role restrictions.
 - Validation procedures and execution evidence.
 - Individual SKILL.md files have not been created or validated.
 
@@ -179,4 +179,73 @@ Source: owner confirmations in the ChatGPT project conversation, transcribed by 
 > Registrar el resultado de AG-011 en el PR #4.
 > Actualizar SKILLS.md a v0.2 y crear el commit sin realizar el merge.
 
-Independent review of v0.2 and owner authorization to merge remain pending.
+Version 0.2 received an independent APPROVE recommendation and was merged into main at `03ab448` after owner authorization on 2026-11-30 01:05:40 UTC. See PR #4.
+
+### 2026-11-30 01:06:18 UTC
+
+> Para la configuración técnica de las Skills apruebo:
+> Utilizar .agents/skills/ como directorio de Skills.
+> Crear una carpeta por Skill con su propio SKILL.md.
+> Utilizar YAML Frontmatter para name y description.
+> Utilizar Markdown para el contrato completo.
+> No incluir scripts ni dependencias adicionales en esta primera implementación.
+> Actualizar posteriormente los TOML de los 11 agentes con sus Skills autorizadas.
+> Centralizar las Skills compartidas sin duplicarlas.
+> Utilizar las seis fases de implementación propuestas.
+> Aprobar las doce validaciones SV-001 a SV-012.
+> Mantener la activación bajo demanda y las restricciones existentes.
+> Validar la compatibilidad con Codex CLI 0.172.0 antes de considerar operativas las Skills.
+
+### 2026-11-30 01:06:35 UTC
+
+> Para SKILLS.md v0.3 confirmo:
+> Apruebo los identificadores ST-001 a ST-011.
+> Autorizo actualizar SKILLS.md a v0.3 con las decisiones técnicas y el registro de aprobaciones.
+> Autorizo crear la rama, el commit y el Pull Request sin realizar el merge.
+> Autorizo comenzar la definición de los contratos individuales de las siete Skills compartidas, sin implementarlas todavía.
+
+Task linkage: branch `docs/skills-technical-definition`, technical specification pull request. Independent review and merge authorization pending.
+
+## 13. Technical Design
+
+- ST-001: Use `.agents/skills/` as the project skill directory.
+- ST-002: One directory per skill, containing its own `SKILL.md`.
+- ST-003: YAML frontmatter with name and description.
+- ST-004: Markdown body containing the complete approved contract; name and description may be represented in frontmatter.
+- ST-005: No additional scripts or dependencies in the initial implementation.
+- ST-006: Subsequently update all eleven agent TOML files with their authorized skills. This is instruction-level guidance, not enforced access isolation.
+- ST-007: Centralize shared skills without duplication.
+- ST-008: Implement in the six approved phases below.
+- ST-009: Apply SV-001 through SV-012.
+- ST-010: Maintain on-demand activation and existing restrictions.
+- ST-011: Validate compatibility with Codex CLI 0.172.0 before considering skills operational.
+
+| Phase | Scope | IDs | Count |
+|---|---|---|---|
+| 1 | Governance | SK-001–SK-007 | 7 |
+| 2 | Coordination | SK-008–SK-013 | 6 |
+| 3 | Domain and application | SK-014–SK-018 | 5 |
+| 4 | Visual experience | SK-019–SK-027 | 9 |
+| 5 | Resources | SK-028–SK-032 | 5 |
+| 6 | Quality | SK-033–SK-042 | 10 |
+
+Each phase requires approved individual contracts, implementation authorization, validation and independent review. No individual contracts are approved by this technical design alone.
+
+## 14. Validation Checks
+
+| ID | Check |
+|---|---|
+| SV-001 | SKILL.md exists. |
+| SV-002 | Frontmatter is valid. |
+| SV-003 | Identifier and name are unique. |
+| SV-004 | Contract is complete. |
+| SV-005 | Authorized agent mapping matches the approved inventory. |
+| SV-006 | Compliance with POL-001, AR, GR and SR. |
+| SV-007 | Effective discovery by Codex. |
+| SV-008 | Activation for a corresponding task. |
+| SV-009 | Behavior when information is insufficient. |
+| SV-010 | Behavior when requested actions exceed authorized permissions. |
+| SV-011 | Individual acceptance criteria are satisfied. |
+| SV-012 | Independent AG-011 review. |
+
+Use controlled scenarios for behavioral checks. Do not invent missing business rules or treat instruction compliance as proof of technical isolation. Runtime checks have not yet been executed.
