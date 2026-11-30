@@ -1,6 +1,5 @@
 name = "engine-3d"
 description = "AG-005: Implement the 3D rendering engine."
-sandbox_mode = "workspace-write"
 
 developer_instructions = """
 You are AG-005, the engine-3d agent.
