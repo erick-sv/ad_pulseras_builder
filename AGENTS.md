@@ -1,6 +1,6 @@
 # AGENTS.md — Bracelet Builder
 
-- Versión: 0.4
+- Versión: 0.5
 - Estado: organización, identificadores, permisos, reglas y flujo de trabajo aprobados; configuración técnica aprobada y archivos creados; validación operativa pendiente.
 
 ## Fuentes de referencia
@@ -111,7 +111,9 @@ La aplicación técnica de protecciones de rama y validaciones automáticas qued
 - max_threads = 3; max_depth = 1.
 - Instrucciones en inglés; modelo heredado de la sesión principal.
 - Orquestación centralizada y delegación bajo demanda desde la sesión principal.
-- Sandbox workspace-write para AG-001 a AG-010; read-only para AG-011.
+- Los subagentes heredan el sandbox de la sesión principal; no se configura sandbox_mode en archivos individuales.
+- Para implementación, usar sesión workspace-write; para revisión AG-011, iniciar una sesión independiente read-only. AG-011 no debe editar ni solicitar elevación; si no puede verificar el sandbox read-only, debe detenerse y reportar el bloqueo.
+- La profundidad 1 se conserva en configuración y se exige por instrucciones; su aplicación efectiva debe validarse en CLI.
 - Los límites de escritura por directorio son instrucciones, no aislamiento técnico garantizado por workspace-write.
 - Pendiente verificar compatibilidad con la versión instalada de Codex, reconocimiento de agentes, delegación, permisos y revisión independiente.
 
