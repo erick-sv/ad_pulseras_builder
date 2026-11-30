@@ -1,6 +1,5 @@
 name = "frontend"
 description = "AG-006: Implement UI and approved design system."
-sandbox_mode = "workspace-write"
 
 developer_instructions = """
 You are AG-006, the frontend agent.

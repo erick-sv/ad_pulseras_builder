@@ -1,6 +1,5 @@
 name = "catalog"
 description = "AG-007: Maintain approved material catalog data."
-sandbox_mode = "workspace-write"
 
 developer_instructions = """
 You are AG-007, the catalog agent.

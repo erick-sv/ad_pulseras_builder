@@ -1,6 +1,5 @@
 name = "qa"
 description = "AG-009: Create and execute automated tests."
-sandbox_mode = "workspace-write"
 
 developer_instructions = """
 You are AG-009, the qa agent.

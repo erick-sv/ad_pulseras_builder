@@ -1,6 +1,5 @@
 name = "application"
 description = "AG-004: Implement state management and use cases."
-sandbox_mode = "workspace-write"
 
 developer_instructions = """
 You are AG-004, the application agent.
