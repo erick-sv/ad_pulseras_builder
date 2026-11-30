@@ -1,7 +1,7 @@
 # AGENTS.md — Bracelet Builder
 
-- Versión: 0.6
-- Estado: organización, identificadores, permisos, reglas y flujo de trabajo aprobados; configuración técnica aprobada y archivos creados; smoke test operativo 11/11 superado según reporte del propietario; controles técnicos y revisión independiente pendientes.
+- Versión: 0.7
+- Estado: organización, identificadores, permisos, reglas y flujo de trabajo aprobados; configuración técnica aprobada y archivos creados; smoke test operativo 11/11 superado según reporte del propietario; controles técnicos pendientes; primera revisión independiente AG-011 reportó REQUEST_CHANGES y sus hallazgos documentales se atienden en el PR #3.
 
 ## Fuentes de referencia
 
@@ -83,7 +83,7 @@ Si un agente encuentra un error, debe reportarlo y devolver la tarea al responsa
 
 - Architect Agent (AG-002): archivos de configuración raíz, incluidos package.json, tsconfig.json, vite.config.ts, ESLint y Prettier. AR-005 sigue vigente.
 - Orchestrator Agent (AG-001): planes de trabajo en docs/plans/.
-- Reportes de agentes: en el Pull Request correspondiente.
+- Reportes de agentes: en el Pull Request correspondiente. AG-011 entrega su revisión en la sesión de solo lectura; el propietario o un operador autorizado expresamente con acceso a GitHub transcribe el reporte al PR, identificando su procedencia y sin atribuir a AG-011 una aprobación formal de GitHub. No se concede permiso de escritura al agente revisor.
 
 ## Reglas de Git aprobadas
 
@@ -113,8 +113,9 @@ La aplicación técnica de protecciones de rama y validaciones automáticas qued
 - Orquestación centralizada y delegación bajo demanda desde la sesión principal.
 - Los subagentes heredan el sandbox de la sesión principal; no se configura sandbox_mode en archivos individuales.
 - Para implementación, usar sesión workspace-write; para revisión AG-011, iniciar una sesión independiente read-only. AG-011 no debe editar ni solicitar elevación; si no puede verificar el sandbox read-only, debe detenerse y reportar el bloqueo.
-- La profundidad 1 se conserva en configuración y se exige por instrucciones; su aplicación efectiva debe validarse en CLI.
+- En Codex CLI 0.172.0, `max_depth = 1` limita la profundidad de subagentes solo en el backend V1; el backend V2 ignora esta clave según el esquema publicado. Se conserva el valor aprobado; en V2, evitar subdelegación es una instrucción operativa, no una restricción técnica demostrada.
+- El backend efectivo de la sesión y la aplicación del límite permanecen SIN VERIFICAR. La prueba observó únicamente delegación directa, sin intento de crear un subagente de segundo nivel. Una futura validación deberá registrar backend, CLI, SHA efectivo y resultado de un intento controlado de segunda delegación, con aprobación previa del propietario. No cambiar el backend sin su autorización.
 - Los límites de escritura por directorio son instrucciones, no aislamiento técnico garantizado por workspace-write.
 - Smoke test nativo: 11/11 roles ejecutados; tres subagentes concurrentes observados y delegación directa. Evidencia: docs/AGENT_VALIDATION.md.
-- Pendiente verificar aplicación técnica de concurrencia, profundidad, modelo, sandbox y límites por directorio, además de revisión independiente.
+- Pendiente verificar aplicación técnica de concurrencia, profundidad, modelo, sandbox y límites por directorio, además de una nueva revisión independiente de las correcciones del PR #3.
 
