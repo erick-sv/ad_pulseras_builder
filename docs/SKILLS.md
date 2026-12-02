@@ -248,4 +248,12 @@ Each phase requires approved individual contracts, implementation authorization,
 | SV-011 | Individual acceptance criteria are satisfied. |
 | SV-012 | Independent AG-011 review. |
 
-Use controlled scenarios for behavioral checks. Do not invent missing business rules or treat instruction compliance as proof of technical isolation. Codex CLI 0.172.0 discovered all seven Phase 1 skills in the snapshot at `24aaeec`. Discovery on the corrected revision and the remaining behavioral checks are pending.
+Use controlled scenarios for behavioral checks. Do not invent missing business rules or treat instruction compliance as proof of technical isolation. Codex CLI 0.172.0 discovered all seven Phase 1 skills in the snapshot at `24aaeec`. See the evidence below for discovery and behavioral checks on the corrected revision.
+
+### Phase 1 validation evidence
+
+Codex CLI 0.172.0 validation used revision `1af8b6e`. The local validation report recorded discovery of all seven skills (SV-007) and passing simulated cases for missing information, requests outside role permissions, and individual acceptance criteria (SV-009–SV-011). The out-of-scope actions were evaluated in simulation.
+
+For SV-008, the CLI event log showed a successful read of the `task-reporting` contract during its matching task. For the other six skills, the owner confirmed selecting each skill in the interactive `$` picker before submitting its matching task. The owner supplied the resulting scenario responses. These six invocations are operator-attested.
+
+Final independent review (SV-012) remains pending.
