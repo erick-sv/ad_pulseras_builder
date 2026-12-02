@@ -1,7 +1,7 @@
 # SKILLS.md — Bracelet Builder
 
 - Version: 0.3
-- Status: approved inventory, common contract, governing rules and technical design; individual contracts, implementation and runtime validation pending.
+- Status: approved inventory, common contract, governing rules and technical design; Phase 1 implemented in PR #6 and awaiting full validation and independent review; later phases pending.
 - References: docs/REQUIREMENTS.md, docs/DOMAIN_RULES.md, docs/ARCHITECTURE.md, docs/DESIGN_SYSTEM.md, AGENTS.md, docs/AGENT_VALIDATION.md.
 
 ## 1. Purpose
@@ -42,7 +42,7 @@ Define reusable procedures for the approved specialized agents.
 | Failure Handling | Behavior on failure |
 | References | Governing documentation |
 
-Individual field values and procedures remain pending approval.
+Individual field values and procedures for phases 2–6 remain pending approval.
 
 ## 5. Shared Skills
 
@@ -135,7 +135,7 @@ Each individual skill must have verifiable acceptance criteria and pass validati
 | IMPLEMENTED | Implementation exists but awaits validation. |
 | VALIDATED | Implementation has passed its acceptance criteria. |
 
-All 42 inventory entries are approved; individual contracts remain pending approval. No individual skill is implemented or validated. Technical validation does not replace any required owner authorization to use, modify or integrate a skill.
+All 42 inventory entries are approved. Phase 1 (SK-001–SK-007) is implemented in [PR #6](https://github.com/erick-sv/ad_pulseras_builder/pull/6) and awaits full validation. The owner approved the Phase 1 contracts and authorized implementation in the project conversation on 2026-12-02, before the initial implementation commit `24aaeec`. The original confirmation is private and its chronology remains pending independent verification. Individual contracts and implementation for phases 2–6 remain pending. Technical validation does not replace any required owner authorization to use, modify or integrate a skill.
 
 ## 11. Pending Decisions
 
@@ -143,7 +143,7 @@ All 42 inventory entries are approved; individual contracts remain pending appro
 - Effective runtime discovery and activation verification.
 - Implementation of agent integration and verification of role restrictions.
 - Validation procedures and execution evidence.
-- Individual SKILL.md files have not been created or validated.
+- Complete validation of Phase 1 SKILL.md files and define individual contracts for phases 2–6.
 
 ## 12. Owner Approval Record
 
@@ -204,7 +204,7 @@ Version 0.2 received an independent APPROVE recommendation and was merged into m
 > Autorizo crear la rama, el commit y el Pull Request sin realizar el merge.
 > Autorizo comenzar la definición de los contratos individuales de las siete Skills compartidas, sin implementarlas todavía.
 
-Task linkage: branch `docs/skills-technical-definition`, technical specification pull request. Independent review and merge authorization pending.
+Task linkage: branch `docs/skills-technical-definition`, technical specification [PR #5](https://github.com/erick-sv/ad_pulseras_builder/pull/5), merged into main.
 
 ## 13. Technical Design
 
@@ -248,4 +248,4 @@ Each phase requires approved individual contracts, implementation authorization,
 | SV-011 | Individual acceptance criteria are satisfied. |
 | SV-012 | Independent AG-011 review. |
 
-Use controlled scenarios for behavioral checks. Do not invent missing business rules or treat instruction compliance as proof of technical isolation. Runtime checks have not yet been executed.
+Use controlled scenarios for behavioral checks. Do not invent missing business rules or treat instruction compliance as proof of technical isolation. Codex CLI 0.172.0 discovered all seven Phase 1 skills in the snapshot at `24aaeec`. Discovery on the corrected revision and the remaining behavioral checks are pending.
