@@ -1,12 +1,15 @@
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
 import type { LogoPlate } from "../domain/replaceLogoPlate";
+import { BraceletViewer } from "../engine/BraceletViewer";
 
 const demoDimensions = [12, 8, 2] as const;
 const plates: readonly [LogoPlate, LogoPlate] = [
   { kind: "logo-plate", name: "Placa con logotipo A", dimensionsMm: demoDimensions },
   { kind: "logo-plate", name: "Placa con logotipo B", dimensionsMm: demoDimensions },
 ];
+
+const plateColors = { [plates[0].name]: "#C6A66B", [plates[1].name]: "#A8C2D6" };
 
 const braceletStore = createBraceletStore([
   { kind: "stone", name: "Cuenta de demostración" },
@@ -29,6 +32,7 @@ export function BraceletDemo() {
     <main>
       <h1>Configurador de pulseras</h1>
       <p>Pulsera de demostración. Talla y viabilidad de fabricación sin verificar.</p>
+      <BraceletViewer pieces={pieces} plateColors={plateColors} />
       <section aria-labelledby="bracelet-pieces">
         <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
         <ol>
