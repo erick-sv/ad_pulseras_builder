@@ -135,11 +135,11 @@ Each individual skill must have verifiable acceptance criteria and pass validati
 | IMPLEMENTED | Implementation exists but awaits validation. |
 | VALIDATED | Implementation has passed its acceptance criteria. |
 
-All 42 inventory entries are approved. Phase 1 (SK-001–SK-007) is implemented in [PR #6](https://github.com/erick-sv/ad_pulseras_builder/pull/6) and awaits full validation. The owner approved the Phase 1 contracts and authorized implementation in the project conversation on 2026-12-02, before the initial implementation commit `24aaeec`. The original confirmation is private and its chronology remains pending independent verification. Individual contracts and implementation for phases 2–6 remain pending. Technical validation does not replace any required owner authorization to use, modify or integrate a skill.
+All 42 inventory entries are approved. Phase 1 (SK-001–SK-007) is implemented in [PR #6](https://github.com/erick-sv/ad_pulseras_builder/pull/6) and awaits full validation. The owner approved the Phase 1 contracts and authorized implementation in the project conversation on 2026-12-02, before the initial implementation commit `24aaeec`. AG-011 accepted the operator’s account of the approval sequence during the read-only review of `22d7791` and closed the prior-authorization finding. Direct verification against the original conversation was not performed. Individual contracts and implementation for phases 2–6 remain pending. Technical validation does not replace any required owner authorization to use, modify or integrate a skill.
 
 ## 11. Pending Decisions
 
-- Individual skill contracts, procedures and acceptance criteria.
+- Individual skill contracts, procedures and acceptance criteria for phases 2–6.
 - Effective runtime discovery and activation verification.
 - Implementation of agent integration and verification of role restrictions.
 - Validation procedures and execution evidence.
