@@ -11,11 +11,11 @@ AG-001 through AG-011, within existing role permissions.
 
 ## Prerequisites and Inputs
 
-A requested change, confirmed scope, applicable architecture and domain rules, and acceptance criteria. Implementation requires an approved plan.
+A requested change, confirmed scope, applicable architecture and domain rules, and acceptance criteria. Implementation requires a plan validated by the Architect and subsequently approved by the owner.
 
 ## Procedure
 
-Map requirements to changes and verification steps. Name the affected modules and authorized roles. Route technical implications to the Architect. Record owner approval of the plan before implementation and dependency authorization separately when required. Recheck scope and approvals when the plan changes.
+Map requirements to changes and verification steps. Name the affected modules and authorized roles. Obtain and record the Architect's validation of the plan before requesting owner approval. Record owner approval of the plan before implementation and dependency authorization separately when required. Recheck scope and approvals when the plan changes.
 
 ## Outputs
 
@@ -23,7 +23,7 @@ A plan linking behavior to its sources and verification methods. For implementat
 
 ## Acceptance Criteria
 
-Every planned behavior has a source and verification method. Implementation records distinguish plan approval, dependency authorization when applicable, and eventual integration authorization.
+Every planned behavior has a source and verification method. Implementation records show that Architect validation preceded owner approval and distinguish plan approval, dependency authorization when applicable, and eventual integration authorization.
 
 ## Restrictions
 
@@ -31,7 +31,7 @@ Stay within approved scope and write permissions. Follow the independent review 
 
 ## Failure Handling
 
-If a rule, criterion, or approval is missing, record the dependency and pause affected implementation.
+If a rule, criterion, Architect validation, or approval is missing, record the dependency and pause affected implementation.
 
 ## References
 

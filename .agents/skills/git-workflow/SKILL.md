@@ -15,7 +15,7 @@ An approved task, its base revision, the intended change, and authorization for 
 
 ## Procedure
 
-Verify the base and working state. Use a task branch with an approved prefix and Conventional Commits. Check the diff against scope and link the pull request to the task. Record applicable lint, type checking, build, and test results. Track plan approval and any dependency authorization separately. Verify independent review and record explicit owner authorization for integration before merging.
+AG-011 verifies the base, diff, validation, and authorization evidence in read-only mode and reports findings. The remaining steps apply to roles authorized to perform each operation. Verify the base and working state. Use a task branch with an approved prefix and Conventional Commits. Check the diff against scope and link the pull request to the task. Record applicable lint, type checking, build, and test results. Track plan approval and any dependency authorization separately. Verify independent review and record explicit owner authorization for integration before merging.
 
 ## Outputs
 
@@ -27,7 +27,7 @@ The diff matches the authorized task. Changes pass through a pull request. Integ
 
 ## Restrictions
 
-Preserve existing user changes. Direct changes to main are prohibited. Force pushes and branch deletion require authorization. Follow POL-001 and applicable AR, GR, and SR rules. Activate on demand within existing permissions.
+AG-011 must not create or update branches, commits, or pull requests, or integrate changes. Preserve existing user changes. Direct changes to main are prohibited. Force pushes and branch deletion require authorization. Follow POL-001 and applicable AR, GR, and SR rules. Activate on demand within existing permissions.
 
 ## Failure Handling
 
