@@ -1,7 +1,7 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Component, useRef, useState, type ReactNode } from "react";
-import { Spherical } from "three";
+import { MathUtils, Spherical } from "three";
 import styles from "./BraceletViewer.module.css";
 import type { BraceletPiece } from "../domain/replaceLogoPlate";
 
@@ -11,20 +11,35 @@ interface BraceletViewerProps {
 }
 
 const radius = 2.1;
-const cameraOptions = { position: [0, 0, 7.5] as [number, number, number], fov: 48 };
-const halfTurn = Math.PI;
-const quarterTurn = Math.PI / 2;
-// Keep the pole views just off the camera's up axis to preserve a stable orientation.
-const poleOffset = 0.001;
+const initialDistance = 7.5;
+const transitionSpeed = 3.2;
+
+function angledView(label: string, azimuth: number, polar: number) {
+  return {
+    label,
+    theta: MathUtils.degToRad(azimuth),
+    phi: MathUtils.degToRad(polar),
+  };
+}
 
 const views = [
-  { label: "Frente", theta: 0, phi: quarterTurn },
-  { label: "Atrás", theta: halfTurn, phi: quarterTurn },
-  { label: "Izquierda", theta: -quarterTurn, phi: quarterTurn },
-  { label: "Derecha", theta: quarterTurn, phi: quarterTurn },
-  { label: "Arriba", theta: 0, phi: poleOffset },
-  { label: "Abajo", theta: 0, phi: halfTurn - poleOffset },
+  angledView("Frente", 28, 65),
+  angledView("Atrás", 208, 65),
+  angledView("Izquierda", -62, 65),
+  angledView("Derecha", 118, 65),
+  angledView("Arriba", 28, 32),
+  angledView("Abajo", 28, 148),
 ] as const;
+
+const initialView = views[0];
+const cameraOptions = {
+  position: [
+    initialDistance * Math.sin(initialView.phi) * Math.sin(initialView.theta),
+    initialDistance * Math.cos(initialView.phi),
+    initialDistance * Math.sin(initialView.phi) * Math.cos(initialView.theta),
+  ] as [number, number, number],
+  fov: 48,
+};
 
 type PresetView = (typeof views)[number];
 const unavailable = <p>El visor 3D necesita WebGL. Puedes seguir editando la lista de piezas.</p>;
@@ -49,7 +64,7 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
     const angle = view.theta - current.theta;
     const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
     const phiDelta = view.phi - current.phi;
-    const progress = 1 - Math.exp(-10 * delta);
+    const progress = 1 - Math.exp(-transitionSpeed * delta);
 
     current.theta = Math.abs(thetaDelta) < 0.0001
       ? view.theta
@@ -117,7 +132,7 @@ function BraceletScene({ pieces, plateColors }: BraceletViewerProps) {
 }
 
 export function BraceletViewer(props: BraceletViewerProps) {
-  const [view, setView] = useState<PresetView>(views[0]);
+  const [view, setView] = useState<PresetView>(initialView);
 
   return (
     <section aria-labelledby="bracelet-viewer">
