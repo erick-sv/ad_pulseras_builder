@@ -1,7 +1,7 @@
 # SKILLS.md — Bracelet Builder
 
 - Version: 0.3
-- Status: approved inventory, common contract, governing rules and technical design; Phase 1 implemented in PR #6 and awaiting full validation and independent review; later phases pending.
+- Status: approved inventory, common contract, governing rules and technical design; Phase 1 integrated through PR #6 after validation and independent review; Phase 2 implemented in PR #7 with validation and review pending; phases 3–6 pending.
 - References: docs/REQUIREMENTS.md, docs/DOMAIN_RULES.md, docs/ARCHITECTURE.md, docs/DESIGN_SYSTEM.md, AGENTS.md, docs/AGENT_VALIDATION.md.
 
 ## 1. Purpose
@@ -42,7 +42,7 @@ Define reusable procedures for the approved specialized agents.
 | Failure Handling | Behavior on failure |
 | References | Governing documentation |
 
-Individual field values and procedures for phases 2–6 remain pending approval.
+Individual field values and procedures for phases 3–6 remain pending approval.
 
 ## 5. Shared Skills
 
@@ -135,15 +135,15 @@ Each individual skill must have verifiable acceptance criteria and pass validati
 | IMPLEMENTED | Implementation exists but awaits validation. |
 | VALIDATED | Implementation has passed its acceptance criteria. |
 
-All 42 inventory entries are approved. Phase 1 (SK-001–SK-007) is implemented in [PR #6](https://github.com/erick-sv/ad_pulseras_builder/pull/6) and awaits full validation. The owner approved the Phase 1 contracts and authorized implementation in the project conversation on 2026-12-02, before the initial implementation commit `24aaeec`. AG-011 accepted the operator’s account of the approval sequence during the read-only review of `22d7791` and closed the prior-authorization finding. Direct verification against the original conversation was not performed. Individual contracts and implementation for phases 2–6 remain pending. Technical validation does not replace any required owner authorization to use, modify or integrate a skill.
+All 42 inventory entries are approved. Phase 1 (SK-001–SK-007) is implemented in [PR #6](https://github.com/erick-sv/ad_pulseras_builder/pull/6) and was integrated after validation and independent review. The owner approved the Phase 1 contracts and authorized implementation in the project conversation on 2026-12-02, before the initial implementation commit `24aaeec`. AG-011 accepted the operator’s account of the approval sequence during the read-only review of `22d7791` and closed the prior-authorization finding. Direct verification against the original conversation was not performed. Individual contracts and implementation for phases 3–6 remain pending. Technical validation does not replace any required owner authorization to use, modify or integrate a skill.
 
 ## 11. Pending Decisions
 
-- Individual skill contracts, procedures and acceptance criteria for phases 2–6.
+- Individual skill contracts, procedures and acceptance criteria for phases 3–6.
 - Effective runtime discovery and activation verification.
 - Implementation of agent integration and verification of role restrictions.
 - Validation procedures and execution evidence.
-- Complete validation of Phase 1 SKILL.md files and define individual contracts for phases 2–6.
+- Complete validation and independent review of Phase 2 SKILL.md files and define individual contracts for phases 3–6.
 
 ## 12. Owner Approval Record
 
@@ -256,4 +256,8 @@ Codex CLI 0.172.0 validation used revision `1af8b6e`. The local validation repor
 
 For SV-008, the CLI event log showed a successful read of the `task-reporting` contract during its matching task. For the other six skills, the owner confirmed selecting each skill in the interactive `$` picker before submitting its matching task. The owner supplied the resulting scenario responses. These six invocations are operator-attested.
 
-Final independent review (SV-012) remains pending.
+AG-011 issued an APPROVE recommendation for `5e71076` (SV-012). PR #6 was merged into main at `78b93a6`.
+
+### Phase 2 implementation status
+
+On 2026-12-02, the owner explicitly approved SK-008 through SK-013 and authorized their implementation in a pull request before commit `9411f8e`. The source is the project conversation, as reported by the operator. AG-011 did not directly verify the original conversation. The six contracts are implemented in [PR #7](https://github.com/erick-sv/ad_pulseras_builder/pull/7). Validation and independent review remain pending.
