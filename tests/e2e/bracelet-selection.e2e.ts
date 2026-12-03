@@ -150,9 +150,20 @@ test("changes the selected stone material without moving the camera or other pie
   await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen)
     .toBeLessThan(0);
 
-  await terracotta.click();
+  await expect(green).toHaveCSS("border-top-color", "rgb(198, 166, 107)");
+  await green.focus();
+  await page.keyboard.press("Tab");
+  await expect(terracotta).toBeFocused();
+  await page.keyboard.press("Enter");
+
   await expect(terracotta).toHaveAttribute("aria-pressed", "true");
+  await expect(terracotta).toBeFocused();
+  await expect(terracotta).toHaveCSS("border-top-color", "rgb(198, 166, 107)");
+  await expect(terracotta).toHaveCSS("outline-style", "solid");
+  await expect(terracotta).toHaveCSS("outline-color", "rgb(16, 16, 16)");
+  await expect(terracotta).toHaveCSS("outline-offset", "2px");
   await expect(green).toHaveAttribute("aria-pressed", "false");
+  await expect(green).toHaveCSS("border-top-color", "rgb(56, 56, 56)");
   await expect(pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true }))
     .toBeVisible();
   await expect(pieces.getByRole("listitem")).toHaveCount(3);

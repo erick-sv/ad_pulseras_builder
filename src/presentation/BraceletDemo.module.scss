@@ -52,7 +52,7 @@
   justify-items: start;
   min-height: 2.75rem;
   padding: 0.625rem;
-  border: 1px solid #383838;
+  border: 2px solid #383838;
   border-radius: 0.375rem;
   background: #1c1c1c;
   color: #f5f5f5;
@@ -60,8 +60,7 @@
   cursor: pointer;
 
   &[aria-pressed="true"] {
-    outline: 2px solid #c6a66b;
-    outline-offset: -2px;
+    border-color: #c6a66b;
   }
 
   &:focus-visible {
