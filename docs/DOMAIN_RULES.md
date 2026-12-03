@@ -49,6 +49,8 @@ Las siguientes secuencias son ejemplos conceptuales de piedras, no configuracion
 
 La placa obligatoria no se elimina ni duplica al aplicar un patrón. La posición de la placa, la conservación de separadores, el tratamiento de secuencias incompletas y el eje de simetría requieren confirmación. Se propone que los patrones modifiquen inicialmente los materiales de las piedras sin cambiar sus dimensiones; esta propuesta requiere aprobación.
 
+**Alcance aprobado para la demostración.** Se puede aplicar un material uniforme o alternar Verde bosque y Terracota empezando por Verde bosque en la primera cuenta de la lista. La alternancia avanza solo al encontrar una cuenta y puede terminar tras cualquiera de los dos materiales. La placa conserva posición e identidad y cada cuenta conserva su diámetro. La operación se rechaza si falta la placa única o si algún reemplazo cambiaría un diámetro. La demostración no establece un patrón fabricable.
+
 ## 5. Modelo dimensional
 
 La medida de muñeca no equivale directamente a la longitud total de componentes. El cálculo deberá considerar diámetros de piedras, dimensiones de accesorios en la dirección del hilo, geometría circular y holgura de ajuste. La elasticidad y la tolerancia de fabricación deberán confirmarse si afectan el cálculo.

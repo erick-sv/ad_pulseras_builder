@@ -236,3 +236,35 @@ test("swaps demo stones by pointer and keyboard without moving the plate or came
   await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen).toBeGreaterThan(0);
   await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen).toBeLessThan(0);
 });
+
+test("applies uniform and alternating materials while preserving the plate and view", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+
+  const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
+  const controls = page.getByRole("group", { name: "Patrones de demostración" });
+  const canvas = page.locator("canvas");
+  const orientation = "data-camera-orientation";
+
+  await pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 3" }).click();
+  await page.getByRole("button", { name: "Derecha", exact: true }).click();
+  await expect(canvas).toHaveAttribute(orientation, "118.000,65.000", { timeout: 10_000 });
+  await controls.getByRole("button", { name: "Uniforme: Terracota" }).click();
+
+  await expect(pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 1" })).toBeVisible();
+  const selected = pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true });
+  await expect(selected).toBeVisible();
+  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa con logotipo A");
+  await expect(canvas).toHaveAttribute(orientation, "118.000,65.000");
+  await expect.poll(async () => (await sampleStone(page, canvas, 0, 118)).redMinusGreen).toBeGreaterThan(0);
+  await expect.poll(async () => (await sampleStone(page, canvas, 2, 118)).redMinusGreen).toBeGreaterThan(0);
+
+  await controls.getByRole("button", { name: "Alternado: Verde bosque y Terracota" }).click();
+
+  await expect(pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 1" })).toBeVisible();
+  await expect(selected).toBeVisible();
+  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa con logotipo A");
+  await expect(canvas).toHaveAttribute(orientation, "118.000,65.000");
+  await expect.poll(async () => (await sampleStone(page, canvas, 0, 118)).redMinusGreen).toBeLessThan(0);
+  await expect.poll(async () => (await sampleStone(page, canvas, 2, 118)).redMinusGreen).toBeGreaterThan(0);
+});
