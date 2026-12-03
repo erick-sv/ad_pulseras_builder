@@ -1,6 +1,8 @@
 import { OrbitControls } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
-import { Component, type ReactNode } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Component, useRef, useState, type ReactNode } from "react";
+import { MathUtils, Spherical } from "three";
+import styles from "./BraceletViewer.module.scss";
 import type { BraceletPiece } from "../domain/replaceLogoPlate";
 
 interface BraceletViewerProps {
@@ -9,6 +11,37 @@ interface BraceletViewerProps {
 }
 
 const radius = 2.1;
+const initialDistance = 7.5;
+const transitionSpeed = 3.2;
+
+function angledView(label: string, azimuth: number, polar: number) {
+  return {
+    label,
+    theta: MathUtils.degToRad(azimuth),
+    phi: MathUtils.degToRad(polar),
+  };
+}
+
+const views = [
+  angledView("Frente", 28, 65),
+  angledView("Atrás", 208, 65),
+  angledView("Izquierda", -62, 65),
+  angledView("Derecha", 118, 65),
+  angledView("Arriba", 28, 32),
+  angledView("Abajo", 28, 148),
+] as const;
+
+const initialView = views[0];
+const cameraOptions = {
+  position: [
+    initialDistance * Math.sin(initialView.phi) * Math.sin(initialView.theta),
+    initialDistance * Math.cos(initialView.phi),
+    initialDistance * Math.sin(initialView.phi) * Math.cos(initialView.theta),
+  ] as [number, number, number],
+  fov: 48,
+};
+
+type PresetView = (typeof views)[number];
 const unavailable = <p>El visor 3D necesita WebGL. Puedes seguir editando la lista de piezas.</p>;
 
 class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -21,6 +54,39 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: b
   render() {
     return this.state.failed ? unavailable : this.props.children;
   }
+}
+
+function ViewCamera({ view }: { readonly view: PresetView }) {
+  const spherical = useRef(new Spherical());
+
+  useFrame(({ camera, gl }, delta) => {
+    const current = spherical.current.setFromVector3(camera.position);
+    const angle = view.theta - current.theta;
+    const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
+    const phiDelta = view.phi - current.phi;
+    const progress = 1 - Math.exp(-transitionSpeed * delta);
+
+    current.theta = Math.abs(thetaDelta) < 0.0001
+      ? view.theta
+      : current.theta + thetaDelta * progress;
+    current.phi = Math.abs(phiDelta) < 0.0001
+      ? view.phi
+      : current.phi + phiDelta * progress;
+
+    camera.position.setFromSpherical(current);
+    camera.lookAt(0, 0, 0);
+
+    // Expose the applied camera direction independently of scene materials.
+    const azimuth = MathUtils.euclideanModulo(MathUtils.radToDeg(current.theta) + 180, 360) - 180;
+    const orientation = `${azimuth.toFixed(3)},${MathUtils.radToDeg(current.phi).toFixed(3)}`;
+    if (gl.domElement.dataset.cameraOrientation !== orientation) {
+      gl.domElement.dataset.cameraOrientation = orientation;
+    }
+  });
+
+  return (
+    <OrbitControls enableRotate={false} enablePan={false} minDistance={4} maxDistance={13} />
+  );
 }
 
 function BraceletScene({ pieces, plateColors }: BraceletViewerProps) {
@@ -68,26 +134,38 @@ function BraceletScene({ pieces, plateColors }: BraceletViewerProps) {
           </mesh>
         );
       })}
-      <OrbitControls enablePan={false} minDistance={4} maxDistance={13} />
     </>
   );
 }
 
 export function BraceletViewer(props: BraceletViewerProps) {
+  const [view, setView] = useState<PresetView>(initialView);
+
   return (
     <section aria-labelledby="bracelet-viewer">
       <h2 id="bracelet-viewer">Visor 3D</h2>
-      <p>Arrastra para girar. Usa la rueda o pellizca para acercar o alejar.</p>
-      <div style={{ height: "clamp(18rem, 50vw, 28rem)", maxWidth: "48rem" }}>
-        <ViewerErrorBoundary>
-          <Canvas
-            camera={{ position: [1, -2.5, 7.5], fov: 48 }}
-            dpr={[1, 1.5]}
-            fallback={unavailable}
-          >
-            <BraceletScene {...props} />
-          </Canvas>
-        </ViewerErrorBoundary>
+      <p>Elige un ángulo. Usa la rueda o pellizca para acercar o alejar.</p>
+      <div className={styles.layout}>
+        <div className={styles.canvas}>
+          <ViewerErrorBoundary>
+            <Canvas camera={cameraOptions} dpr={[1, 1.5]} fallback={unavailable}>
+              <BraceletScene {...props} />
+              <ViewCamera view={view} />
+            </Canvas>
+          </ViewerErrorBoundary>
+        </div>
+        <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
+          {views.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              aria-pressed={view === preset}
+              onClick={() => setView(preset)}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );

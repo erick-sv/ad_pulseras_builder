@@ -1,6 +1,6 @@
 # Bracelet Builder — Requerimientos del producto
 
-- Versión: 0.3
+- Versión: 0.5
 - Estado: Alcance confirmado; detalles y criterios pendientes de aprobación
 - Alcance: Configurador web de pulseras artesanales
 
@@ -29,12 +29,12 @@ Quedan fuera del MVP los precios, persistencia de diseños, pedidos, pagos, carr
 
 ## 5. Requerimientos funcionales
 
-El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación.
+El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo RF-002, cuyo comportamiento de cámara fue aprobado para el visor.
 
 | ID | Requerimiento | Criterio de aceptación | Fase |
 |---|---|---|---|
 | RF-001 | Visualizar una pulsera en 3D. | Se muestra una pulsera compuesta por piezas diferenciables. | MVP |
-| RF-002 | Rotar y acercar la vista. | El usuario puede inspeccionar la pulsera desde diferentes ángulos sin alterar su diseño. | MVP |
+| RF-002 | Inspeccionar la pulsera desde seis vistas diagonales predefinidas con zoom limitado. | Los botones Frente, Atrás, Izquierda, Derecha, Arriba y Abajo cambian el ángulo con una transición suave y pausada y marcan la vista activa. Los botones se muestran a la derecha del visor en escritorio y debajo en pantallas estrechas. El visor conserva el zoom con rueda o pellizco dentro de sus límites y desactiva el giro libre y el paneo. Cambiar de vista o de zoom conserva la configuración. Reemplazar la placa conserva el ángulo seleccionado. | MVP |
 | RF-003 | Consultar el catálogo de piedras. | Se muestran los materiales habilitados con nombre y representación visual. | MVP |
 | RF-004 | Seleccionar una cuenta individual. | La cuenta seleccionada queda identificada visualmente. | MVP |
 | RF-005 | Sustituir una cuenta. | El material de la posición seleccionada cambia sin modificar las demás posiciones. | MVP |
@@ -93,6 +93,12 @@ Estos conceptos no constituyen un esquema de base de datos ni una decisión de a
 - DP-012: Comportamiento al cambiar diámetro o talla: redistribución, sustitución o ajuste manual.
 
 ## 9. Control de cambios y trabajo de agentes
+
+### Prioridad del configurador y uso de tokens
+
+Priorizar los incrementos que entregan funciones usables del configurador de pulseras. Limitar el trabajo en skills y herramientas internas a lo necesario para entregar o verificar esos incrementos.
+
+Consultar solo los archivos y fragmentos pertinentes, reutilizar evidencia vigente para el mismo alcance y agrupar comprobaciones repetitivas. Resumir resultados sin duplicar registros. Mantener las pruebas, aprobaciones y revisiones exigidas por el proyecto.
 
 ### Política obligatoria de no asumir (POL-001)
 

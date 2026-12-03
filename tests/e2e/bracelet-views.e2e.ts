@@ -1,0 +1,61 @@
+import { expect, test } from "@playwright/test";
+
+const views = [
+  ["Frente", "28.000,65.000"],
+  ["Atrás", "-152.000,65.000"],
+  ["Izquierda", "-62.000,65.000"],
+  ["Derecha", "118.000,65.000"],
+  ["Arriba", "28.000,32.000"],
+  ["Abajo", "28.000,148.000"],
+] as const;
+
+test("moves the camera for all six buttons and preserves it during plate replacement", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/");
+
+  const controls = page.getByRole("group", { name: "Ángulos de la pulsera" });
+  const canvas = page.locator("canvas");
+  const orientationAttribute = "data-camera-orientation";
+
+  await expect(controls.getByRole("button")).toHaveText(views.map(([name]) => name));
+  await expect(controls.getByRole("button", { name: "Frente", pressed: true })).toBeVisible();
+  await expect(canvas).toHaveAttribute(orientationAttribute, views[0][1]);
+
+  // Return to Frente from Atrás, so the initial preset is tested as a button too.
+  for (const preset of [views[1], views[0], views[2], views[4], views[5], views[3]]) {
+    const [name, expected] = preset;
+    const before = await canvas.getAttribute(orientationAttribute);
+    expect(before).not.toBe(expected);
+
+    await controls.getByRole("button", { name, exact: true }).click();
+    await expect(controls.getByRole("button", { pressed: true })).toHaveCount(1);
+    await expect(controls.getByRole("button", { name, pressed: true })).toBeVisible();
+    await expect(canvas).toHaveAttribute(orientationAttribute, expected, { timeout: 10_000 });
+  }
+
+  await canvas.evaluate((element, attribute) => {
+    element.setAttribute("data-camera-moved", "false");
+    new MutationObserver(() => {
+      element.setAttribute("data-camera-moved", "true");
+    }).observe(element, { attributes: true, attributeFilter: [attribute] });
+  }, orientationAttribute);
+
+  const rightOrientation = views[3][1];
+  const rightImage = await canvas.screenshot();
+  const pieces = page.getByRole("region", { name: "Piezas de la pulsera" }).getByRole("listitem");
+
+  await page.getByRole("button", { name: "Usar placa con logotipo b" }).click();
+  await expect(pieces.nth(1)).toHaveText("Placa con logotipo B");
+  await expect.poll(() => canvas.screenshot()).not.toEqual(rightImage);
+  await expect(canvas).toHaveAttribute(orientationAttribute, rightOrientation);
+  await expect(canvas).toHaveAttribute("data-camera-moved", "false");
+  await expect(controls.getByRole("button", { name: "Derecha", pressed: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Usar placa con logotipo a" }).click();
+  await expect(pieces.nth(1)).toHaveText("Placa con logotipo A");
+  await expect(pieces).toHaveCount(3);
+  await expect.poll(() => canvas.screenshot()).toEqual(rightImage);
+  await expect(canvas).toHaveAttribute(orientationAttribute, rightOrientation);
+  await expect(canvas).toHaveAttribute("data-camera-moved", "false");
+  await expect(controls.getByRole("button", { name: "Derecha", pressed: true })).toBeVisible();
+});
