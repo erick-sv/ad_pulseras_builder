@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useStore } from "zustand";
 import { demoStoneCatalog, demoStoneColors } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
@@ -37,6 +38,7 @@ const messages = {
 };
 
 export function BraceletDemo() {
+  const [mobilePanel, setMobilePanel] = useState<"catalog" | "settings">("catalog");
   const selectedStoneIndex = useStore(braceletStore, (state) => state.selectedStoneIndex);
   const selectStone = useStore(braceletStore, (state) => state.selectStone);
   const applyPattern = useStore(braceletStore, (state) => state.applyPattern);
@@ -51,88 +53,108 @@ export function BraceletDemo() {
   const selectedStone = selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
 
   return (
-    <main>
-      <h1>Configurador de pulseras</h1>
-      <p>Pulsera de demostración. Talla y viabilidad de fabricación sin verificar.</p>
-      <BraceletViewer
-        pieces={pieces}
-        plateColors={plateColors}
-        stoneColors={demoStoneColors}
-        selectedStoneIndex={selectedStoneIndex}
-        onSelectStone={selectStone}
-      />
-      <section aria-labelledby="bracelet-pieces">
-        <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
-        <p>Arrastra una cuenta sobre otra o usa las flechas con el botón Mover enfocado.</p>
-        <BraceletPieceList
-          pieces={pieces}
-          selectedStoneIndex={selectedStoneIndex}
-          onSelectStone={selectStone}
-          onSwapStones={swapStones}
-        />
-        <p role="status">
-          {swapStatus === "swapped" && "Cuentas intercambiadas."}
-          {swapStatus === "different-diameter" && "Solo se pueden intercambiar cuentas del mismo diámetro."}
-        </p>
-      </section>
-      <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
-        <legend>Catálogo de demostración</legend>
-        {selectedStone?.kind !== "stone" && <p>Selecciona una cuenta para cambiar su material.</p>}
-        <div className={styles.materials}>
-          {demoStoneCatalog.map(({ stone, color }) => (
-            <button
-              key={stone.name}
-              className={styles.material}
-              type="button"
-              aria-pressed={selectedStone === stone}
-              aria-label={`Usar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
-              onClick={() => {
-                if (selectedStoneIndex !== null && selectedStone !== stone) {
-                  replaceStone(selectedStoneIndex, stone);
-                }
-              }}
-            >
-              <span
-                className={styles.swatch}
-                style={{ backgroundColor: color }}
-                aria-hidden="true"
-              />
-              <span>{stone.name}</span>
-              <span className={styles.diameter}>{stone.diameterMm} mm</span>
-            </button>
-          ))}
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <h1>Configurador de pulseras</h1>
+        <p>Pulsera de demostración. Talla y viabilidad de fabricación sin verificar.</p>
+      </header>
+      <div className={styles.workspace} data-mobile-panel={mobilePanel}>
+        <div className={styles.viewer}>
+          <BraceletViewer
+            pieces={pieces}
+            plateColors={plateColors}
+            stoneColors={demoStoneColors}
+            selectedStoneIndex={selectedStoneIndex}
+            onSelectStone={selectStone}
+          />
         </div>
-      </fieldset>
-      <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
-      <fieldset>
-        <legend>Patrones de demostración</legend>
-        {demoStoneCatalog.map(({ stone }) => (
-          <button key={stone.name} type="button" onClick={() => applyPattern([stone])}>
-            Uniforme: {stone.name}
+        <div className={styles.mobilePanels} role="group" aria-label="Paneles de edición">
+          <button type="button" aria-pressed={mobilePanel === "catalog"}
+            aria-controls="builder-catalog" onClick={() => setMobilePanel("catalog")}>
+            Catálogo
           </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => applyPattern([demoStoneCatalog[0].stone, demoStoneCatalog[1].stone])}
-        >
-          Alternado: Verde bosque y Terracota
-        </button>
-        <p role="status">{patternStatus === null ? "" : patternMessages[patternStatus]}</p>
-      </fieldset>
-      <fieldset>
-        <legend>Reemplazar placa con logotipo</legend>
-        {plates.map((plate) => (
-          <button
-            key={plate.name}
-            type="button"
-            disabled={pieces.includes(plate)}
-            onClick={() => replacePlate(plate)}
-          >
-            Usar {plate.name.toLowerCase()}
+          <button type="button" aria-pressed={mobilePanel === "settings"}
+            aria-controls="builder-settings" onClick={() => setMobilePanel("settings")}>
+            Configuración
           </button>
-        ))}
-      </fieldset>
-      <p role="status">{status === null ? "" : messages[status]}</p>
+        </div>
+        <div id="builder-catalog" className={styles.catalogPanel}>
+          <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
+            <legend>Catálogo de demostración</legend>
+            {selectedStone?.kind !== "stone" && <p>Selecciona una cuenta para cambiar su material.</p>}
+            <div className={styles.materials}>
+              {demoStoneCatalog.map(({ stone, color }) => (
+                <button
+                  key={stone.name}
+                  className={styles.material}
+                  type="button"
+                  aria-pressed={selectedStone === stone}
+                  aria-label={`Usar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
+                  onClick={() => {
+                    if (selectedStoneIndex !== null && selectedStone !== stone) {
+                      replaceStone(selectedStoneIndex, stone);
+                    }
+                  }}
+                >
+                  <span
+                    className={styles.swatch}
+                    style={{ backgroundColor: color }}
+                    aria-hidden="true"
+                  />
+                  <span>{stone.name}</span>
+                  <span className={styles.diameter}>{stone.diameterMm} mm</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
+        </div>
+        <section id="builder-settings" className={styles.settings} aria-label="Configuración de la pulsera">
+          <section aria-labelledby="bracelet-pieces">
+            <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
+            <p>Arrastra una cuenta sobre otra o usa las flechas con el botón Mover enfocado.</p>
+            <BraceletPieceList
+              pieces={pieces}
+              selectedStoneIndex={selectedStoneIndex}
+              onSelectStone={selectStone}
+              onSwapStones={swapStones}
+            />
+            <p role="status">
+              {swapStatus === "swapped" && "Cuentas intercambiadas."}
+              {swapStatus === "different-diameter" && "Solo se pueden intercambiar cuentas del mismo diámetro."}
+            </p>
+          </section>
+          <fieldset>
+            <legend>Patrones de demostración</legend>
+            {demoStoneCatalog.map(({ stone }) => (
+              <button key={stone.name} type="button" onClick={() => applyPattern([stone])}>
+                Uniforme: {stone.name}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => applyPattern([demoStoneCatalog[0].stone, demoStoneCatalog[1].stone])}
+            >
+              Alternado: Verde bosque y Terracota
+            </button>
+            <p role="status">{patternStatus === null ? "" : patternMessages[patternStatus]}</p>
+          </fieldset>
+          <fieldset>
+            <legend>Reemplazar placa con logotipo</legend>
+            {plates.map((plate) => (
+              <button
+                key={plate.name}
+                type="button"
+                disabled={pieces.includes(plate)}
+                onClick={() => replacePlate(plate)}
+              >
+                Usar {plate.name.toLowerCase()}
+              </button>
+            ))}
+          </fieldset>
+          <p role="status">{status === null ? "" : messages[status]}</p>
+        </section>
+      </div>
     </main>
   );
 }

@@ -162,7 +162,7 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(terracotta).toHaveCSS("border-top-width", "2px");
   await expect(terracotta).toHaveCSS("outline-style", "solid");
   await expect(terracotta).toHaveCSS("outline-width", "2px");
-  await expect(terracotta).toHaveCSS("outline-color", "rgb(16, 16, 16)");
+  await expect(terracotta).toHaveCSS("outline-color", "rgb(245, 245, 245)");
   await expect(terracotta).toHaveCSS("outline-offset", "2px");
   await expect(green).toHaveAttribute("aria-pressed", "false");
   await expect(green).toHaveCSS("border-top-color", "rgb(56, 56, 56)");
