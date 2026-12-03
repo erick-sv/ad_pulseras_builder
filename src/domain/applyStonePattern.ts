@@ -1,0 +1,36 @@
+import { hasExactlyOneLogoPlate } from "./hasExactlyOneLogoPlate";
+import type { BraceletPiece, Stone } from "./replaceLogoPlate";
+
+export type StonePattern = readonly [Stone] | readonly [Stone, Stone];
+
+type PatternResult =
+  | { readonly status: "applied"; readonly pieces: readonly BraceletPiece[] }
+  | { readonly status: "invalid-plate-count" | "no-stones" | "different-diameter" };
+
+export function applyStonePattern(
+  pieces: readonly BraceletPiece[],
+  pattern: StonePattern,
+): PatternResult {
+  if (!hasExactlyOneLogoPlate(pieces)) return { status: "invalid-plate-count" };
+
+  const replacements = pattern[1] === undefined
+    ? [pattern[0], pattern[0]] as const
+    : [pattern[0], pattern[1]] as const;
+  const next = [...pieces];
+  let alternate = false;
+  let stoneCount = 0;
+
+  for (const [index, piece] of pieces.entries()) {
+    if (piece.kind !== "stone") continue;
+
+    const material = replacements[alternate ? 1 : 0];
+    if (material.diameterMm !== piece.diameterMm) return { status: "different-diameter" };
+
+    next[index] = material;
+    alternate = !alternate;
+    stoneCount++;
+  }
+
+  if (stoneCount === 0) return { status: "no-stones" };
+  return { status: "applied", pieces: next };
+}

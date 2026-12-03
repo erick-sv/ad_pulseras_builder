@@ -17,6 +17,13 @@ const plateColors = { [plates[0].name]: "#C6A66B", [plates[1].name]: "#A8C2D6" }
 const defaultStone = demoStoneCatalog[0].stone;
 const braceletStore = createBraceletStore([defaultStone, plates[0], defaultStone]);
 
+const patternMessages = {
+  applied: "Patrón aplicado.",
+  "invalid-plate-count": "El patrón requiere exactamente una placa con logotipo.",
+  "no-stones": "Agrega cuentas antes de aplicar un patrón.",
+  "different-diameter": "El patrón debe conservar el diámetro de cada cuenta.",
+};
+
 const stoneMessages = {
   replaced: "Material de la cuenta actualizado.",
   "invalid-stone": "Selecciona una cuenta de la pulsera.",
@@ -32,6 +39,8 @@ const messages = {
 export function BraceletDemo() {
   const selectedStoneIndex = useStore(braceletStore, (state) => state.selectedStoneIndex);
   const selectStone = useStore(braceletStore, (state) => state.selectStone);
+  const applyPattern = useStore(braceletStore, (state) => state.applyPattern);
+  const patternStatus = useStore(braceletStore, (state) => state.patternStatus);
   const swapStones = useStore(braceletStore, (state) => state.swapStones);
   const swapStatus = useStore(braceletStore, (state) => state.swapStatus);
   const pieces = useStore(braceletStore, (state) => state.pieces);
@@ -95,6 +104,21 @@ export function BraceletDemo() {
         </div>
       </fieldset>
       <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
+      <fieldset>
+        <legend>Patrones de demostración</legend>
+        {demoStoneCatalog.map(({ stone }) => (
+          <button key={stone.name} type="button" onClick={() => applyPattern([stone])}>
+            Uniforme: {stone.name}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => applyPattern([demoStoneCatalog[0].stone, demoStoneCatalog[1].stone])}
+        >
+          Alternado: Verde bosque y Terracota
+        </button>
+        <p role="status">{patternStatus === null ? "" : patternMessages[patternStatus]}</p>
+      </fieldset>
       <fieldset>
         <legend>Reemplazar placa con logotipo</legend>
         {plates.map((plate) => (

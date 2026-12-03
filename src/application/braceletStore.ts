@@ -2,10 +2,13 @@ import { createStore } from "zustand/vanilla";
 import { replaceLogoPlate, type BraceletPiece, type LogoPlate, type Stone } from "../domain/replaceLogoPlate";
 import { replaceStone } from "../domain/replaceStone";
 import { swapStones } from "../domain/swapStones";
+import { applyStonePattern, type StonePattern } from "../domain/applyStonePattern";
 
 interface BraceletState {
   readonly pieces: readonly BraceletPiece[];
   readonly selectedStoneIndex: number | null;
+  readonly patternStatus: ReturnType<typeof applyStonePattern>["status"] | null;
+  applyPattern: (pattern: StonePattern) => void;
   readonly swapStatus: ReturnType<typeof swapStones>["status"] | null;
   selectStone: (index: number) => void;
   swapStones: (from: number, to: number) => boolean;
@@ -19,6 +22,13 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
   return createStore<BraceletState>()((set, get) => ({
     pieces: initialPieces,
     selectedStoneIndex: null,
+    patternStatus: null,
+    applyPattern: (pattern) => set(({ pieces }) => {
+      const result = applyStonePattern(pieces, pattern);
+      if (result.status !== "applied") return { patternStatus: result.status };
+
+      return { pieces: result.pieces, patternStatus: result.status };
+    }),
     swapStatus: null,
     selectStone: (index) => set((state) => state.pieces[index]?.kind === "stone"
       ? { selectedStoneIndex: index }
