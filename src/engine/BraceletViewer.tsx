@@ -59,7 +59,7 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: b
 function ViewCamera({ view }: { readonly view: PresetView }) {
   const spherical = useRef(new Spherical());
 
-  useFrame(({ camera }, delta) => {
+  useFrame(({ camera, gl }, delta) => {
     const current = spherical.current.setFromVector3(camera.position);
     const angle = view.theta - current.theta;
     const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -75,6 +75,13 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
 
     camera.position.setFromSpherical(current);
     camera.lookAt(0, 0, 0);
+
+    // Expose the applied camera direction independently of scene materials.
+    const azimuth = MathUtils.euclideanModulo(MathUtils.radToDeg(current.theta) + 180, 360) - 180;
+    const orientation = `${azimuth.toFixed(3)},${MathUtils.radToDeg(current.phi).toFixed(3)}`;
+    if (gl.domElement.dataset.cameraOrientation !== orientation) {
+      gl.domElement.dataset.cameraOrientation = orientation;
+    }
   });
 
   return (
