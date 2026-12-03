@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { replaceLogoPlate, type LogoPlate, type Stone } from "../../src/domain/replaceLogoPlate";
 
-const stone: Stone = { kind: "stone", name: "Demo stone" };
+const stone: Stone = { kind: "stone", name: "Demo stone", diameterMm: 8 };
 const initialPlate: LogoPlate = { kind: "logo-plate", name: "A", dimensionsMm: [12, 8, 2] };
 const replacement: LogoPlate = { ...initialPlate, name: "B" };
 

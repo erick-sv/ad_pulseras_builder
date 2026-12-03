@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
-import type { LogoPlate } from "../domain/replaceLogoPlate";
+import type { LogoPlate, Stone } from "../domain/replaceLogoPlate";
 import { BraceletViewer } from "../engine/BraceletViewer";
 import styles from "./BraceletDemo.module.scss";
 
@@ -13,11 +13,23 @@ const plates: readonly [LogoPlate, LogoPlate] = [
 
 const plateColors = { [plates[0].name]: "#C6A66B", [plates[1].name]: "#A8C2D6" };
 
-const braceletStore = createBraceletStore([
-  { kind: "stone", name: "Cuenta de demostración" },
-  plates[0],
-  { kind: "stone", name: "Cuenta de demostración" },
-]);
+const stones = [
+  { kind: "stone", name: "Verde bosque", diameterMm: 8 },
+  { kind: "stone", name: "Terracota", diameterMm: 8 },
+] as const satisfies readonly [Stone, Stone];
+
+const stoneColors = {
+  [stones[0].name]: "#51635c",
+  [stones[1].name]: "#a04b39",
+};
+
+const braceletStore = createBraceletStore([stones[0], plates[0], stones[0]]);
+
+const stoneMessages = {
+  replaced: "Material de la cuenta actualizado.",
+  "invalid-stone": "Selecciona una cuenta de la pulsera.",
+  "different-diameter": "El material de demostración debe conservar el diámetro de la cuenta.",
+};
 
 const messages = {
   replaced: "Placa reemplazada.",
@@ -30,6 +42,9 @@ export function BraceletDemo() {
   const pieces = useStore(braceletStore, (state) => state.pieces);
   const status = useStore(braceletStore, (state) => state.replacementStatus);
   const replacePlate = useStore(braceletStore, (state) => state.replacePlate);
+  const replaceStone = useStore(braceletStore, (state) => state.replaceStone);
+  const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
+  const selectedStone = selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
 
   return (
     <main>
@@ -38,6 +53,7 @@ export function BraceletDemo() {
       <BraceletViewer
         pieces={pieces}
         plateColors={plateColors}
+        stoneColors={stoneColors}
         selectedStoneIndex={selectedStoneIndex}
         onSelectStone={setSelectedStoneIndex}
       />
@@ -53,13 +69,29 @@ export function BraceletDemo() {
                   aria-pressed={selectedStoneIndex === index}
                   onClick={() => setSelectedStoneIndex(index)}
                 >
-                  {piece.name} · Pieza {index + 1}
+                  {piece.name} · {piece.diameterMm} mm · Pieza {index + 1}
                 </button>
               ) : piece.name}
             </li>
           ))}
         </ol>
       </section>
+      <fieldset disabled={selectedStone?.kind !== "stone"}>
+        <legend>Material de la cuenta</legend>
+        {stones.map((stone) => (
+          <button
+            key={stone.name}
+            type="button"
+            disabled={selectedStone === stone}
+            onClick={() => {
+              if (selectedStoneIndex !== null) replaceStone(selectedStoneIndex, stone);
+            }}
+          >
+            Usar {stone.name.toLowerCase()}
+          </button>
+        ))}
+      </fieldset>
+      <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
       <fieldset>
         <legend>Reemplazar placa con logotipo</legend>
         {plates.map((plate) => (
