@@ -194,7 +194,16 @@ test("swaps demo stones by pointer and keyboard without moving the plate or came
 
   await handle(3).focus();
   await expect(handle(3)).toBeFocused();
-  await page.keyboard.press("ArrowUp");
+  await page.keyboard.down("ArrowUp");
+  try {
+    await expect(handle(1)).toBeFocused();
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    // A second keydown without keyup is delivered with KeyboardEvent.repeat.
+    await page.keyboard.down("ArrowUp");
+    await expect(handle(1)).toBeFocused();
+  } finally {
+    await page.keyboard.up("ArrowUp");
+  }
 
   await expect(first).toHaveAttribute("aria-pressed", "true");
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa con logotipo A");

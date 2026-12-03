@@ -8,7 +8,7 @@ interface BraceletState {
   readonly selectedStoneIndex: number | null;
   readonly swapStatus: ReturnType<typeof swapStones>["status"] | null;
   selectStone: (index: number) => void;
-  swapStones: (from: number, to: number) => void;
+  swapStones: (from: number, to: number) => boolean;
   readonly replacementStatus: ReturnType<typeof replaceLogoPlate>["status"] | null;
   readonly stoneReplacementStatus: ReturnType<typeof replaceStone>["status"] | null;
   replacePlate: (plate: LogoPlate) => void;
@@ -16,23 +16,28 @@ interface BraceletState {
 }
 
 export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
-  return createStore<BraceletState>()((set) => ({
+  return createStore<BraceletState>()((set, get) => ({
     pieces: initialPieces,
     selectedStoneIndex: null,
     swapStatus: null,
     selectStone: (index) => set((state) => state.pieces[index]?.kind === "stone"
       ? { selectedStoneIndex: index }
       : state),
-    swapStones: (from, to) => set(({ pieces, selectedStoneIndex }) => {
+    swapStones: (from, to) => {
+      const { pieces, selectedStoneIndex } = get();
       const result = swapStones(pieces, from, to);
-      if (result.status !== "swapped") return { swapStatus: result.status };
+      if (result.status !== "swapped") {
+        set({ swapStatus: result.status });
+        return false;
+      }
 
       let nextSelection = selectedStoneIndex;
       if (selectedStoneIndex === from) nextSelection = to;
       else if (selectedStoneIndex === to) nextSelection = from;
 
-      return { pieces: result.pieces, selectedStoneIndex: nextSelection, swapStatus: result.status };
-    }),
+      set({ pieces: result.pieces, selectedStoneIndex: nextSelection, swapStatus: result.status });
+      return true;
+    },
     replacementStatus: null,
     stoneReplacementStatus: null,
     replaceStone: (index, stone) => set(({ pieces }) => {
