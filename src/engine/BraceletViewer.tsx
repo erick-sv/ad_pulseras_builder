@@ -1,7 +1,7 @@
-import { Billboard, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Component, useRef, useState, type ReactNode } from "react";
-import { MathUtils, Spherical } from "three";
+import { BackSide, MathUtils, Spherical } from "three";
 import styles from "./BraceletViewer.module.scss";
 import type { BraceletPiece } from "../domain/replaceLogoPlate";
 
@@ -142,12 +142,10 @@ function BraceletScene({ pieces, plateColors, stoneColors, selectedStoneIndex, o
               <meshStandardMaterial color={stoneColors[piece.name] ?? "#51635c"} roughness={0.42} />
             </mesh>
             {selected && (
-              <Billboard>
-                <mesh position={[0, 0, 0.38]}>
-                  <circleGeometry args={[0.09, 20]} />
-                  <meshBasicMaterial color="#E3C48C" toneMapped={false} />
-                </mesh>
-              </Billboard>
+              <mesh>
+                <sphereGeometry args={[0.43, 24, 16]} />
+                <meshBasicMaterial color="#E3C48C" side={BackSide} toneMapped={false} />
+              </mesh>
             )}
           </group>
         );

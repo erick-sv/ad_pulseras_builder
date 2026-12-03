@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 
-async function stonePosition(canvas: Locator, index: number, azimuth: number) {
+async function stoneProjection(canvas: Locator, index: number, azimuth: number) {
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error("The demo canvas is not visible");
 
@@ -12,40 +12,52 @@ async function stonePosition(canvas: Locator, index: number, azimuth: number) {
 
   // The demo arranges three pieces clockwise from the top of the ring.
   const angle = Math.PI / 2 - (2 * Math.PI * index) / 3;
-  const point = new Vector3(2.1 * Math.cos(angle), 2.1 * Math.sin(angle), 0).project(camera);
+  const center = new Vector3(2.1 * Math.cos(angle), 2.1 * Math.sin(angle), 0);
+  const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+  const point = center.clone().project(camera);
+  const edge = center.addScaledVector(right, 0.46).project(camera);
 
   return {
     x: (point.x + 1) * bounds.width / 2,
     y: (1 - point.y) * bounds.height / 2,
+    radius: Math.ceil(Math.abs(edge.x - point.x) * bounds.width / 2),
   };
 }
 
-async function sampleStone(page: Page, canvas: Locator, index: number, azimuth: number, offsetX = 0) {
-  const { x, y } = await stonePosition(canvas, index, azimuth);
+async function sampleStone(page: Page, canvas: Locator, index: number, azimuth: number) {
+  const { x, y, radius } = await stoneProjection(canvas, index, azimuth);
   const screenshot = await canvas.screenshot({ scale: "css" });
 
-  return page.evaluate(async ({ png, x, y }) => {
+  return page.evaluate(async ({ png, x, y, radius }) => {
     const image = new Image();
     image.src = "data:image/png;base64," + png;
     await image.decode();
 
     const sample = document.createElement("canvas");
-    sample.width = sample.height = 5;
+    const size = 2 * radius + 1;
+    sample.width = sample.height = size;
     const context = sample.getContext("2d");
     if (!context) throw new Error("Cannot sample the rendered stone");
-    context.drawImage(image, Math.round(x) - 2, Math.round(y) - 2, 5, 5, 0, 0, 5, 5);
+    context.drawImage(image, Math.round(x) - radius, Math.round(y) - radius, size, size, 0, 0, size, size);
 
-    const { data } = context.getImageData(0, 0, 5, 5);
+    const outline = context.getImageData(0, 0, size, size).data;
     let goldPixels = 0;
-    let redMinusGreen = 0;
-    for (let offset = 0; offset < data.length; offset += 4) {
-      redMinusGreen += data[offset] - data[offset + 1];
-      if (data[offset] > data[offset + 1] + 10 && data[offset + 1] > data[offset + 2] + 10) {
+    for (let i = 0; i < outline.length; i += 4) {
+      if (Math.abs(outline[i] - 227) < 18 &&
+          Math.abs(outline[i + 1] - 196) < 18 &&
+          Math.abs(outline[i + 2] - 140) < 18) {
         goldPixels++;
       }
     }
-    return { highlighted: goldPixels > 12, redMinusGreen };
-  }, { png: screenshot.toString("base64"), x: x + offsetX, y });
+
+    const center = context.getImageData(radius - 2, radius - 2, 5, 5).data;
+    let redMinusGreen = 0;
+    for (let i = 0; i < center.length; i += 4) {
+      redMinusGreen += center[i] - center[i + 1];
+    }
+
+    return { highlighted: goldPixels > size * size * 0.04, redMinusGreen };
+  }, { png: screenshot.toString("base64"), x, y, radius });
 }
 
 async function isStoneHighlighted(page: Page, canvas: Locator, index: number, azimuth: number) {
@@ -68,7 +80,8 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
   await expect.poll(() => isStoneHighlighted(page, canvas, 0, 28)).toBe(false);
   await expect.poll(() => isStoneHighlighted(page, canvas, 2, 28)).toBe(false);
 
-  await canvas.click({ position: await stonePosition(canvas, 0, 28) });
+  const { x, y } = await stoneProjection(canvas, 0, 28);
+  await canvas.click({ position: { x, y } });
   await expect(first).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => isStoneHighlighted(page, canvas, 0, 28)).toBe(true);
 
@@ -106,8 +119,8 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
   await pieces.getByRole("button", { name: /Pieza 3/ }).click();
   await expect.poll(() => isStoneHighlighted(page, canvas, 2, 28)).toBe(true);
-  // Sample just beside the gold marker to read the stone material itself.
-  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28, 10)).redMinusGreen)
+  // The center sample measures the material independently of the gold outline.
+  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen)
     .toBeLessThan(0);
 
   await terracotta.click();
@@ -120,7 +133,7 @@ test("changes the selected stone material without moving the camera or other pie
   ]);
   await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
   await expect.poll(() => isStoneHighlighted(page, canvas, 2, 28)).toBe(true);
-  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28, 10)).redMinusGreen)
+  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen)
     .toBeGreaterThan(0);
   await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen)
     .toBeLessThan(0);
