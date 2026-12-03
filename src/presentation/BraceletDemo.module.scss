@@ -15,7 +15,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #101010;
+    outline: 2px solid #f5f5f5;
     outline-offset: 2px;
   }
 }
@@ -36,8 +36,16 @@
 }
 
 .catalog {
-  max-width: 32rem;
-  margin-block: 1rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.catalog legend {
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 .materials {
@@ -64,7 +72,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #101010;
+    outline: 2px solid #f5f5f5;
     outline-offset: 2px;
   }
 
@@ -81,4 +89,143 @@
 
 .diameter {
   color: #a3a3a3;
+}
+
+:global(body) {
+  margin: 0;
+  background: #101010;
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: 1rem;
+  color: #f5f5f5;
+  font: 400 1rem/1.5 Inter, system-ui, sans-serif;
+
+  h1, h2, p {
+    margin-block: 0 0.75rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+.header {
+  margin-block-end: 1rem;
+  border-bottom: 1px solid #383838;
+
+  p {
+    color: #a3a3a3;
+  }
+}
+
+.workspace {
+  display: grid;
+  grid-template-areas: "viewer" "panels" "catalog" "settings";
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.viewer,
+.catalogPanel,
+.settings {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #383838;
+  border-radius: 0.75rem;
+  background: #1c1c1c;
+}
+
+.viewer {
+  grid-area: viewer;
+}
+
+.catalogPanel {
+  grid-area: catalog;
+}
+
+.settings {
+  grid-area: settings;
+
+  ol {
+    padding-inline-start: 1.5rem;
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    margin: 0 0 0.75rem;
+    padding: 0.5rem;
+    border: 1px solid #383838;
+
+    button {
+      min-height: 2.75rem;
+      margin: 0.125rem;
+    }
+  }
+}
+
+.mobilePanels {
+  grid-area: panels;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+
+  button {
+    min-height: 2.75rem;
+    border: 1px solid #383838;
+    border-radius: 0.375rem;
+    background: #1c1c1c;
+    color: #f5f5f5;
+
+    &[aria-pressed="true"] {
+      border-color: #c6a66b;
+      background: #c6a66b;
+      color: #101010;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #f5f5f5;
+      outline-offset: 2px;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .workspace[data-mobile-panel="catalog"] .settings,
+  .workspace[data-mobile-panel="settings"] .catalogPanel {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .workspace {
+    grid-template-areas: "viewer viewer" "catalog settings";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .mobilePanels {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding: 1.5rem;
+  }
+
+  .workspace {
+    grid-template-areas: "catalog viewer settings";
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 18rem);
+  }
 }
