@@ -8,6 +8,8 @@ import type { BraceletPiece } from "../domain/replaceLogoPlate";
 interface BraceletViewerProps {
   readonly pieces: readonly BraceletPiece[];
   readonly plateColors: Readonly<Record<string, string>>;
+  readonly selectedStoneIndex: number | null;
+  readonly onSelectStone: (index: number) => void;
 }
 
 const radius = 2.1;
@@ -89,7 +91,7 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
   );
 }
 
-function BraceletScene({ pieces, plateColors }: BraceletViewerProps) {
+function BraceletScene({ pieces, plateColors, selectedStoneIndex, onSelectStone }: BraceletViewerProps) {
   return (
     <>
       <color attach="background" args={["#101010"]} />
@@ -127,10 +129,25 @@ function BraceletScene({ pieces, plateColors }: BraceletViewerProps) {
           );
         }
 
+        const selected = index === selectedStoneIndex;
+
         return (
-          <mesh key={index} position={position}>
+          <mesh
+            key={index}
+            position={position}
+            scale={selected ? 1.12 : 1}
+            onClick={(event) => {
+              event.stopPropagation();
+              onSelectStone(index);
+            }}
+          >
             <sphereGeometry args={[0.37, 24, 16]} />
-            <meshStandardMaterial color="#51635c" roughness={0.42} />
+            <meshStandardMaterial
+              color={selected ? "#E3C48C" : "#51635c"}
+              emissive={selected ? "#C6A66B" : "#000000"}
+              emissiveIntensity={selected ? 0.2 : 0}
+              roughness={0.42}
+            />
           </mesh>
         );
       })}
@@ -144,7 +161,7 @@ export function BraceletViewer(props: BraceletViewerProps) {
   return (
     <section aria-labelledby="bracelet-viewer">
       <h2 id="bracelet-viewer">Visor 3D</h2>
-      <p>Elige un ángulo. Usa la rueda o pellizca para acercar o alejar.</p>
+      <p>Selecciona una cuenta en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar.</p>
       <div className={styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
