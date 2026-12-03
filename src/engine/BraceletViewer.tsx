@@ -2,7 +2,7 @@ import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Component, useRef, useState, type ReactNode } from "react";
 import { MathUtils, Spherical } from "three";
-import styles from "./BraceletViewer.module.css";
+import styles from "./BraceletViewer.module.scss";
 import type { BraceletPiece } from "../domain/replaceLogoPlate";
 
 interface BraceletViewerProps {

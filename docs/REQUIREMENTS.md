@@ -1,6 +1,6 @@
 # Bracelet Builder — Requerimientos del producto
 
-- Versión: 0.4
+- Versión: 0.5
 - Estado: Alcance confirmado; detalles y criterios pendientes de aprobación
 - Alcance: Configurador web de pulseras artesanales
 
@@ -93,6 +93,12 @@ Estos conceptos no constituyen un esquema de base de datos ni una decisión de a
 - DP-012: Comportamiento al cambiar diámetro o talla: redistribución, sustitución o ajuste manual.
 
 ## 9. Control de cambios y trabajo de agentes
+
+### Prioridad del configurador y uso de tokens
+
+Priorizar los incrementos que entregan funciones usables del configurador de pulseras. Limitar el trabajo en skills y herramientas internas a lo necesario para entregar o verificar esos incrementos.
+
+Consultar solo los archivos y fragmentos pertinentes, reutilizar evidencia vigente para el mismo alcance y agrupar comprobaciones repetitivas. Resumir resultados sin duplicar registros. Mantener las pruebas, aprobaciones y revisiones exigidas por el proyecto.
 
 ### Política obligatoria de no asumir (POL-001)
 
