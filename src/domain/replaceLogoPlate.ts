@@ -9,6 +9,7 @@ export interface LogoPlate {
 export interface Stone {
   readonly kind: "stone";
   readonly name: string;
+  readonly diameterMm: 8 | 10;
 }
 
 export type BraceletPiece = LogoPlate | Stone;

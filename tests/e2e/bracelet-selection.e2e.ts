@@ -20,7 +20,7 @@ async function stonePosition(canvas: Locator, index: number, azimuth: number) {
   };
 }
 
-async function isStoneHighlighted(page: Page, canvas: Locator, index: number, azimuth: number) {
+async function sampleStone(page: Page, canvas: Locator, index: number, azimuth: number, offsetX = 0) {
   const { x, y } = await stonePosition(canvas, index, azimuth);
   const screenshot = await canvas.screenshot({ scale: "css" });
 
@@ -37,13 +37,19 @@ async function isStoneHighlighted(page: Page, canvas: Locator, index: number, az
 
     const { data } = context.getImageData(0, 0, 5, 5);
     let goldPixels = 0;
+    let redMinusGreen = 0;
     for (let offset = 0; offset < data.length; offset += 4) {
+      redMinusGreen += data[offset] - data[offset + 1];
       if (data[offset] > data[offset + 1] + 10 && data[offset + 1] > data[offset + 2] + 10) {
         goldPixels++;
       }
     }
-    return goldPixels > 12;
-  }, { png: screenshot.toString("base64"), x, y });
+    return { highlighted: goldPixels > 12, redMinusGreen };
+  }, { png: screenshot.toString("base64"), x: x + offsetX, y });
+}
+
+async function isStoneHighlighted(page: Page, canvas: Locator, index: number, azimuth: number) {
+  return (await sampleStone(page, canvas, index, azimuth)).highlighted;
 }
 
 test("syncs the highlighted stone with the list and retains it after edits", async ({ page }) => {
@@ -86,4 +92,36 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
   await expect(first).toHaveAttribute("aria-pressed", "false");
   await expect(canvas).toHaveAttribute(orientation, "118.000,65.000");
   await expect.poll(() => isStoneHighlighted(page, canvas, 2, 118)).toBe(true);
+});
+
+test("changes the selected stone material without moving the camera or other pieces", async ({ page }) => {
+  await page.goto("/");
+
+  const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
+  const canvas = page.locator("canvas");
+  const orientation = "data-camera-orientation";
+  const terracotta = page.getByRole("button", { name: "Usar terracota" });
+
+  await expect(terracotta).toBeDisabled();
+  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
+  await pieces.getByRole("button", { name: /Pieza 3/ }).click();
+  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 28)).toBe(true);
+  // Sample just beside the gold marker to read the stone material itself.
+  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28, 10)).redMinusGreen)
+    .toBeLessThan(0);
+
+  await terracotta.click();
+  await expect(pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true }))
+    .toBeVisible();
+  await expect(pieces.getByRole("listitem")).toHaveText([
+    "Verde bosque · 8 mm · Pieza 1",
+    "Placa con logotipo A",
+    "Terracota · 8 mm · Pieza 3",
+  ]);
+  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
+  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 28)).toBe(true);
+  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28, 10)).redMinusGreen)
+    .toBeGreaterThan(0);
+  await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen)
+    .toBeLessThan(0);
 });

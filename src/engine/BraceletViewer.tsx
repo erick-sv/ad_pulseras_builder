@@ -1,4 +1,4 @@
-import { OrbitControls } from "@react-three/drei";
+import { Billboard, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Component, useRef, useState, type ReactNode } from "react";
 import { MathUtils, Spherical } from "three";
@@ -8,6 +8,7 @@ import type { BraceletPiece } from "../domain/replaceLogoPlate";
 interface BraceletViewerProps {
   readonly pieces: readonly BraceletPiece[];
   readonly plateColors: Readonly<Record<string, string>>;
+  readonly stoneColors: Readonly<Record<string, string>>;
   readonly selectedStoneIndex: number | null;
   readonly onSelectStone: (index: number) => void;
 }
@@ -91,7 +92,7 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
   );
 }
 
-function BraceletScene({ pieces, plateColors, selectedStoneIndex, onSelectStone }: BraceletViewerProps) {
+function BraceletScene({ pieces, plateColors, stoneColors, selectedStoneIndex, onSelectStone }: BraceletViewerProps) {
   return (
     <>
       <color attach="background" args={["#101010"]} />
@@ -132,23 +133,23 @@ function BraceletScene({ pieces, plateColors, selectedStoneIndex, onSelectStone 
         const selected = index === selectedStoneIndex;
 
         return (
-          <mesh
-            key={index}
-            position={position}
-            scale={selected ? 1.12 : 1}
-            onClick={(event) => {
+          <group key={index} position={position}>
+            <mesh onClick={(event) => {
               event.stopPropagation();
               onSelectStone(index);
-            }}
-          >
-            <sphereGeometry args={[0.37, 24, 16]} />
-            <meshStandardMaterial
-              color={selected ? "#E3C48C" : "#51635c"}
-              emissive={selected ? "#C6A66B" : "#000000"}
-              emissiveIntensity={selected ? 0.2 : 0}
-              roughness={0.42}
-            />
-          </mesh>
+            }}>
+              <sphereGeometry args={[0.37, 24, 16]} />
+              <meshStandardMaterial color={stoneColors[piece.name] ?? "#51635c"} roughness={0.42} />
+            </mesh>
+            {selected && (
+              <Billboard>
+                <mesh position={[0, 0, 0.38]}>
+                  <circleGeometry args={[0.09, 20]} />
+                  <meshBasicMaterial color="#E3C48C" toneMapped={false} />
+                </mesh>
+              </Billboard>
+            )}
+          </group>
         );
       })}
     </>
