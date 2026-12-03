@@ -193,10 +193,8 @@ test("swaps demo stones by pointer and keyboard without moving the plate or came
   await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen).toBeLessThan(0);
 
   await handle(3).focus();
-  await page.keyboard.press("Space");
-  await expect(handle(3)).toHaveAttribute("aria-pressed", "true");
+  await expect(handle(3)).toBeFocused();
   await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("Space");
 
   await expect(first).toHaveAttribute("aria-pressed", "true");
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa con logotipo A");

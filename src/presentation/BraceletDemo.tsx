@@ -61,7 +61,7 @@ export function BraceletDemo() {
       />
       <section aria-labelledby="bracelet-pieces">
         <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
-        <p>Arrastra una cuenta sobre otra para intercambiarlas.</p>
+        <p>Arrastra una cuenta sobre otra o usa las flechas con el botón Mover enfocado.</p>
         <BraceletPieceList
           pieces={pieces}
           selectedStoneIndex={selectedStoneIndex}

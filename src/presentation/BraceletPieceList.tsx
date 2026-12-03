@@ -1,7 +1,6 @@
 import {
-  closestCenter, DndContext, KeyboardSensor, PointerSensor, pointerWithin,
+  DndContext, PointerSensor, pointerWithin,
   useDraggable, useDroppable, useSensor, useSensors,
-  type CollisionDetection, type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
 import type { BraceletPiece, Stone } from "../domain/replaceLogoPlate";
 import styles from "./BraceletDemo.module.scss";
@@ -13,28 +12,12 @@ interface PieceListProps {
   readonly onSwapStones: (from: number, to: number) => void;
 }
 
-const findTarget: CollisionDetection = (args) =>
-  args.pointerCoordinates ? pointerWithin(args) : closestCenter(args);
-
-const keyboardCoordinates: KeyboardCoordinateGetter = (event, { currentCoordinates, context }) => {
-  const direction = event.code === "ArrowDown" ? 1 : event.code === "ArrowUp" ? -1 : 0;
-  if (direction === 0) return undefined;
-  event.preventDefault();
-
-  const rows = [...context.droppableRects.entries()].sort(([, a], [, b]) => a.top - b.top);
-  const index = rows.findIndex(([id]) => id === (context.over?.id ?? context.active?.id));
-  const current = rows[index]?.[1];
-  const target = rows[index + direction]?.[1];
-  if (!current || !target) return undefined;
-
-  return { x: currentCoordinates.x, y: currentCoordinates.y + target.top - current.top };
-};
-
-function StoneRow({ stone, index, selected, onSelect }: {
+function StoneRow({ stone, index, selected, onSelect, onMove }: {
   readonly stone: Stone;
   readonly index: number;
   readonly selected: boolean;
   readonly onSelect: () => void;
+  readonly onMove: (direction: -1 | 1) => void;
 }) {
   const drag = useDraggable({ id: index });
   const drop = useDroppable({ id: index });
@@ -51,6 +34,13 @@ function StoneRow({ stone, index, selected, onSelect }: {
         className={styles.dragHandle}
         type="button"
         aria-label={`Mover cuenta de la pieza ${index + 1}`}
+        aria-keyshortcuts="ArrowUp ArrowDown"
+        onKeyDown={(event) => {
+          if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+            event.preventDefault();
+            onMove(event.key === "ArrowUp" ? -1 : 1);
+          }
+        }}
         style={drag.transform ? { transform: `translate3d(${drag.transform.x}px, ${drag.transform.y}px, 0)` } : undefined}
       >
         Mover
@@ -62,16 +52,17 @@ function StoneRow({ stone, index, selected, onSelect }: {
 export function BraceletPieceList({ pieces, selectedStoneIndex, onSelectStone, onSwapStones }: PieceListProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinates }),
   );
+
+  const stoneIndices = pieces.flatMap((piece, index) => piece.kind === "stone" ? [index] : []);
 
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={findTarget}
+      collisionDetection={pointerWithin}
       accessibility={{
         screenReaderInstructions: {
-          draggable: "Pulsa Espacio para tomar la cuenta, flechas arriba o abajo para moverla, Espacio para soltarla y Escape para cancelar.",
+          draggable: "Con el botón Mover enfocado, pulsa Flecha arriba o Flecha abajo para intercambiar la cuenta.",
         },
       }}
       onDragEnd={({ active, over }) => {
@@ -88,6 +79,10 @@ export function BraceletPieceList({ pieces, selectedStoneIndex, onSelectStone, o
             index={index}
             selected={selectedStoneIndex === index}
             onSelect={() => onSelectStone(index)}
+            onMove={(direction) => {
+              const target = stoneIndices[stoneIndices.indexOf(index) + direction];
+              if (target !== undefined) onSwapStones(index, target);
+            }}
           />
         ) : <li key={index}>{piece.name}</li>)}
       </ol>
