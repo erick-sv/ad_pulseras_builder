@@ -40,23 +40,38 @@ async function sampleStone(page: Page, canvas: Locator, index: number, azimuth: 
     if (!context) throw new Error("Cannot sample the rendered stone");
     context.drawImage(image, Math.round(x) - radius, Math.round(y) - radius, size, size, 0, 0, size, size);
 
-    const outline = context.getImageData(0, 0, size, size).data;
-    let goldPixels = 0;
-    for (let i = 0; i < outline.length; i += 4) {
-      if (Math.abs(outline[i] - 227) < 18 &&
-          Math.abs(outline[i + 1] - 196) < 18 &&
-          Math.abs(outline[i + 2] - 140) < 18) {
-        goldPixels++;
+    function isGold(data: Uint8ClampedArray, offset: number) {
+      return Math.abs(data[offset] - 227) < 18 &&
+        Math.abs(data[offset + 1] - 196) < 18 &&
+        Math.abs(data[offset + 2] - 140) < 18;
+    }
+
+    const pixels = context.getImageData(0, 0, size, size).data;
+    let peripheralPixels = 0;
+    let peripheralGold = 0;
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size; col++) {
+        const distance = Math.hypot(col - radius, row - radius) / radius;
+        if (distance >= 0.72 && distance <= 1.03) {
+          peripheralPixels++;
+          if (isGold(pixels, 4 * (row * size + col))) peripheralGold++;
+        }
       }
     }
 
     const center = context.getImageData(radius - 2, radius - 2, 5, 5).data;
     let redMinusGreen = 0;
+    let centerGold = 0;
     for (let i = 0; i < center.length; i += 4) {
       redMinusGreen += center[i] - center[i + 1];
+      if (isGold(center, i)) centerGold++;
     }
 
-    return { highlighted: goldPixels > size * size * 0.04, redMinusGreen };
+    return {
+      highlighted: peripheralGold > peripheralPixels * 0.1,
+      redMinusGreen,
+      centerGold,
+    };
   }, { png: screenshot.toString("base64"), x, y, radius });
 }
 
@@ -132,9 +147,14 @@ test("changes the selected stone material without moving the camera or other pie
     "Terracota · 8 mm · Pieza 3",
   ]);
   await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
-  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 28)).toBe(true);
-  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen)
-    .toBeGreaterThan(0);
+  await expect.poll(async () => {
+    const sample = await sampleStone(page, canvas, 2, 28);
+    return {
+      goldOutline: sample.highlighted,
+      warmMaterial: sample.redMinusGreen > 0,
+      goldPixelsInCenter: sample.centerGold,
+    };
+  }).toEqual({ goldOutline: true, warmMaterial: true, goldPixelsInCenter: 0 });
   await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen)
     .toBeLessThan(0);
 });
