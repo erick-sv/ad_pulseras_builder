@@ -3,9 +3,12 @@ import { replaceLogoPlate, type BraceletPiece, type LogoPlate, type Stone } from
 import { replaceStone } from "../domain/replaceStone";
 import { swapStones } from "../domain/swapStones";
 import { applyStonePattern, type StonePattern } from "../domain/applyStonePattern";
+import { isWristSizeCm, type WristSizeCm } from "../domain/wristSize";
 
 interface BraceletState {
   readonly pieces: readonly BraceletPiece[];
+  readonly wristSizeCm: WristSizeCm | null;
+  setWristSize: (value: number) => void;
   readonly selectedStoneIndex: number | null;
   readonly patternStatus: ReturnType<typeof applyStonePattern>["status"] | null;
   applyPattern: (pattern: StonePattern) => void;
@@ -21,6 +24,10 @@ interface BraceletState {
 export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
   return createStore<BraceletState>()((set, get) => ({
     pieces: initialPieces,
+    wristSizeCm: null,
+    setWristSize: (value) => {
+      if (isWristSizeCm(value)) set({ wristSizeCm: value });
+    },
     selectedStoneIndex: null,
     patternStatus: null,
     applyPattern: (pattern) => set(({ pieces }) => {

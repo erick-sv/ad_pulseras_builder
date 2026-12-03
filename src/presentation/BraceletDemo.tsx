@@ -3,6 +3,7 @@ import { useStore } from "zustand";
 import { demoStoneCatalog, demoStoneColors } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
 import type { LogoPlate } from "../domain/replaceLogoPlate";
+import { wristSizesCm } from "../domain/wristSize";
 import { BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletPieceList } from "./BraceletPieceList";
 import styles from "./BraceletDemo.module.scss";
@@ -39,6 +40,8 @@ const messages = {
 
 export function BraceletDemo() {
   const [mobilePanel, setMobilePanel] = useState<"catalog" | "settings">("catalog");
+  const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
+  const setWristSize = useStore(braceletStore, (state) => state.setWristSize);
   const selectedStoneIndex = useStore(braceletStore, (state) => state.selectedStoneIndex);
   const selectStone = useStore(braceletStore, (state) => state.selectStone);
   const applyPattern = useStore(braceletStore, (state) => state.applyPattern);
@@ -110,6 +113,20 @@ export function BraceletDemo() {
           <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
         </div>
         <section id="builder-settings" className={styles.settings} aria-label="Configuración de la pulsera">
+          <section className={styles.sizing} aria-labelledby="wrist-size-heading">
+            <h2 id="wrist-size-heading">Talla de muñeca</h2>
+            <label htmlFor="wrist-size">Circunferencia de muñeca</label>
+            <select
+              id="wrist-size"
+              value={wristSizeCm ?? ""}
+              aria-describedby="wrist-fit-status"
+              onChange={(event) => setWristSize(Number(event.currentTarget.value))}
+            >
+              <option value="" disabled>Selecciona una medida</option>
+              {wristSizesCm.map((size) => <option key={size} value={size}>{size} cm</option>)}
+            </select>
+            <p id="wrist-fit-status" role="status">Ajuste de fabricación pendiente de verificación.</p>
+          </section>
           <section aria-labelledby="bracelet-pieces">
             <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
             <p>Arrastra una cuenta sobre otra o usa las flechas con el botón Mover enfocado.</p>
