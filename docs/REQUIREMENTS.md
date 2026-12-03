@@ -40,7 +40,7 @@ El alcance indicado en la sección 3 está confirmado por el usuario. Los criter
 | RF-005 | Sustituir una cuenta. | El material de la posición seleccionada cambia sin modificar las demás posiciones. | MVP |
 | RF-006 | Editar accesorios metálicos y piezas centrales. | Se pueden seleccionar separadores metálicos y placas con logotipo compatibles y visualizar el resultado. | MVP |
 | RF-007 | Elegir el acabado. | Se muestran y aplican únicamente los acabados disponibles para el material seleccionado. | MVP |
-| RF-008 | Seleccionar el tamaño de muñeca. | La demostración inicia sin talla y permite elegir de 16 a 22 cm. Conserva las piezas y la vista e indica que el ajuste está pendiente. La actualización o solicitud de ajustes según criterios de fabricación queda sujeta al modelo dimensional aprobado. | MVP |
+| RF-008 | Seleccionar el tamaño de muñeca. | La demostración inicia sin talla y permite elegir de 13 a 22 cm en incrementos de 1 cm. Muestra las referencias físicas registradas para 15 y 20 cm, conserva las piezas y la vista e indica que el ajuste está pendiente. La actualización o solicitud de ajustes según criterios de fabricación queda sujeta al modelo dimensional aprobado. | MVP |
 | RF-009 | Consultar el orden de componentes. | Se muestra una secuencia que corresponde al diseño 3D. | MVP |
 | RF-010 | Validar la configuración. | Se identifican las incompatibilidades definidas por las reglas de fabricación antes de confirmar el diseño. | MVP |
 | RF-011 | Obtener el resumen de fabricación. | El resumen identifica componentes, cantidades, orden, medidas y acabados aplicables. | Posterior / por confirmar |
