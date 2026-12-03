@@ -130,17 +130,42 @@ test("changes the selected stone material without moving the camera or other pie
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const canvas = page.locator("canvas");
   const orientation = "data-camera-orientation";
-  const terracotta = page.getByRole("button", { name: "Usar terracota" });
+  const catalog = page.getByRole("group", { name: "Catálogo de demostración" });
+  const green = catalog.getByRole("button", { name: "Usar verde bosque · 8 mm" });
+  const terracotta = catalog.getByRole("button", { name: "Usar terracota · 8 mm" });
 
+  await expect(green).toHaveText(/Verde bosque.*8 mm/);
+  await expect(terracotta).toHaveText(/Terracota.*8 mm/);
+  await expect(green.locator('[aria-hidden="true"]')).toHaveCSS("background-color", "rgb(81, 99, 92)");
+  await expect(terracotta.locator('[aria-hidden="true"]')).toHaveCSS("background-color", "rgb(160, 75, 57)");
+  await expect(green).toBeDisabled();
   await expect(terracotta).toBeDisabled();
   await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
   await pieces.getByRole("button", { name: /Pieza 3/ }).click();
+  await expect(green).toHaveAttribute("aria-pressed", "true");
+  await expect(terracotta).toHaveAttribute("aria-pressed", "false");
+  await expect(terracotta).toBeEnabled();
   await expect.poll(() => isStoneHighlighted(page, canvas, 2, 28)).toBe(true);
   // The center sample measures the material independently of the gold outline.
   await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen)
     .toBeLessThan(0);
 
-  await terracotta.click();
+  await expect(green).toHaveCSS("border-top-color", "rgb(198, 166, 107)");
+  await green.focus();
+  await page.keyboard.press("Tab");
+  await expect(terracotta).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(terracotta).toHaveAttribute("aria-pressed", "true");
+  await expect(terracotta).toBeFocused();
+  await expect(terracotta).toHaveCSS("border-top-color", "rgb(198, 166, 107)");
+  await expect(terracotta).toHaveCSS("border-top-width", "2px");
+  await expect(terracotta).toHaveCSS("outline-style", "solid");
+  await expect(terracotta).toHaveCSS("outline-width", "2px");
+  await expect(terracotta).toHaveCSS("outline-color", "rgb(16, 16, 16)");
+  await expect(terracotta).toHaveCSS("outline-offset", "2px");
+  await expect(green).toHaveAttribute("aria-pressed", "false");
+  await expect(green).toHaveCSS("border-top-color", "rgb(56, 56, 56)");
   await expect(pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true }))
     .toBeVisible();
   await expect(pieces.getByRole("listitem")).toHaveCount(3);

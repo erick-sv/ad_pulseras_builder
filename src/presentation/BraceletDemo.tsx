@@ -1,8 +1,10 @@
 import { useStore } from "zustand";
+import { demoStoneCatalog, demoStoneColors } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
-import type { LogoPlate, Stone } from "../domain/replaceLogoPlate";
+import type { LogoPlate } from "../domain/replaceLogoPlate";
 import { BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletPieceList } from "./BraceletPieceList";
+import styles from "./BraceletDemo.module.scss";
 
 const demoDimensions = [12, 8, 2] as const;
 const plates: readonly [LogoPlate, LogoPlate] = [
@@ -12,17 +14,8 @@ const plates: readonly [LogoPlate, LogoPlate] = [
 
 const plateColors = { [plates[0].name]: "#C6A66B", [plates[1].name]: "#A8C2D6" };
 
-const stones = [
-  { kind: "stone", name: "Verde bosque", diameterMm: 8 },
-  { kind: "stone", name: "Terracota", diameterMm: 8 },
-] as const satisfies readonly [Stone, Stone];
-
-const stoneColors = {
-  [stones[0].name]: "#51635c",
-  [stones[1].name]: "#a04b39",
-};
-
-const braceletStore = createBraceletStore([stones[0], plates[0], stones[0]]);
+const defaultStone = demoStoneCatalog[0].stone;
+const braceletStore = createBraceletStore([defaultStone, plates[0], defaultStone]);
 
 const stoneMessages = {
   replaced: "Material de la cuenta actualizado.",
@@ -55,7 +48,7 @@ export function BraceletDemo() {
       <BraceletViewer
         pieces={pieces}
         plateColors={plateColors}
-        stoneColors={stoneColors}
+        stoneColors={demoStoneColors}
         selectedStoneIndex={selectedStoneIndex}
         onSelectStone={selectStone}
       />
@@ -73,20 +66,33 @@ export function BraceletDemo() {
           {swapStatus === "different-diameter" && "Solo se pueden intercambiar cuentas del mismo diámetro."}
         </p>
       </section>
-      <fieldset disabled={selectedStone?.kind !== "stone"}>
-        <legend>Material de la cuenta</legend>
-        {stones.map((stone) => (
-          <button
-            key={stone.name}
-            type="button"
-            disabled={selectedStone === stone}
-            onClick={() => {
-              if (selectedStoneIndex !== null) replaceStone(selectedStoneIndex, stone);
-            }}
-          >
-            Usar {stone.name.toLowerCase()}
-          </button>
-        ))}
+      <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
+        <legend>Catálogo de demostración</legend>
+        {selectedStone?.kind !== "stone" && <p>Selecciona una cuenta para cambiar su material.</p>}
+        <div className={styles.materials}>
+          {demoStoneCatalog.map(({ stone, color }) => (
+            <button
+              key={stone.name}
+              className={styles.material}
+              type="button"
+              aria-pressed={selectedStone === stone}
+              aria-label={`Usar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
+              onClick={() => {
+                if (selectedStoneIndex !== null && selectedStone !== stone) {
+                  replaceStone(selectedStoneIndex, stone);
+                }
+              }}
+            >
+              <span
+                className={styles.swatch}
+                style={{ backgroundColor: color }}
+                aria-hidden="true"
+              />
+              <span>{stone.name}</span>
+              <span className={styles.diameter}>{stone.diameterMm} mm</span>
+            </button>
+          ))}
+        </div>
       </fieldset>
       <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
       <fieldset>
