@@ -54,3 +54,40 @@ test("lays out the viewer and editing panels for desktop, tablet and mobile", as
   await panels.getByRole("button", { name: "Configuración" }).click();
   await expect(settings.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true })).toBeVisible();
 });
+
+test("switches panel visibility at the tablet breakpoint without a fractional gap", async ({ page }) => {
+  await page.setViewportSize({ width: 767, height: 844 });
+  await page.goto("/");
+
+  const panels = page.getByRole("group", { name: "Paneles de edición" });
+  const catalog = page.locator("#builder-catalog");
+  const settings = page.locator("#builder-settings");
+
+  await expect(panels).toBeVisible();
+  await expect(catalog).toBeVisible();
+  await expect(settings).toBeHidden();
+
+  // The browser viewport API uses integers. Check that hiding is unconditional
+  // so widths between 767 and 768 CSS pixels receive the same mobile behavior.
+  const hidesInactivePanelByDefault = (id: string) => page.evaluate((id) => {
+    const panel = document.getElementById(id);
+    return Array.from(document.styleSheets).some((sheet) =>
+      Array.from(sheet.cssRules).some((rule) =>
+        rule instanceof CSSStyleRule &&
+        rule.style.display === "none" &&
+        panel?.matches(rule.selectorText),
+      ),
+    );
+  }, id);
+
+  expect(await hidesInactivePanelByDefault("builder-settings")).toBe(true);
+  await panels.getByRole("button", { name: "Configuración" }).click();
+  await expect(settings).toBeVisible();
+  await expect(catalog).toBeHidden();
+  expect(await hidesInactivePanelByDefault("builder-catalog")).toBe(true);
+
+  await page.setViewportSize({ width: 768, height: 844 });
+  await expect(panels).toBeHidden();
+  await expect(catalog).toBeVisible();
+  await expect(settings).toBeVisible();
+});

@@ -201,11 +201,9 @@
   }
 }
 
-@media (max-width: 767px) {
-  .workspace[data-mobile-panel="catalog"] .settings,
-  .workspace[data-mobile-panel="settings"] .catalogPanel {
-    display: none;
-  }
+.workspace[data-mobile-panel="catalog"] .settings,
+.workspace[data-mobile-panel="settings"] .catalogPanel {
+  display: none;
 }
 
 @media (min-width: 768px) {
@@ -216,6 +214,11 @@
 
   .mobilePanels {
     display: none;
+  }
+
+  .workspace[data-mobile-panel="catalog"] .settings,
+  .workspace[data-mobile-panel="settings"] .catalogPanel {
+    display: block;
   }
 }
 
