@@ -19,3 +19,18 @@
     outline-offset: 2px;
   }
 }
+
+.dragHandle {
+  min-height: 2.75rem;
+  margin-inline-start: 0.375rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle[aria-pressed="true"] {
+  cursor: grabbing;
+}
+
+.dropTarget {
+  outline: 2px solid #c6a66b;
+}

@@ -1,9 +1,8 @@
-import { useState } from "react";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
 import type { LogoPlate, Stone } from "../domain/replaceLogoPlate";
 import { BraceletViewer } from "../engine/BraceletViewer";
-import styles from "./BraceletDemo.module.scss";
+import { BraceletPieceList } from "./BraceletPieceList";
 
 const demoDimensions = [12, 8, 2] as const;
 const plates: readonly [LogoPlate, LogoPlate] = [
@@ -38,7 +37,10 @@ const messages = {
 };
 
 export function BraceletDemo() {
-  const [selectedStoneIndex, setSelectedStoneIndex] = useState<number | null>(null);
+  const selectedStoneIndex = useStore(braceletStore, (state) => state.selectedStoneIndex);
+  const selectStone = useStore(braceletStore, (state) => state.selectStone);
+  const swapStones = useStore(braceletStore, (state) => state.swapStones);
+  const swapStatus = useStore(braceletStore, (state) => state.swapStatus);
   const pieces = useStore(braceletStore, (state) => state.pieces);
   const status = useStore(braceletStore, (state) => state.replacementStatus);
   const replacePlate = useStore(braceletStore, (state) => state.replacePlate);
@@ -55,26 +57,21 @@ export function BraceletDemo() {
         plateColors={plateColors}
         stoneColors={stoneColors}
         selectedStoneIndex={selectedStoneIndex}
-        onSelectStone={setSelectedStoneIndex}
+        onSelectStone={selectStone}
       />
       <section aria-labelledby="bracelet-pieces">
         <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
-        <ol>
-          {pieces.map((piece, index) => (
-            <li key={index}>
-              {piece.kind === "stone" ? (
-                <button
-                  className={styles.stone}
-                  type="button"
-                  aria-pressed={selectedStoneIndex === index}
-                  onClick={() => setSelectedStoneIndex(index)}
-                >
-                  {piece.name} · {piece.diameterMm} mm · Pieza {index + 1}
-                </button>
-              ) : piece.name}
-            </li>
-          ))}
-        </ol>
+        <p>Arrastra una cuenta sobre otra para intercambiarlas.</p>
+        <BraceletPieceList
+          pieces={pieces}
+          selectedStoneIndex={selectedStoneIndex}
+          onSelectStone={selectStone}
+          onSwapStones={swapStones}
+        />
+        <p role="status">
+          {swapStatus === "swapped" && "Cuentas intercambiadas."}
+          {swapStatus === "different-diameter" && "Solo se pueden intercambiar cuentas del mismo diámetro."}
+        </p>
       </section>
       <fieldset disabled={selectedStone?.kind !== "stone"}>
         <legend>Material de la cuenta</legend>

@@ -102,6 +102,8 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
 
   await first.focus();
   await page.keyboard.press("Tab");
+  await expect(pieces.getByRole("button", { name: "Mover cuenta de la pieza 1" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(third).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(third).toHaveAttribute("aria-pressed", "true");
@@ -141,11 +143,9 @@ test("changes the selected stone material without moving the camera or other pie
   await terracotta.click();
   await expect(pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true }))
     .toBeVisible();
-  await expect(pieces.getByRole("listitem")).toHaveText([
-    "Verde bosque · 8 mm · Pieza 1",
-    "Placa con logotipo A",
-    "Terracota · 8 mm · Pieza 3",
-  ]);
+  await expect(pieces.getByRole("listitem")).toHaveCount(3);
+  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa con logotipo A");
+  await expect(pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 1" })).toBeVisible();
   await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
   await expect.poll(async () => {
     const sample = await sampleStone(page, canvas, 2, 28);
@@ -157,4 +157,50 @@ test("changes the selected stone material without moving the camera or other pie
   }).toEqual({ goldOutline: true, warmMaterial: true, goldPixelsInCenter: 0 });
   await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen)
     .toBeLessThan(0);
+});
+
+test("swaps demo stones by pointer and keyboard without moving the plate or camera", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+
+  const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
+  const canvas = page.locator("canvas");
+  const orientation = "data-camera-orientation";
+  const handle = (index: number) => pieces.getByRole("button", { name: `Mover cuenta de la pieza ${index}` });
+  const first = pieces.getByRole("button", { name: /Terracota.*Pieza 1/ });
+  const third = pieces.getByRole("button", { name: /Terracota.*Pieza 3/ });
+
+  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
+  await pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 1" }).click();
+  await page.getByRole("button", { name: "Usar terracota" }).click();
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+
+  const source = handle(1);
+  const target = handle(3);
+  await target.scrollIntoViewIfNeeded();
+  const start = await source.boundingBox();
+  const end = await target.boundingBox();
+  if (!start || !end) throw new Error("The drag handles are not visible");
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 12 });
+  await page.mouse.up();
+
+  await expect(third).toHaveAttribute("aria-pressed", "true");
+  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa con logotipo A");
+  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
+  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen).toBeGreaterThan(0);
+  await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen).toBeLessThan(0);
+
+  await handle(3).focus();
+  await page.keyboard.press("Space");
+  await expect(handle(3)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Space");
+
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa con logotipo A");
+  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
+  await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen).toBeGreaterThan(0);
+  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen).toBeLessThan(0);
 });
