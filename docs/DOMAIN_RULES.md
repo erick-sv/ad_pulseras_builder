@@ -1,7 +1,7 @@
 # DOMAIN_RULES.md
 
 **Proyecto:** Bracelet Builder 3D  
-**Versión:** 0.2
+**Versión:** 0.3
 **Estado:** Borrador con reglas confirmadas y decisiones pendientes  
 **Documento relacionado:** REQUIREMENTS.md v0.2
 
@@ -71,7 +71,7 @@ No existe todavía una fórmula aprobada ni una tabla de cantidades por talla. N
 | Chica, de forma más cuadrada | 9 mm | 7.25 mm | 5.25 mm |
 | Grande, de forma más rectangular | 17 mm | 7 mm | 6 mm |
 
-La presencia de separadores y el tipo de ajuste de estas muestras quedan pendientes de confirmación. El builder puede consultar las muestras por talla como referencia. La selección de talla conserva la configuración de demostración. Las cantidades registradas se limitan a sus respectivas combinaciones de muñeca, diámetro y placa.
+Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se reservan para fases futuras. El tipo de ajuste queda pendiente de confirmación. La selección de talla conserva la configuración actual. La acción Cargar muestra usa la cantidad, el diámetro y la placa registrados, con materiales visuales de demostración. Las cantidades se limitan a sus respectivas combinaciones de muñeca, diámetro y placa.
 
 ## 6. Diseño predeterminado
 

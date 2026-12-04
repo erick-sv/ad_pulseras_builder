@@ -93,6 +93,13 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
 }
 
 function BraceletScene({ pieces, plateColors, stoneColors, selectedStoneIndex, onSelectStone }: BraceletViewerProps) {
+  const widths = pieces.map((piece) => piece.kind === "stone"
+    ? 0.74 * piece.diameterMm / 8
+    : 0.95 * piece.dimensionsMm[0] / 12);
+  const totalWidth = widths.reduce((sum, width) => sum + width, 0);
+  const sceneScale = totalWidth > 0 ? Math.min(1, 0.92 * 2 * Math.PI * radius / totalWidth) : 1;
+  let occupiedWidth = 0;
+
   return (
     <>
       <color attach="background" args={["#101010"]} />
@@ -104,7 +111,11 @@ function BraceletScene({ pieces, plateColors, stoneColors, selectedStoneIndex, o
         <meshStandardMaterial color="#82775f" roughness={0.8} />
       </mesh>
       {pieces.map((piece, index) => {
-        const angle = Math.PI / 2 - (2 * Math.PI * index) / pieces.length;
+        const width = widths[index];
+        // Use proportional arc spacing for loaded samples. Keep the original demo framing.
+        const fraction = pieces.length <= 3 ? index / pieces.length : (occupiedWidth + width / 2) / totalWidth;
+        const angle = Math.PI / 2 - 2 * Math.PI * fraction;
+        occupiedWidth += width;
         const position: [number, number, number] = [
           radius * Math.cos(angle),
           radius * Math.sin(angle),
@@ -112,8 +123,11 @@ function BraceletScene({ pieces, plateColors, stoneColors, selectedStoneIndex, o
         ];
 
         if (piece.kind === "logo-plate") {
+          const [length, width, height] = piece.dimensionsMm;
           return (
-            <group key={index} position={position} rotation={[0, 0, angle + Math.PI / 2]}>
+            <group key={index} position={position} rotation={[0, 0, angle + Math.PI / 2]}
+              scale={[sceneScale * length / 12, sceneScale * width / 8, sceneScale * height / 2]}>
+
               <mesh>
                 <boxGeometry args={[0.95, 0.58, 0.19]} />
                 <meshStandardMaterial
@@ -133,7 +147,7 @@ function BraceletScene({ pieces, plateColors, stoneColors, selectedStoneIndex, o
         const selected = index === selectedStoneIndex;
 
         return (
-          <group key={index} position={position}>
+          <group key={index} position={position} scale={sceneScale * piece.diameterMm / 8}>
             <mesh onClick={(event) => {
               event.stopPropagation();
               onSelectStone(index);

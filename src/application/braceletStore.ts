@@ -4,11 +4,13 @@ import { replaceStone } from "../domain/replaceStone";
 import { swapStones } from "../domain/swapStones";
 import { applyStonePattern, type StonePattern } from "../domain/applyStonePattern";
 import { isWristSizeCm, type WristSizeCm } from "../domain/wristSize";
+import { buildWristSizeReference } from "../domain/wristSizeReferences";
 
 interface BraceletState {
   readonly pieces: readonly BraceletPiece[];
   readonly wristSizeCm: WristSizeCm | null;
   setWristSize: (value: number) => void;
+  loadWristReference: (stone: Stone) => void;
   readonly selectedStoneIndex: number | null;
   readonly patternStatus: ReturnType<typeof applyStonePattern>["status"] | null;
   applyPattern: (pattern: StonePattern) => void;
@@ -25,6 +27,15 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
   return createStore<BraceletState>()((set, get) => ({
     pieces: initialPieces,
     wristSizeCm: null,
+    loadWristReference: (stone) => set((state) => {
+      const pieces = buildWristSizeReference(state.wristSizeCm, stone);
+      if (!pieces) return state;
+
+      return {
+        pieces, selectedStoneIndex: null, patternStatus: null, swapStatus: null,
+        replacementStatus: null, stoneReplacementStatus: null,
+      };
+    }),
     setWristSize: (value) => {
       if (isWristSizeCm(value)) set({ wristSizeCm: value });
     },
