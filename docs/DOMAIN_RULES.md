@@ -1,7 +1,7 @@
 # DOMAIN_RULES.md
 
 **Proyecto:** Bracelet Builder 3D  
-**Versión:** 0.2  
+**Versión:** 0.2
 **Estado:** Borrador con reglas confirmadas y decisiones pendientes  
 **Documento relacionado:** REQUIREMENTS.md v0.2
 
