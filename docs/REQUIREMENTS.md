@@ -17,7 +17,7 @@ Permitir que los clientes diseñen una pulsera personalizada mediante un configu
 
 ## 3. Alcance y prioridades
 
-El MVP será exclusivamente un simulador 3D integrado en el sitio React existente. Admitirá pulseras elásticas de piedras de 8 y 10 mm, con una pulsera predeterminada como estado inicial, edición individual, patrones automáticos, arrastrar y soltar, separadores metálicos y placas con logotipo. La mezcla de diámetros depende de reglas de diseño aún pendientes.
+El MVP será exclusivamente un simulador 3D integrado en el sitio React existente. Admitirá pulseras elásticas de piedras de 8 y 10 mm, con una pulsera predeterminada como estado inicial, edición individual, patrones automáticos, arrastrar y soltar y placas con logotipo. Los separadores metálicos se reservan para fases futuras. La mezcla de diámetros depende de reglas de diseño aún pendientes.
 
 Quedan fuera del MVP los precios, persistencia de diseños, pedidos, pagos, carrito e integración comercial. No se prescribe un motor 3D ni otras dependencias.
 
@@ -38,9 +38,9 @@ El alcance indicado en la sección 3 está confirmado por el usuario. Los criter
 | RF-003 | Consultar el catálogo de piedras. | Se muestran los materiales habilitados con nombre y representación visual. | MVP |
 | RF-004 | Seleccionar una cuenta individual. | La cuenta seleccionada queda identificada visualmente. | MVP |
 | RF-005 | Sustituir una cuenta. | El material de la posición seleccionada cambia sin modificar las demás posiciones. | MVP |
-| RF-006 | Editar accesorios metálicos y piezas centrales. | Se pueden seleccionar separadores metálicos y placas con logotipo compatibles y visualizar el resultado. | MVP |
+| RF-006 | Editar accesorios metálicos y piezas centrales. | Se pueden seleccionar placas con logotipo compatibles y visualizar el resultado. Los separadores quedan para una fase futura. | MVP |
 | RF-007 | Elegir el acabado. | Se muestran y aplican únicamente los acabados disponibles para el material seleccionado. | MVP |
-| RF-008 | Seleccionar el tamaño de muñeca. | La demostración inicia sin talla y permite elegir de 13 a 22 cm en incrementos de 1 cm. Muestra las referencias físicas registradas para 15 y 20 cm, conserva las piezas y la vista e indica que el ajuste está pendiente. La actualización o solicitud de ajustes según criterios de fabricación queda sujeta al modelo dimensional aprobado. | MVP |
+| RF-008 | Seleccionar el tamaño de muñeca. | La demostración inicia sin talla y permite elegir de 13 a 22 cm en incrementos de 1 cm. Muestra las referencias físicas registradas para 15 y 20 cm. Elegir la talla conserva las piezas y la vista. La acción Cargar muestra usa las cuentas y la placa de esa referencia e indica que el ajuste está pendiente. La actualización o solicitud de ajustes según criterios de fabricación queda sujeta al modelo dimensional aprobado. | MVP |
 | RF-009 | Consultar el orden de componentes. | Se muestra una secuencia que corresponde al diseño 3D. | MVP |
 | RF-010 | Validar la configuración. | Se identifican las incompatibilidades definidas por las reglas de fabricación antes de confirmar el diseño. | MVP |
 | RF-011 | Obtener el resumen de fabricación. | El resumen identifica componentes, cantidades, orden, medidas y acabados aplicables. | Posterior / por confirmar |

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useStore } from "zustand";
-import { demoStoneCatalog, demoStoneColors } from "../catalog/demoStoneCatalog";
+import { demoStoneCatalog, demoStoneColors, demoStoneMaterialsFor } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
 import type { LogoPlate } from "../domain/replaceLogoPlate";
 import { wristSizesCm } from "../domain/wristSize";
@@ -43,6 +43,7 @@ export function BraceletDemo() {
   const [mobilePanel, setMobilePanel] = useState<"catalog" | "settings">("catalog");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
   const wristReference = findWristSizeReference(wristSizeCm);
+  const loadWristReference = useStore(braceletStore, (state) => state.loadWristReference);
   const setWristSize = useStore(braceletStore, (state) => state.setWristSize);
   const selectedStoneIndex = useStore(braceletStore, (state) => state.selectedStoneIndex);
   const selectStone = useStore(braceletStore, (state) => state.selectStone);
@@ -56,6 +57,9 @@ export function BraceletDemo() {
   const replaceStone = useStore(braceletStore, (state) => state.replaceStone);
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
   const selectedStone = selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
+  const firstStone = pieces.find((piece) => piece.kind === "stone");
+  const materials = demoStoneMaterialsFor(firstStone?.diameterMm ?? 8);
+  const hasDemoPlate = pieces.some((piece) => piece.kind === "logo-plate" && plates.includes(piece));
 
   return (
     <main className={styles.page}>
@@ -88,7 +92,7 @@ export function BraceletDemo() {
             <legend>Catálogo de demostración</legend>
             {selectedStone?.kind !== "stone" && <p>Selecciona una cuenta para cambiar su material.</p>}
             <div className={styles.materials}>
-              {demoStoneCatalog.map(({ stone, color }) => (
+              {materials.map(({ stone, color }) => (
                 <button
                   key={stone.name}
                   className={styles.material}
@@ -134,6 +138,14 @@ export function BraceletDemo() {
               )}
               {!wristReference && wristSizeCm !== null && "Sin muestra física registrada para esta talla."}
             </p>
+            {wristReference && (
+              <button
+                type="button"
+                onClick={() => loadWristReference(demoStoneMaterialsFor(wristReference.stoneDiameterMm)[0].stone)}
+              >
+                Cargar muestra
+              </button>
+            )}
           </section>
           <section aria-labelledby="bracelet-pieces">
             <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
@@ -151,21 +163,22 @@ export function BraceletDemo() {
           </section>
           <fieldset>
             <legend>Patrones de demostración</legend>
-            {demoStoneCatalog.map(({ stone }) => (
+            {materials.map(({ stone }) => (
               <button key={stone.name} type="button" onClick={() => applyPattern([stone])}>
                 Uniforme: {stone.name}
               </button>
             ))}
             <button
               type="button"
-              onClick={() => applyPattern([demoStoneCatalog[0].stone, demoStoneCatalog[1].stone])}
+              onClick={() => applyPattern([materials[0].stone, materials[1].stone])}
             >
               Alternado: Verde bosque y Terracota
             </button>
             <p role="status">{patternStatus === null ? "" : patternMessages[patternStatus]}</p>
           </fieldset>
-          <fieldset>
+          <fieldset disabled={!hasDemoPlate}>
             <legend>Reemplazar placa con logotipo</legend>
+            {!hasDemoPlate && <p>La placa de la muestra se conserva con sus medidas de referencia.</p>}
             {plates.map((plate) => (
               <button
                 key={plate.name}

@@ -13,3 +13,14 @@ export const demoStoneCatalog = [
 export const demoStoneColors = Object.fromEntries(
   demoStoneCatalog.map(({ stone, color }) => [stone.name, color]),
 );
+
+const demoStoneCatalog10 = [
+  { ...demoStoneCatalog[0], stone: { ...demoStoneCatalog[0].stone, diameterMm: 10 } },
+  { ...demoStoneCatalog[1], stone: { ...demoStoneCatalog[1].stone, diameterMm: 10 } },
+] as const satisfies readonly [DemoStoneMaterial, DemoStoneMaterial];
+
+export function demoStoneMaterialsFor(
+  diameter: Stone["diameterMm"],
+): readonly [DemoStoneMaterial, DemoStoneMaterial] {
+  return diameter === 10 ? demoStoneCatalog10 : demoStoneCatalog;
+}

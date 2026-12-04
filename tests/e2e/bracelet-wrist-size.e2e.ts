@@ -34,3 +34,43 @@ test("registers a wrist size without changing the selected piece or camera", asy
   await expect(pieces.getByRole("listitem")).toHaveText(before);
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
 });
+
+test("loads the measured samples with the right pieces and preserves the camera", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+
+  const size = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
+  const load = page.getByRole("button", { name: "Cargar muestra" });
+  const list = page.getByRole("region", { name: "Piezas de la pulsera" });
+  const rows = list.getByRole("listitem");
+  const canvas = page.locator("canvas");
+
+  await expect(load).toBeHidden();
+  await page.getByRole("button", { name: "Derecha", exact: true }).click();
+  await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000", { timeout: 10_000 });
+
+  await size.selectOption("15");
+  await expect(rows).toHaveCount(3);
+  await load.click();
+  await expect(rows).toHaveCount(22);
+  await expect(rows.first()).toHaveText("Placa chica");
+  await expect(list.getByRole("button", { name: /Verde bosque · 8 mm · Pieza/ })).toHaveCount(21);
+
+  await size.selectOption("20");
+  await expect(rows).toHaveCount(22);
+  await load.click();
+  await expect(rows).toHaveCount(20);
+  await expect(rows.first()).toHaveText("Placa grande");
+  await expect(list.getByRole("button", { name: /Verde bosque · 10 mm · Pieza/ })).toHaveCount(19);
+  await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
+
+  await list.getByRole("button", { name: "Verde bosque · 10 mm · Pieza 2", exact: true }).click();
+  await page.getByRole("button", { name: "Usar terracota · 10 mm" }).click();
+  await expect(list.getByRole("button", { name: "Terracota · 10 mm · Pieza 2", exact: true, pressed: true })).toBeVisible();
+  await expect(list.getByRole("button", { name: /Verde bosque · 10 mm · Pieza/ })).toHaveCount(18);
+  await expect(rows.first()).toHaveText("Placa grande");
+
+  await size.selectOption("13");
+  await expect(load).toBeHidden();
+  await expect(rows).toHaveCount(20);
+});
