@@ -201,15 +201,23 @@ test("swaps demo stones by pointer and keyboard without moving the plate or came
   await expect(first).toHaveAttribute("aria-pressed", "true");
 
   const source = handle(1);
-  const target = handle(3);
-  await target.scrollIntoViewIfNeeded();
+  const target = pieces.getByRole("listitem").nth(2);
+  await pieces.scrollIntoViewIfNeeded();
   const start = await source.boundingBox();
   const end = await target.boundingBox();
-  if (!start || !end) throw new Error("The drag handles are not visible");
-  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  if (!start || !end) throw new Error("The source handle or target row is not visible");
+  const x = start.x + start.width / 2;
+  const y = start.y + start.height / 2;
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 12 });
-  await page.mouse.up();
+  try {
+    await page.mouse.move(x - 8, y);
+    await expect(source).toHaveAttribute("aria-pressed", "true");
+    await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 12 });
+    await expect(target).toHaveCSS("outline-color", "rgb(198, 166, 107)");
+  } finally {
+    await page.mouse.up();
+  }
 
   await expect(third).toHaveAttribute("aria-pressed", "true");
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa con logotipo A");

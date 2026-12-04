@@ -64,9 +64,9 @@ test("loads the measured samples with the right pieces and preserves the camera"
   await expect(list.getByRole("button", { name: /Verde bosque · 10 mm · Pieza/ })).toHaveCount(19);
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
 
-  await list.getByRole("button", { name: "Verde bosque · 10 mm · Pieza 2" }).click();
+  await list.getByRole("button", { name: "Verde bosque · 10 mm · Pieza 2", exact: true }).click();
   await page.getByRole("button", { name: "Usar terracota · 10 mm" }).click();
-  await expect(list.getByRole("button", { name: "Terracota · 10 mm · Pieza 2", pressed: true })).toBeVisible();
+  await expect(list.getByRole("button", { name: "Terracota · 10 mm · Pieza 2", exact: true, pressed: true })).toBeVisible();
   await expect(list.getByRole("button", { name: /Verde bosque · 10 mm · Pieza/ })).toHaveCount(18);
   await expect(rows.first()).toHaveText("Placa grande");
 
