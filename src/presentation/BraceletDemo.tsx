@@ -4,6 +4,7 @@ import { demoStoneCatalog, demoStoneColors } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
 import type { LogoPlate } from "../domain/replaceLogoPlate";
 import { wristSizesCm } from "../domain/wristSize";
+import { findWristSizeReference } from "../domain/wristSizeReferences";
 import { BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletPieceList } from "./BraceletPieceList";
 import styles from "./BraceletDemo.module.scss";
@@ -41,6 +42,7 @@ const messages = {
 export function BraceletDemo() {
   const [mobilePanel, setMobilePanel] = useState<"catalog" | "settings">("catalog");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
+  const wristReference = findWristSizeReference(wristSizeCm);
   const setWristSize = useStore(braceletStore, (state) => state.setWristSize);
   const selectedStoneIndex = useStore(braceletStore, (state) => state.selectedStoneIndex);
   const selectStone = useStore(braceletStore, (state) => state.selectStone);
@@ -125,7 +127,13 @@ export function BraceletDemo() {
               <option value="" disabled>Selecciona una medida</option>
               {wristSizesCm.map((size) => <option key={size} value={size}>{size} cm</option>)}
             </select>
-            <p id="wrist-fit-status" role="status">Ajuste de fabricación pendiente de verificación.</p>
+            <p id="wrist-fit-status">Ajuste de fabricación pendiente de verificación.</p>
+            <p role="status">
+              {wristReference && (
+                <>Muestra física: {wristReference.stoneCount} cuentas de {wristReference.stoneDiameterMm} mm y una placa {wristReference.plate}.</>
+              )}
+              {!wristReference && wristSizeCm !== null && "Sin muestra física registrada para esta talla."}
+            </p>
           </section>
           <section aria-labelledby="bracelet-pieces">
             <h2 id="bracelet-pieces">Piezas de la pulsera</h2>

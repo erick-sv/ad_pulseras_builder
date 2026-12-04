@@ -6,7 +6,7 @@ test("registers a wrist size without changing the selected piece or camera", asy
   const select = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
   await expect(select).toHaveValue("");
   await expect(select.getByRole("option")).toHaveText([
-    "Selecciona una medida", "16 cm", "17 cm", "18 cm", "19 cm", "20 cm", "21 cm", "22 cm",
+    "Selecciona una medida", "13 cm", "14 cm", "15 cm", "16 cm", "17 cm", "18 cm", "19 cm", "20 cm", "21 cm", "22 cm",
   ]);
 
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
@@ -17,9 +17,18 @@ test("registers a wrist size without changing the selected piece or camera", asy
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000", { timeout: 10_000 });
   const before = await pieces.getByRole("listitem").allTextContents();
 
-  await select.selectOption("19");
+  const sizing = page.getByRole("region", { name: "Talla de muñeca" });
+  const reference = sizing.getByRole("status");
 
-  await expect(select).toHaveValue("19");
+  await select.selectOption("15");
+  await expect(reference).toHaveText("Muestra física: 21 cuentas de 8 mm y una placa chica.");
+
+  await select.selectOption("20");
+  await expect(reference).toHaveText("Muestra física: 19 cuentas de 10 mm y una placa grande.");
+
+  await select.selectOption("13");
+  await expect(select).toHaveValue("13");
+  await expect(reference).toHaveText("Sin muestra física registrada para esta talla.");
   await expect(select).toHaveAccessibleDescription("Ajuste de fabricación pendiente de verificación.");
   await expect(stone).toHaveAttribute("aria-pressed", "true");
   await expect(pieces.getByRole("listitem")).toHaveText(before);

@@ -1,7 +1,7 @@
 # DOMAIN_RULES.md
 
 **Proyecto:** Bracelet Builder 3D  
-**Versión:** 0.1  
+**Versión:** 0.2
 **Estado:** Borrador con reglas confirmadas y decisiones pendientes  
 **Documento relacionado:** REQUIREMENTS.md v0.2
 
@@ -24,7 +24,7 @@ Las reglas confirmadas son obligatorias. Las decisiones pendientes no constituye
 | ID | Regla | Criterio de validación |
 |---|---|---|
 | DR-001 | Solo pulseras elásticas de piedras. | No ofrecer otros tipos de pulsera. |
-| DR-002 | Medidas de muñeca: 16, 17, 18, 19, 20, 21 y 22 cm. | Rechazar medidas fuera del conjunto permitido. |
+| DR-002 | Medidas de muñeca: 13 a 22 cm en incrementos de 1 cm. | Rechazar medidas fuera del conjunto permitido. |
 | DR-003 | Diámetros nominales de piedras: 8 y 10 mm. | No ofrecer otros diámetros. |
 | DR-004 | La cantidad de piedras depende de la medida de muñeca y del diámetro. | Calcular y validar según un modelo dimensional aprobado; no utilizar una cantidad fija universal. |
 | DR-005 | La combinación de diámetros depende del diseño. | No declarar válida una mezcla sin reglas de compatibilidad aprobadas. |
@@ -55,9 +55,23 @@ La placa obligatoria no se elimina ni duplica al aplicar un patrón. La posició
 
 La medida de muñeca no equivale directamente a la longitud total de componentes. El cálculo deberá considerar diámetros de piedras, dimensiones de accesorios en la dirección del hilo, geometría circular y holgura de ajuste. La elasticidad y la tolerancia de fabricación deberán confirmarse si afectan el cálculo.
 
-Usar milímetros como unidad interna es una convención propuesta: 160, 170, 180, 190, 200, 210 y 220 mm para las medidas de muñeca. Mostrar centímetros al usuario para la muñeca y milímetros para las piedras.
+Usar milímetros como unidad interna es una convención propuesta: 130 a 220 mm en incrementos de 10 mm para las medidas de muñeca. Mostrar centímetros al usuario para la muñeca y milímetros para las piedras.
 
 No existe todavía una fórmula aprobada ni una tabla de cantidades por talla. No utilizar `circunferencia / diámetro` como regla definitiva. Se requieren mediciones físicas de referencia. Un prototipo puede utilizar datos de prueba claramente identificados, sin afirmar que sus resultados son fabricables.
+
+### Referencias físicas confirmadas
+
+| Muñeca | Cantidad y diámetro de cuentas | Placa |
+|---|---|---|
+| 15 cm | 21 cuentas de 8 mm | Chica |
+| 20 cm | 19 cuentas de 10 mm | Grande |
+
+| Placa | Largo en la dirección del hilo | Ancho | Alto |
+|---|---|---|---|
+| Chica, de forma más cuadrada | 9 mm | 7.25 mm | 5.25 mm |
+| Grande, de forma más rectangular | 17 mm | 7 mm | 6 mm |
+
+La presencia de separadores y el tipo de ajuste de estas muestras quedan pendientes de confirmación. El builder puede consultar las muestras por talla como referencia. La selección de talla conserva la configuración de demostración. Las cantidades registradas se limitan a sus respectivas combinaciones de muñeca, diámetro y placa.
 
 ## 6. Diseño predeterminado
 
@@ -85,8 +99,8 @@ Propuesta para aprobación: validar cada operación antes de confirmar el cambio
 
 | ID | Escenario | Resultado esperado |
 |---|---|---|
-| DT-001 | Seleccionar 16 o 22 cm. | Medida admitida. |
-| DT-002 | Seleccionar 15, 23 o 18.5 cm. | Medida no admitida. |
+| DT-001 | Seleccionar 13, 15 o 22 cm. | Medida admitida. |
+| DT-002 | Seleccionar 12, 23 o 18.5 cm. | Medida no admitida. |
 | DT-003 | Seleccionar piedra de 8 o 10 mm. | Diámetro admitido; sujeto a compatibilidad del diseño. |
 | DT-004 | Seleccionar piedra de 12 mm. | Diámetro no admitido. |
 | DT-005 | Diseño sin placa o con dos placas. | Diseño inválido. |
@@ -104,7 +118,7 @@ Propuesta para aprobación: validar cada operación antes de confirmar el cambio
 | DP-001 | Tabla real de cantidades por talla y diámetro. | Motor dimensional y pruebas. |
 | DP-002 | Holgura, tolerancias y elasticidad. | Validación de ajuste. |
 | DP-003 | Combinaciones de 8 y 10 mm permitidas. | Edición individual y patrones. |
-| DP-004 | Dimensiones reales de placas y separadores. | Geometría y capacidad. |
+| DP-004 | Dimensiones y dirección del hilo confirmadas para ambas placas; medidas de separadores pendientes. | Geometría y capacidad. |
 | DP-005 | Catálogo de materiales y acabados disponibles. | Selección de piedras. |
 | DP-006 | Composición y talla de la pulsera predeterminada. | Configuración inicial. |
 | DP-007 | Límite de separadores y posibilidad de separadores consecutivos. | Validación de accesorios. |
