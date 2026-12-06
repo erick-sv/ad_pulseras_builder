@@ -28,6 +28,14 @@ const patternMessages = {
   "different-diameter": "El patrón debe conservar el diámetro de cada cuenta.",
 };
 
+const stoneCountMessages = {
+  added: "Cuenta agregada.",
+  removed: "Cuenta quitada.",
+  "invalid-plate-count": "La pulsera debe tener exactamente una placa con logotipo.",
+  "different-diameter": "La cuenta debe tener el diámetro actual de la pulsera.",
+  "invalid-stone": "Selecciona una cuenta para quitarla.",
+};
+
 const stoneMessages = {
   replaced: "Material de la cuenta actualizado.",
   "invalid-stone": "Selecciona una cuenta de la pulsera.",
@@ -58,8 +66,11 @@ export function BraceletDemo() {
   const replaceStone = useStore(braceletStore, (state) => state.replaceStone);
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
   const selectedStone = selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
-  const firstStone = pieces.find((piece) => piece.kind === "stone");
-  const materials = demoStoneMaterialsFor(firstStone?.diameterMm ?? 8);
+  const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
+  const addStone = useStore(braceletStore, (state) => state.addStone);
+  const removeSelectedStone = useStore(braceletStore, (state) => state.removeSelectedStone);
+  const stoneCountStatus = useStore(braceletStore, (state) => state.stoneCountStatus);
+  const materials = demoStoneMaterialsFor(stoneDiameterMm);
   const hasDemoPlate = pieces.some((piece) => piece.kind === "logo-plate" && plates.includes(piece));
 
   return (
@@ -149,6 +160,18 @@ export function BraceletDemo() {
             )}
           </section>
           <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
+          <fieldset className={styles.stoneMenu}>
+            <legend>Agregar o quitar cuentas</legend>
+            {materials.map(({ stone }) => (
+              <button key={stone.name} type="button" onClick={() => addStone(stone)}>
+                Agregar {stone.name.toLowerCase()} · {stone.diameterMm} mm
+              </button>
+            ))}
+            <button type="button" disabled={selectedStone?.kind !== "stone"} onClick={removeSelectedStone}>
+              Quitar cuenta seleccionada
+            </button>
+            <p role="status">{stoneCountStatus === null ? "" : stoneCountMessages[stoneCountStatus]}</p>
+          </fieldset>
           <section aria-labelledby="bracelet-pieces">
             <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
             <p>Arrastra una cuenta sobre otra o usa las flechas con el botón Mover enfocado.</p>

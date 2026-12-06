@@ -51,8 +51,7 @@ export function compareWristReference(
   const differences: ReferenceDifference[] = [];
 
   if (composition.stoneCount !== sample.stoneCount) differences.push("stone-count");
-  if (composition.materials.length === 0 ||
-      composition.materials.some(({ diameterMm }) => diameterMm !== sample.stoneDiameterMm)) {
+  if (composition.materials.some(({ diameterMm }) => diameterMm !== sample.stoneDiameterMm)) {
     differences.push("stone-diameter");
   }
 

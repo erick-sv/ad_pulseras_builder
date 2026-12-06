@@ -5,9 +5,14 @@ import { swapStones } from "../domain/swapStones";
 import { applyStonePattern, type StonePattern } from "../domain/applyStonePattern";
 import { isWristSizeCm, type WristSizeCm } from "../domain/wristSize";
 import { buildWristSizeReference } from "../domain/wristSizeReferences";
+import { appendStone, removeStoneAt } from "../domain/editStoneCount";
 
 interface BraceletState {
   readonly pieces: readonly BraceletPiece[];
+  readonly stoneDiameterMm: Stone["diameterMm"];
+  readonly stoneCountStatus: ReturnType<typeof appendStone>["status"] | null;
+  addStone: (stone: Stone) => void;
+  removeSelectedStone: () => void;
   readonly wristSizeCm: WristSizeCm | null;
   setWristSize: (value: number) => void;
   loadWristReference: (stone: Stone) => void;
@@ -26,13 +31,32 @@ interface BraceletState {
 export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
   return createStore<BraceletState>()((set, get) => ({
     pieces: initialPieces,
+    stoneDiameterMm: initialPieces.find((piece) => piece.kind === "stone")?.diameterMm ?? 8,
+    stoneCountStatus: null,
+    addStone: (stone) => set(({ pieces, stoneDiameterMm }) => {
+      const result = appendStone(pieces, stone, stoneDiameterMm);
+      if (result.status !== "added") return { stoneCountStatus: result.status };
+
+      return {
+        pieces: result.pieces,
+        selectedStoneIndex: result.pieces.length - 1,
+        stoneCountStatus: result.status,
+      };
+    }),
+    removeSelectedStone: () => set(({ pieces, selectedStoneIndex }) => {
+      const result = removeStoneAt(pieces, selectedStoneIndex);
+      if (result.status !== "removed") return { stoneCountStatus: result.status };
+
+      return { pieces: result.pieces, selectedStoneIndex: null, stoneCountStatus: result.status };
+    }),
     wristSizeCm: null,
     loadWristReference: (stone) => set((state) => {
       const pieces = buildWristSizeReference(state.wristSizeCm, stone);
       if (!pieces) return state;
 
       return {
-        pieces, selectedStoneIndex: null, patternStatus: null, swapStatus: null,
+        pieces, stoneDiameterMm: stone.diameterMm, stoneCountStatus: null,
+        selectedStoneIndex: null, patternStatus: null, swapStatus: null,
         replacementStatus: null, stoneReplacementStatus: null,
       };
     }),

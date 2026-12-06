@@ -27,11 +27,13 @@ export function BraceletSummary({ pieces, wristSizeCm }: {
         <dd>{composition.stoneCount}</dd>
         <dt>Materiales y diámetros</dt>
         <dd>
-          <ul>
-            {composition.materials.map(({ name, diameterMm, count }) => (
-              <li key={`${diameterMm}:${name}`}>{name} · {diameterMm} mm · {count}</li>
-            ))}
-          </ul>
+          {composition.materials.length === 0 ? "Sin cuentas para comparar el diámetro." : (
+            <ul>
+              {composition.materials.map(({ name, diameterMm, count }) => (
+                <li key={`${diameterMm}:${name}`}>{name} · {diameterMm} mm · {count}</li>
+              ))}
+            </ul>
+          )}
         </dd>
         <dt>Placa</dt>
         <dd>{composition.plates.map(({ name }) => name).join(", ") || "Sin placa"}</dd>
