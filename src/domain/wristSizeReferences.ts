@@ -1,3 +1,4 @@
+import type { BraceletComposition } from "./braceletSummary";
 import type { BraceletPiece, LogoPlate, Stone } from "./replaceLogoPlate";
 import type { WristSizeCm } from "./wristSize";
 
@@ -39,4 +40,27 @@ export function buildWristSizeReference(
   if (!sample || stone.diameterMm !== sample.stoneDiameterMm) return undefined;
 
   return [sample.platePiece, ...Array.from({ length: sample.stoneCount }, () => stone)];
+}
+
+type ReferenceDifference = "stone-count" | "stone-diameter" | "plate";
+
+export function compareWristReference(
+  composition: BraceletComposition,
+  sample: WristSizeReference,
+): readonly ReferenceDifference[] {
+  const differences: ReferenceDifference[] = [];
+
+  if (composition.stoneCount !== sample.stoneCount) differences.push("stone-count");
+  if (composition.materials.length === 0 ||
+      composition.materials.some(({ diameterMm }) => diameterMm !== sample.stoneDiameterMm)) {
+    differences.push("stone-diameter");
+  }
+
+  const [plate] = composition.plates;
+  if (composition.plates.length !== 1 || plate?.name !== sample.platePiece.name ||
+      plate.dimensionsMm.some((value, index) => value !== sample.platePiece.dimensionsMm[index])) {
+    differences.push("plate");
+  }
+
+  return differences;
 }

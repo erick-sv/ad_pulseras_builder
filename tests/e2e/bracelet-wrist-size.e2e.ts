@@ -74,3 +74,31 @@ test("loads the measured samples with the right pieces and preserves the camera"
   await expect(load).toBeHidden();
   await expect(rows).toHaveCount(20);
 });
+
+test("updates the live summary and compares the selected wrist sample", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+
+  const size = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
+  const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  await expect(summary).toContainText("Sin seleccionar");
+  await expect(summary.getByText("Verde bosque · 8 mm · 2", { exact: true })).toBeVisible();
+
+  await size.selectOption("15");
+  await page.getByRole("button", { name: "Cargar muestra" }).click();
+  await expect(summary.getByRole("status")).toHaveText("Coincide con la muestra en cantidad, diámetro y placa.");
+  await expect(summary.getByText("Ajuste de fabricación pendiente de verificación.", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Verde bosque · 8 mm · 21", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 2", exact: true }).click();
+  await page.getByRole("button", { name: "Usar terracota · 8 mm" }).click();
+  await expect(summary.getByText("Verde bosque · 8 mm · 20", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Terracota · 8 mm · 1", { exact: true })).toBeVisible();
+  await expect(summary.getByRole("status")).toHaveText("Coincide con la muestra en cantidad, diámetro y placa.");
+
+  await size.selectOption("20");
+  await expect(summary.getByRole("status")).toHaveText("La composición difiere de la muestra de 20 cm.");
+  await expect(summary.getByRole("list", { name: "Diferencias con la muestra" }).getByRole("listitem"))
+    .toHaveText(["Cantidad de cuentas", "Diámetro de las cuentas", "Placa"]);
+  await expect(summary).toContainText("Ajuste de fabricación pendiente de verificación.");
+});

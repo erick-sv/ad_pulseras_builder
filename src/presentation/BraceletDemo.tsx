@@ -7,6 +7,7 @@ import { wristSizesCm } from "../domain/wristSize";
 import { findWristSizeReference } from "../domain/wristSizeReferences";
 import { BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletPieceList } from "./BraceletPieceList";
+import { BraceletSummary } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
 
 const demoDimensions = [12, 8, 2] as const;
@@ -147,6 +148,7 @@ export function BraceletDemo() {
               </button>
             )}
           </section>
+          <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
           <section aria-labelledby="bracelet-pieces">
             <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
             <p>Arrastra una cuenta sobre otra o usa las flechas con el botón Mover enfocado.</p>
