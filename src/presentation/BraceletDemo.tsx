@@ -32,6 +32,8 @@ const patternMessages = {
 const stoneCountMessages = {
   added: "Cuenta agregada.",
   removed: "Cuenta quitada.",
+  undone: "Cambio deshecho.",
+  redone: "Cambio rehecho.",
   "invalid-plate-count": "La pulsera debe tener exactamente una placa con logotipo.",
   "different-diameter": "La cuenta debe tener el diámetro actual de la pulsera.",
   "invalid-stone": "Selecciona una cuenta para editar.",
@@ -71,6 +73,10 @@ export function BraceletDemo() {
   const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
   const addStone = useStore(braceletStore, (state) => state.addStone);
   const removeSelectedStone = useStore(braceletStore, (state) => state.removeSelectedStone);
+  const canUndo = useStore(braceletStore, (state) => state.stoneHistory.undo.length > 0);
+  const canRedo = useStore(braceletStore, (state) => state.stoneHistory.redo.length > 0);
+  const undo = useStore(braceletStore, (state) => state.undoStoneEdit);
+  const redo = useStore(braceletStore, (state) => state.redoStoneEdit);
   const stoneCountStatus = useStore(braceletStore, (state) => state.stoneCountStatus);
   const materials = demoStoneMaterialsFor(stoneDiameterMm);
   const hasDemoPlate = pieces.some((piece) => piece.kind === "logo-plate" && plates.includes(piece));
@@ -185,6 +191,10 @@ export function BraceletDemo() {
             <button type="button" disabled={selectedStone?.kind !== "stone"} onClick={removeSelectedStone}>
               Quitar cuenta seleccionada
             </button>
+            <div role="group" aria-label="Historial del menú de cuentas">
+              <button type="button" disabled={!canUndo} onClick={undo}>Deshacer</button>
+              <button type="button" disabled={!canRedo} onClick={redo}>Rehacer</button>
+            </div>
             <p role="status">{stoneCountStatus === null ? "" : stoneCountMessages[stoneCountStatus]}</p>
           </fieldset>
           <section aria-labelledby="bracelet-pieces">
