@@ -1,4 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+const materialNames = ["verde bosque", "terracota", "azul noche", "arena", "gris grafito", "marfil"];
+
+async function expectMaterials(menu: Locator, diameter: 8 | 10) {
+  const group = menu.getByRole("group", { name: "Material para agregar" });
+  await expect(group.getByRole("button")).toHaveCount(materialNames.length);
+  for (const name of materialNames) {
+    await expect(group.getByRole("button", { name: `Agregar ${name} · ${diameter} mm`, exact: true })).toBeVisible();
+  }
+}
+
+async function expectKeyboardFocus(page: Page, target: Locator, key = "Tab") {
+  await page.keyboard.press(key);
+  await expect(target).toBeFocused();
+  await expect(target).toHaveCSS("outline-style", "solid");
+  await expect(target).toHaveCSS("outline-width", "2px");
+}
 
 test("adds and removes a stone while keeping the plate, camera and reference comparison", async ({ page }) => {
   test.setTimeout(60_000);
@@ -11,6 +28,7 @@ test("adds and removes a stone while keeping the plate, camera and reference com
   const list = page.getByRole("region", { name: "Piezas de la pulsera" });
   const rows = list.getByRole("listitem");
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  await expectMaterials(menu, 10);
   const remove = menu.getByRole("button", { name: "Quitar cuenta seleccionada" });
   const canvas = page.locator("canvas");
   const orientation = "data-camera-orientation";
@@ -146,22 +164,50 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
     .getByRole("button", { name: "Configuración" }).click();
 
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
+  const position = menu.getByRole("combobox", { name: "Posición de la cuenta nueva" });
   const materials = menu.getByRole("group", { name: "Material para agregar" });
-  const addBlue = materials.getByRole("button", { name: "Agregar azul noche · 8 mm" });
+  const choices = materialNames.map((name) => materials.getByRole("button", {
+    name: `Agregar ${name} · 8 mm`, exact: true,
+  }));
+  const remove = menu.getByRole("button", { name: "Quitar cuenta seleccionada" });
   const history = menu.getByRole("group", { name: "Historial del menú de cuentas" });
+  const undo = history.getByRole("button", { name: "Deshacer" });
+  const redo = history.getByRole("button", { name: "Rehacer" });
 
   await expect(menu).toContainText("Ninguna");
-  await expect(materials.getByRole("button")).toHaveCount(6);
-  await expect(addBlue).toBeVisible();
-  await expect(menu.getByRole("button", { name: "Quitar cuenta seleccionada" })).toBeDisabled();
-  await expect(history.getByRole("button", { name: "Deshacer" })).toBeDisabled();
+  await expectMaterials(menu, 8);
+  await expect(remove).toBeDisabled();
+  await expect(undo).toBeDisabled();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
-  await addBlue.focus();
+  // Tab from the visible panel switch through sizing and into the stone menu.
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("combobox", { name: "Circunferencia de muñeca" })).toBeFocused();
+  await expectKeyboardFocus(page, position);
+  for (const choice of choices) await expectKeyboardFocus(page, choice);
+  for (const choice of choices.slice(2, -1).reverse()) {
+    await expectKeyboardFocus(page, choice, "Shift+Tab");
+  }
+
   await page.keyboard.press("Enter");
   await expect(menu).toContainText("Pieza 4 · Azul noche");
-  await expect(menu.getByRole("button", { name: "Quitar cuenta seleccionada" })).toBeEnabled();
-  await history.getByRole("button", { name: "Deshacer" }).click();
+  await expect(remove).toBeEnabled();
+
+  for (const choice of choices.slice(3)) await expectKeyboardFocus(page, choice);
+  await expectKeyboardFocus(page, remove);
+  await page.keyboard.press("Enter");
   await expect(menu).toContainText("Ninguna");
-  await expect(history.getByRole("button", { name: "Rehacer" })).toBeEnabled();
+  await expect(remove).toBeDisabled();
+
+  // Start at the first menu control after removal disables the focused button.
+  await position.focus();
+  for (const choice of choices) await expectKeyboardFocus(page, choice);
+  await expectKeyboardFocus(page, undo);
+  await page.keyboard.press("Enter");
+  await expect(menu).toContainText("Pieza 4 · Azul noche");
+
+  await expectKeyboardFocus(page, redo);
+  await page.keyboard.press("Space");
+  await expect(menu).toContainText("Ninguna");
+  await expect(remove).toBeDisabled();
 });
