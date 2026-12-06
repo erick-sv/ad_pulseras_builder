@@ -29,7 +29,7 @@ Quedan fuera del MVP los precios, persistencia de diseños, pedidos, pagos, carr
 
 ## 5. Requerimientos funcionales
 
-El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-008, RF-012 y RF-019.
+El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-012 y RF-019.
 
 | ID | Requerimiento | Criterio de aceptación | Fase |
 |---|---|---|---|
@@ -38,7 +38,7 @@ El alcance indicado en la sección 3 está confirmado por el usuario. Los criter
 | RF-003 | Consultar el catálogo de piedras. | Se muestran los materiales habilitados con nombre y representación visual. | MVP |
 | RF-004 | Seleccionar una cuenta individual. | La cuenta seleccionada queda identificada visualmente. | MVP |
 | RF-005 | Sustituir una cuenta. | El material de la posición seleccionada cambia sin modificar las demás posiciones. | MVP |
-| RF-006 | Editar accesorios metálicos y piezas centrales. | Se pueden seleccionar placas con logotipo compatibles y visualizar el resultado. Los separadores quedan para una fase futura. | MVP |
+| RF-006 | Editar accesorios metálicos y piezas centrales. | El builder inicia con la placa chica. En cualquier diseño editable, incluidas las muestras, se puede cambiar entre placa chica y grande conservando el índice de la placa, las cuentas, la talla y la vista. El visor y el resumen reflejan el cambio y el ajuste de fabricación sigue pendiente. Los separadores quedan para una fase futura. | MVP |
 | RF-007 | Elegir el acabado. | Se muestran y aplican únicamente los acabados disponibles para el material seleccionado. | MVP |
 | RF-008 | Seleccionar el tamaño de muñeca. | La demostración inicia sin talla y permite elegir de 13 a 22 cm en incrementos de 1 cm. Muestra las referencias físicas registradas para 15 y 20 cm. Elegir la talla conserva las piezas y la vista. La acción Cargar muestra usa las cuentas y la placa de esa referencia e indica que el ajuste está pendiente. La actualización o solicitud de ajustes según criterios de fabricación queda sujeta al modelo dimensional aprobado. | MVP |
 | RF-009 | Consultar el orden de componentes. | Se muestra una secuencia que corresponde al diseño 3D. | MVP |
@@ -84,7 +84,7 @@ Estos conceptos no constituyen un esquema de base de datos ni una decisión de a
 - DP-003: Medidas de muñeca, holgura y reglas para determinar cantidad de cuentas.
 - DP-004: Resuelta parcialmente: inicio con pulsera predeterminada; composición exacta pendiente.
 - DP-005: Mezcla de diámetros condicionada al diseño; reglas exactas pendientes. Reordenamiento por drag and drop confirmado; agregar y retirar piezas pendiente.
-- DP-006: Separadores metálicos y placas con logotipo confirmados; dimensiones, posiciones y variantes pendientes.
+- DP-006: Placas chica y grande confirmadas para la demostración. Las restricciones dimensionales de fabricación quedan pendientes y los separadores se reservan para fases futuras.
 - DP-007: Precios, inventario y disponibilidad comercial diferidos.
 - DP-008: React confirmado; detalles de integración técnica pendientes. Comercio electrónico fuera del MVP.
 - DP-009: Dispositivos objetivo y métricas de rendimiento.

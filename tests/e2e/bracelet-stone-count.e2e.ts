@@ -110,7 +110,7 @@ test("inserts stones before and after the selection or at the end", async ({ pag
   await add.click();
   await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 6", pressed: true })).toBeVisible();
   await expect(rows).toHaveCount(6);
-  await expect(rows.nth(1)).toHaveText("Placa con logotipo A");
+  await expect(rows.nth(1)).toHaveText("Placa chica");
   await expect(summary.getByText("Terracota · 8 mm · 3", { exact: true })).toBeVisible();
   await expect(page.locator("canvas")).toHaveAttribute("data-camera-orientation", "28.000,65.000");
 });
@@ -153,7 +153,7 @@ test("undoes and redoes stone edits without moving the camera", async ({ page })
   await expect(rows).toHaveCount(3);
   await expect(redo).toBeDisabled();
   await expect(menu.getByRole("button", { name: "Quitar cuenta seleccionada" })).toBeDisabled();
-  await expect(rows.nth(1)).toHaveText("Placa con logotipo A");
+  await expect(rows.nth(1)).toHaveText("Placa chica");
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
 });
 

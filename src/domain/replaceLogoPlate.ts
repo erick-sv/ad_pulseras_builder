@@ -14,30 +14,35 @@ export interface Stone {
 
 export type BraceletPiece = LogoPlate | Stone;
 
+export const logoPlates = {
+  chica: { kind: "logo-plate", name: "Placa chica", dimensionsMm: [9, 7.25, 5.25] },
+  grande: { kind: "logo-plate", name: "Placa grande", dimensionsMm: [17, 7, 6] },
+} as const satisfies Record<string, LogoPlate>;
+
 type ReplacementResult =
   | { readonly status: "replaced"; readonly pieces: readonly BraceletPiece[] }
-  | { readonly status: "invalid-plate-count" | "different-dimensions" };
+  | { readonly status: "unchanged" | "invalid-plate-count" | "unknown-plate" };
+
+function isSamePlate(first: LogoPlate, second: LogoPlate) {
+  return first.name === second.name &&
+    first.dimensionsMm.every((value, index) => value === second.dimensionsMm[index]);
+}
 
 export function replaceLogoPlate(
   pieces: readonly BraceletPiece[],
   replacement: LogoPlate,
 ): ReplacementResult {
-  if (!hasExactlyOneLogoPlate(pieces)) {
-    return { status: "invalid-plate-count" };
-  }
+  if (!hasExactlyOneLogoPlate(pieces)) return { status: "invalid-plate-count" };
+
+  const variant = Object.values(logoPlates).find((plate) => isSamePlate(plate, replacement));
+  if (!variant) return { status: "unknown-plate" };
 
   const current = pieces.find((piece) => piece.kind === "logo-plate");
-  if (current === undefined) {
-    return { status: "invalid-plate-count" };
-  }
-
-  // Equal demo dimensions preserve the footprint. This is not a sizing check.
-  if (current.dimensionsMm.some((value, index) => value !== replacement.dimensionsMm[index])) {
-    return { status: "different-dimensions" };
-  }
+  if (!current) return { status: "invalid-plate-count" };
+  if (isSamePlate(current, variant)) return { status: "unchanged" };
 
   return {
     status: "replaced",
-    pieces: pieces.map((piece) => piece === current ? replacement : piece),
+    pieces: pieces.map((piece) => piece === current ? variant : piece),
   };
 }

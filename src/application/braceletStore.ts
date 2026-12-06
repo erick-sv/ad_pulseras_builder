@@ -171,6 +171,7 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
     }),
     replacePlate: (plate) => set((state) => {
       const result = replaceLogoPlate(state.pieces, plate);
+      if (result.status === "unchanged") return state;
 
       if (result.status === "replaced") {
         return { pieces: result.pieces, replacementStatus: result.status, stoneHistory: historyAfterOtherEdit(state, result.pieces) };
