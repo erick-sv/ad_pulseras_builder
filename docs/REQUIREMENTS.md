@@ -29,7 +29,7 @@ Quedan fuera del MVP los precios, persistencia de diseños, pedidos, pagos, carr
 
 ## 5. Requerimientos funcionales
 
-El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-008 y RF-012.
+El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-008, RF-012 y RF-019.
 
 | ID | Requerimiento | Criterio de aceptación | Fase |
 |---|---|---|---|
@@ -44,14 +44,14 @@ El alcance indicado en la sección 3 está confirmado por el usuario. Los criter
 | RF-009 | Consultar el orden de componentes. | Se muestra una secuencia que corresponde al diseño 3D. | MVP |
 | RF-010 | Validar la configuración. | Se identifican las incompatibilidades definidas por las reglas de fabricación antes de confirmar el diseño. | MVP |
 | RF-011 | Obtener el resumen de fabricación. | El resumen identifica componentes, cantidades, orden, medidas y acabados aplicables. | Posterior / por confirmar |
-| RF-012 | Deshacer y rehacer inserciones y eliminaciones de cuentas durante la sesión. | El menú recupera las piezas, su orden y la selección de esas operaciones. La cámara y la talla se conservan. Editar material, placa, orden o patrón reinicia este historial si cambia la configuración, al igual que cargar una muestra. El historial de otras operaciones se reserva para una fase posterior. | Demostración |
+| RF-012 | Deshacer y rehacer inserciones y eliminaciones de cuentas durante la sesión. | El menú recupera las piezas, su orden y la selección de esas operaciones. La cámara y la talla se conservan. Editar material, placa, orden o patrón reinicia este historial si cambia la configuración, al igual que cargar una muestra o confirmar un cambio efectivo de diámetro. Cancelar o confirmar el diámetro actual conserva el historial. El historial de otras operaciones se reserva para una fase posterior. | Demostración |
 | RF-013 | Calcular el precio. | El total se actualiza conforme a las reglas de precios aprobadas. | Posterior |
 | RF-014 | Guardar y recuperar diseños. | Se recupera una configuración previamente guardada sin alterar su composición. | Posterior |
 | RF-015 | Compartir diseños. | El destinatario puede consultar la configuración compartida. | Posterior |
 | RF-016 | Integrar el diseño con el carrito. | El carrito conserva la configuración exacta de la pieza seleccionada. | Posterior |
 | RF-017 | Reordenar componentes mediante drag and drop. | La secuencia y escena se actualizan conforme a las restricciones físicas. En la demostración, el menú permite insertar cuentas del diámetro actual antes o después de la seleccionada, o al final, y quitar la cuenta seleccionada. La lista, el visor y el resumen reflejan el cambio. El ajuste de fabricación queda pendiente. | MVP |
 | RF-018 | Cargar una pulsera predeterminada. | Al abrir el simulador aparece una configuración inicial aprobada y editable. | MVP |
-| RF-019 | Seleccionar piedras de 8 o 10 mm. | Solo se ofrecen esos diámetros; las combinaciones se someten a reglas aprobadas. | MVP |
+| RF-019 | Seleccionar piedras de 8 o 10 mm. | En la demostración, confirmar 8 o 10 mm aplica un único diámetro a todas las cuentas y conserva cantidad, materiales, orden, placa, talla, selección y vista. Con solo placa, el diámetro se aplica a las siguientes inserciones. El ajuste de fabricación permanece pendiente y la mezcla requiere reglas aprobadas. | MVP |
 | RF-020 | Aplicar patrones automáticos. | El patrón seleccionado modifica la secuencia y la escena de forma consistente, sin infringir reglas aprobadas. Los patrones concretos están pendientes. | MVP |
 | RF-021 | Integrar el simulador en el sitio React existente. | El configurador puede utilizarse dentro del sitio sin afectar sus funcionalidades existentes. | MVP |
 
@@ -90,7 +90,7 @@ Estos conceptos no constituyen un esquema de base de datos ni una decisión de a
 - DP-009: Dispositivos objetivo y métricas de rendimiento.
 - DP-010: Tolerancias físicas y necesidad de resumen de fabricación en el MVP.
 - DP-011: Patrones automáticos disponibles y comportamiento ante configuraciones incompatibles.
-- DP-012: Comportamiento al cambiar diámetro o talla: redistribución, sustitución o ajuste manual.
+- DP-012: En la demostración, cambiar el diámetro conserva la cantidad de cuentas. La redistribución o el ajuste de talla para fabricación siguen pendientes.
 
 ## 9. Control de cambios y trabajo de agentes
 

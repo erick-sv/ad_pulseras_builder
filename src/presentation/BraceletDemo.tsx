@@ -9,6 +9,7 @@ import { wristSizesCm } from "../domain/wristSize";
 import { findWristSizeReference } from "../domain/wristSizeReferences";
 import { BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletPieceList } from "./BraceletPieceList";
+import { StoneDiameterControl } from "./StoneDiameterControl";
 import { BraceletSummary } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
 
@@ -72,6 +73,7 @@ export function BraceletDemo() {
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
   const selectedStone = selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
   const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
+  const setStoneDiameter = useStore(braceletStore, (state) => state.setStoneDiameter);
   const addStone = useStore(braceletStore, (state) => state.addStone);
   const removeSelectedStone = useStore(braceletStore, (state) => state.removeSelectedStone);
   const undoButton = useRef<HTMLButtonElement>(null);
@@ -127,10 +129,10 @@ export function BraceletDemo() {
                   key={stone.name}
                   className={styles.material}
                   type="button"
-                  aria-pressed={selectedStone === stone}
+                  aria-pressed={selectedStone?.kind === "stone" && selectedStone.name === stone.name}
                   aria-label={`Usar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
                   onClick={() => {
-                    if (selectedStoneIndex !== null && selectedStone !== stone) {
+                    if (selectedStoneIndex !== null && selectedStone?.name !== stone.name) {
                       replaceStone(selectedStoneIndex, stone);
                     }
                   }}
@@ -254,6 +256,7 @@ export function BraceletDemo() {
               {stoneCountStatus === null ? "" : stoneCountMessages[stoneCountStatus]}
             </p>
           </fieldset>
+          <StoneDiameterControl diameter={stoneDiameterMm} onChange={setStoneDiameter} />
           <section aria-labelledby="bracelet-pieces">
             <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
             <p>Arrastra una cuenta sobre otra o usa las flechas con el botón Mover enfocado.</p>
