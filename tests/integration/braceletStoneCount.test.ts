@@ -43,4 +43,28 @@ describe("demo stone count edits", () => {
     expect(store.getState().pieces).toBe(initial);
     expect(store.getState().stoneCountStatus).toBe("invalid-stone");
   });
+  it("inserts around the selection and selects the new stone", () => {
+    const initial = [plate, green, green];
+    const store = createBraceletStore(initial);
+    store.getState().selectStone(1);
+
+    store.getState().addStone(terracotta, "before");
+    expect(store.getState().pieces).toEqual([plate, terracotta, green, green]);
+    expect(store.getState().selectedStoneIndex).toBe(1);
+
+    const newMaterial: Stone = { ...green, name: "Sand" };
+    store.getState().addStone(newMaterial, "after");
+    expect(store.getState().pieces).toEqual([plate, terracotta, newMaterial, green, green]);
+    expect(store.getState().selectedStoneIndex).toBe(2);
+    expect(store.getState().pieces[0]).toBe(plate);
+    expect(initial).toEqual([plate, green, green]);
+  });
+
+  it("rejects relative insertion without a selection", () => {
+    const initial = [plate, green];
+    const store = createBraceletStore(initial);
+    store.getState().addStone(terracotta, "before");
+    expect(store.getState().pieces).toBe(initial);
+    expect(store.getState().stoneCountStatus).toBe("invalid-stone");
+  });
 });

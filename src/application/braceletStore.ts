@@ -5,13 +5,13 @@ import { swapStones } from "../domain/swapStones";
 import { applyStonePattern, type StonePattern } from "../domain/applyStonePattern";
 import { isWristSizeCm, type WristSizeCm } from "../domain/wristSize";
 import { buildWristSizeReference } from "../domain/wristSizeReferences";
-import { appendStone, removeStoneAt } from "../domain/editStoneCount";
+import { insertStone, removeStoneAt, type StoneInsertionPosition } from "../domain/editStoneCount";
 
 interface BraceletState {
   readonly pieces: readonly BraceletPiece[];
   readonly stoneDiameterMm: Stone["diameterMm"];
-  readonly stoneCountStatus: ReturnType<typeof appendStone>["status"] | null;
-  addStone: (stone: Stone) => void;
+  readonly stoneCountStatus: ReturnType<typeof insertStone>["status"] | null;
+  addStone: (stone: Stone, position?: StoneInsertionPosition) => void;
   removeSelectedStone: () => void;
   readonly wristSizeCm: WristSizeCm | null;
   setWristSize: (value: number) => void;
@@ -33,13 +33,13 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
     pieces: initialPieces,
     stoneDiameterMm: initialPieces.find((piece) => piece.kind === "stone")?.diameterMm ?? 8,
     stoneCountStatus: null,
-    addStone: (stone) => set(({ pieces, stoneDiameterMm }) => {
-      const result = appendStone(pieces, stone, stoneDiameterMm);
+    addStone: (stone, position = "end") => set(({ pieces, stoneDiameterMm, selectedStoneIndex }) => {
+      const result = insertStone(pieces, stone, stoneDiameterMm, position, selectedStoneIndex);
       if (result.status !== "added") return { stoneCountStatus: result.status };
 
       return {
         pieces: result.pieces,
-        selectedStoneIndex: result.pieces.length - 1,
+        selectedStoneIndex: result.index,
         stoneCountStatus: result.status,
       };
     }),

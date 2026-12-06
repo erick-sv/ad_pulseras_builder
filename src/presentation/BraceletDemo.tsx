@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useStore } from "zustand";
 import { demoStoneCatalog, demoStoneColors, demoStoneMaterialsFor } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
+import type { StoneInsertionPosition } from "../domain/editStoneCount";
 import type { LogoPlate } from "../domain/replaceLogoPlate";
 import { wristSizesCm } from "../domain/wristSize";
 import { findWristSizeReference } from "../domain/wristSizeReferences";
@@ -33,7 +34,7 @@ const stoneCountMessages = {
   removed: "Cuenta quitada.",
   "invalid-plate-count": "La pulsera debe tener exactamente una placa con logotipo.",
   "different-diameter": "La cuenta debe tener el diámetro actual de la pulsera.",
-  "invalid-stone": "Selecciona una cuenta para quitarla.",
+  "invalid-stone": "Selecciona una cuenta para editar.",
 };
 
 const stoneMessages = {
@@ -49,6 +50,7 @@ const messages = {
 };
 
 export function BraceletDemo() {
+  const [insertionPosition, setInsertionPosition] = useState<StoneInsertionPosition>("end");
   const [mobilePanel, setMobilePanel] = useState<"catalog" | "settings">("catalog");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
   const wristReference = findWristSizeReference(wristSizeCm);
@@ -162,8 +164,21 @@ export function BraceletDemo() {
           <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
           <fieldset className={styles.stoneMenu}>
             <legend>Agregar o quitar cuentas</legend>
+            <label htmlFor="stone-insertion-position">Posición de la cuenta nueva</label>
+            <select
+              id="stone-insertion-position"
+              value={selectedStone?.kind === "stone" ? insertionPosition : "end"}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                if (value === "before" || value === "after" || value === "end") setInsertionPosition(value);
+              }}
+            >
+              <option value="end">Al final</option>
+              <option value="before" disabled={selectedStone?.kind !== "stone"}>Antes de la seleccionada</option>
+              <option value="after" disabled={selectedStone?.kind !== "stone"}>Después de la seleccionada</option>
+            </select>
             {materials.map(({ stone }) => (
-              <button key={stone.name} type="button" onClick={() => addStone(stone)}>
+              <button key={stone.name} type="button" onClick={() => addStone(stone, selectedStone?.kind === "stone" ? insertionPosition : "end")}>
                 Agregar {stone.name.toLowerCase()} · {stone.diameterMm} mm
               </button>
             ))}
