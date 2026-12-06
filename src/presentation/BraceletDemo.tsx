@@ -170,32 +170,67 @@ export function BraceletDemo() {
           <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
           <fieldset className={styles.stoneMenu}>
             <legend>Agregar o quitar cuentas</legend>
-            <label htmlFor="stone-insertion-position">Posición de la cuenta nueva</label>
-            <select
-              id="stone-insertion-position"
-              value={selectedStone?.kind === "stone" ? insertionPosition : "end"}
-              onChange={(event) => {
-                const value = event.currentTarget.value;
-                if (value === "before" || value === "after" || value === "end") setInsertionPosition(value);
-              }}
-            >
-              <option value="end">Al final</option>
-              <option value="before" disabled={selectedStone?.kind !== "stone"}>Antes de la seleccionada</option>
-              <option value="after" disabled={selectedStone?.kind !== "stone"}>Después de la seleccionada</option>
-            </select>
-            {materials.map(({ stone }) => (
-              <button key={stone.name} type="button" onClick={() => addStone(stone, selectedStone?.kind === "stone" ? insertionPosition : "end")}>
-                Agregar {stone.name.toLowerCase()} · {stone.diameterMm} mm
-              </button>
-            ))}
-            <button type="button" disabled={selectedStone?.kind !== "stone"} onClick={removeSelectedStone}>
-              Quitar cuenta seleccionada
-            </button>
-            <div role="group" aria-label="Historial del menú de cuentas">
-              <button type="button" disabled={!canUndo} onClick={undo}>Deshacer</button>
-              <button type="button" disabled={!canRedo} onClick={redo}>Rehacer</button>
+            <div className={styles.stoneSelection}>
+              <span>Cuenta seleccionada</span>
+              <strong>
+                {selectedStone?.kind === "stone" && selectedStoneIndex !== null
+                  ? `Pieza ${selectedStoneIndex + 1} · ${selectedStone.name}`
+                  : "Ninguna"}
+              </strong>
             </div>
-            <p role="status">{stoneCountStatus === null ? "" : stoneCountMessages[stoneCountStatus]}</p>
+
+            <div className={styles.stonePosition}>
+              <label htmlFor="stone-insertion-position">Posición de la cuenta nueva</label>
+              <select
+                id="stone-insertion-position"
+                value={selectedStone?.kind === "stone" ? insertionPosition : "end"}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  if (value === "before" || value === "after" || value === "end") setInsertionPosition(value);
+                }}
+              >
+                <option value="end">Al final</option>
+                <option value="before" disabled={selectedStone?.kind !== "stone"}>Antes de la seleccionada</option>
+                <option value="after" disabled={selectedStone?.kind !== "stone"}>Después de la seleccionada</option>
+              </select>
+            </div>
+
+            <div className={styles.stoneAddActions} role="group" aria-label="Material para agregar">
+              {materials.map(({ stone, color }) => (
+                <button
+                  key={stone.name}
+                  className={styles.stoneAdd}
+                  type="button"
+                  aria-label={`Agregar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
+                  onClick={() => addStone(stone, selectedStone?.kind === "stone" ? insertionPosition : "end")}
+                >
+                  <span className={styles.stoneSwatch} style={{ backgroundColor: color }} aria-hidden="true" />
+                  <span className={styles.stoneMaterialLabel}>
+                    <strong>{stone.name}</strong>
+                    <small>{stone.diameterMm} mm</small>
+                  </span>
+                  <span className={styles.stoneAddIcon} aria-hidden="true">+</span>
+                </button>
+              ))}
+            </div>
+
+            <div className={styles.stoneEditActions}>
+              <button
+                className={styles.stoneRemove}
+                type="button"
+                disabled={selectedStone?.kind !== "stone"}
+                onClick={removeSelectedStone}
+              >
+                <span aria-hidden="true">−</span> Quitar cuenta seleccionada
+              </button>
+              <div className={styles.stoneHistory} role="group" aria-label="Historial del menú de cuentas">
+                <button type="button" disabled={!canUndo} onClick={undo}>Deshacer</button>
+                <button type="button" disabled={!canRedo} onClick={redo}>Rehacer</button>
+              </div>
+            </div>
+            <p className={styles.stoneStatus} role="status">
+              {stoneCountStatus === null ? "" : stoneCountMessages[stoneCountStatus]}
+            </p>
           </fieldset>
           <section aria-labelledby="bracelet-pieces">
             <h2 id="bracelet-pieces">Piezas de la pulsera</h2>

@@ -138,3 +138,31 @@ test("undoes and redoes stone edits without moving the camera", async ({ page })
   await expect(rows.nth(1)).toHaveText("Placa con logotipo A");
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
 });
+
+test("keeps the stone menu readable and operable on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("group", { name: "Paneles de edición" })
+    .getByRole("button", { name: "Configuración" }).click();
+
+  const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
+  const materials = menu.getByRole("group", { name: "Material para agregar" });
+  const addGreen = materials.getByRole("button", { name: "Agregar verde bosque · 8 mm" });
+  const addTerracotta = materials.getByRole("button", { name: "Agregar terracota · 8 mm" });
+  const history = menu.getByRole("group", { name: "Historial del menú de cuentas" });
+
+  await expect(menu).toContainText("Ninguna");
+  await expect(addGreen).toBeVisible();
+  await expect(addTerracotta).toBeVisible();
+  await expect(menu.getByRole("button", { name: "Quitar cuenta seleccionada" })).toBeDisabled();
+  await expect(history.getByRole("button", { name: "Deshacer" })).toBeDisabled();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await addTerracotta.focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toContainText("Pieza 4 · Terracota");
+  await expect(menu.getByRole("button", { name: "Quitar cuenta seleccionada" })).toBeEnabled();
+  await history.getByRole("button", { name: "Deshacer" }).click();
+  await expect(menu).toContainText("Ninguna");
+  await expect(history.getByRole("button", { name: "Rehacer" })).toBeEnabled();
+});
