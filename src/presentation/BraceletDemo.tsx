@@ -151,40 +151,42 @@ export function BraceletDemo() {
           <div role="tabpanel" id="editor-panel-stones" aria-labelledby="editor-tab-stones" hidden={activeTab !== "stones"}>
             <fieldset className={styles.stoneMenu}>
               <legend>Agregar o quitar cuentas</legend>
-              <div className={styles.stoneSelection}>
-                <span>Cuenta seleccionada</span>
-                <strong>
-                  {selectedStone?.kind === "stone" && selectedStoneIndex !== null
-                    ? `Pieza ${selectedStoneIndex + 1} · ${selectedStone.name}`
-                    : "Ninguna"}
-                </strong>
-              </div>
+              <div className={styles.stoneMenuHeader}>
+                <div className={styles.stoneSelection}>
+                  <span>Cuenta seleccionada</span>
+                  <strong>
+                    {selectedStone?.kind === "stone" && selectedStoneIndex !== null
+                      ? `Pieza ${selectedStoneIndex + 1} · ${selectedStone.name}`
+                      : "Ninguna"}
+                  </strong>
+                </div>
 
-              <div
-                className={styles.stonePosition}
-                role="group"
-                aria-labelledby="stone-insertion-position"
-              >
-                <span id="stone-insertion-position">Posición de la cuenta nueva</span>
-                <div className={styles.positionOptions}>
-                  {([
-                    ["end", "Al final", "Al final"],
-                    ["before", "Antes", "Antes de la seleccionada"],
-                    ["after", "Después", "Después de la seleccionada"],
-                  ] as const).map(([value, label, accessibleName]) => (
-                    <label key={value} className={styles.positionChoice}>
-                      <input
-                        type="radio"
-                        name="stone-insertion-position"
-                        value={value}
-                        aria-label={accessibleName}
-                        disabled={value !== "end" && selectedStone?.kind !== "stone"}
-                        checked={(selectedStone?.kind === "stone" ? insertionPosition : "end") === value}
-                        onChange={() => setInsertionPosition(value)}
-                      />
-                      <span>{label}</span>
-                    </label>
-                  ))}
+                <div
+                  className={styles.stonePosition}
+                  role="group"
+                  aria-labelledby="stone-insertion-position"
+                >
+                  <span id="stone-insertion-position">Posición de la cuenta nueva</span>
+                  <div className={styles.positionOptions}>
+                    {([
+                      ["end", "Al final", "Al final"],
+                      ["before", "Antes", "Antes de la seleccionada"],
+                      ["after", "Después", "Después de la seleccionada"],
+                    ] as const).map(([value, label, accessibleName]) => (
+                      <label key={value} className={styles.positionChoice}>
+                        <input
+                          type="radio"
+                          name="stone-insertion-position"
+                          value={value}
+                          aria-label={accessibleName}
+                          disabled={value !== "end" && selectedStone?.kind !== "stone"}
+                          checked={(selectedStone?.kind === "stone" ? insertionPosition : "end") === value}
+                          onChange={() => setInsertionPosition(value)}
+                        />
+                        <span>{label}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -202,19 +204,18 @@ export function BraceletDemo() {
                       <strong>{stone.name}</strong>
                       <small>{stone.diameterMm} mm</small>
                     </span>
-                    <span className={styles.stoneAddIcon} aria-hidden="true">+</span>
                   </button>
                 ))}
               </div>
 
               <div className={styles.stoneEditActions}>
                 <button
-                  className={styles.stoneRemove}
                   type="button"
                   disabled={selectedStone?.kind !== "stone"}
+                  aria-label="Quitar cuenta seleccionada"
                   onClick={handleRemoveSelectedStone}
                 >
-                  <span aria-hidden="true">−</span> Quitar cuenta seleccionada
+                  <span aria-hidden="true">−</span> Quitar cuenta
                 </button>
                 <div className={styles.stoneHistory} role="group" aria-label="Historial del menú de cuentas">
                   <button ref={undoButton} type="button" disabled={!canUndo} onClick={undo}>Deshacer</button>
@@ -230,6 +231,7 @@ export function BraceletDemo() {
               <p>Arrastra una cuenta sobre otra o usa las flechas con el botón Mover enfocado.</p>
               <BraceletPieceList
                 pieces={pieces}
+                stoneColors={demoStoneColors}
                 selectedStoneIndex={selectedStoneIndex}
                 onSelectStone={selectStone}
                 onSwapStones={swapStones}

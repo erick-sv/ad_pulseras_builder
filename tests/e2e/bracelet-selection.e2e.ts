@@ -7,7 +7,9 @@ async function stoneProjection(canvas: Locator, index: number, azimuth: number) 
   if (!bounds) throw new Error("The demo canvas is not visible");
 
   const camera = new PerspectiveCamera(48, bounds.width / bounds.height);
-  camera.position.setFromSphericalCoords(7.5, MathUtils.degToRad(65), MathUtils.degToRad(azimuth));
+  const distance = Number(await canvas.getAttribute("data-camera-distance"));
+  if (!distance) throw new Error("The camera distance is not available");
+  camera.position.setFromSphericalCoords(distance, MathUtils.degToRad(65), MathUtils.degToRad(azimuth));
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
 
