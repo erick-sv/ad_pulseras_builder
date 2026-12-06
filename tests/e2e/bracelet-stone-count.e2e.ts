@@ -193,7 +193,14 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
   await expect(menu).toContainText("Pieza 4 · Azul noche");
   await expect(remove).toBeEnabled();
 
-  for (const choice of choices.slice(3)) await expectKeyboardFocus(page, choice);
+  for (const choice of choices.slice(0, 2).reverse()) {
+    await expectKeyboardFocus(page, choice, "Shift+Tab");
+  }
+  await expectKeyboardFocus(page, position, "Shift+Tab");
+  await page.keyboard.press("ArrowDown");
+  await expect(position).toHaveValue("before");
+
+  for (const choice of choices) await expectKeyboardFocus(page, choice);
   await expectKeyboardFocus(page, remove);
   await page.keyboard.press("Enter");
   await expect(menu).toContainText("Ninguna");
