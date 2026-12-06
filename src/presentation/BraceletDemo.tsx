@@ -240,7 +240,13 @@ export function BraceletDemo() {
               </p>
             </section>
           </div>
-          <div role="tabpanel" id="editor-panel-catalog" aria-labelledby="editor-tab-catalog" hidden={activeTab !== "catalog"}>
+          <div
+            role="tabpanel"
+            id="editor-panel-catalog"
+            aria-labelledby="editor-tab-catalog"
+            hidden={activeTab !== "catalog"}
+            tabIndex={selectedStone?.kind === "stone" ? undefined : 0}
+          >
             <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
               <legend>Catálogo de demostración</legend>
               {selectedStone?.kind !== "stone" && <p>Selecciona una cuenta para cambiar su material.</p>}

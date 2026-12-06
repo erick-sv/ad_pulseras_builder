@@ -28,6 +28,24 @@ test("shows one editor panel below the viewer at desktop, tablet and mobile widt
   }
 });
 
+test("includes the disabled catalog panel in the initial keyboard tab order", async ({ page }) => {
+  await page.goto("/");
+  const accounts = editorTab(page, "Cuentas");
+  const catalog = editorTab(page, "Catálogo");
+  const panel = page.getByRole("tabpanel", { name: "Catálogo", exact: true });
+
+  await expect(accounts).toHaveAttribute("aria-selected", "true");
+  await accounts.press("ArrowRight");
+  await expect(catalog).toBeFocused();
+  await expect(panel).toContainText("Selecciona una cuenta para cambiar su material.");
+  await expect(panel.getByRole("button", { name: "Usar verde bosque · 8 mm" })).toBeDisabled();
+  await page.keyboard.press("Tab");
+  await expect(panel).toBeFocused();
+  await expect(panel).toHaveCSS("outline-width", "2px");
+  await page.keyboard.press("Shift+Tab");
+  await expect(catalog).toBeFocused();
+});
+
 test("navigates tabs by keyboard and retains selection, history and the camera", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -41,6 +59,19 @@ test("navigates tabs by keyboard and retains selection, history and the camera",
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000", { timeout: 10_000 });
   await page.getByRole("button", { name: "Agregar terracota · 8 mm" }).click();
+  await page.getByRole("button", { name: "Agregar azul noche · 8 mm" }).click();
+
+  const undo = page.getByRole("button", { name: "Deshacer" });
+  const redo = page.getByRole("button", { name: "Rehacer" });
+  await undo.click();
+  await expect(redo).toBeEnabled();
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const initialScene = await canvas.screenshot();
+  await canvas.hover();
+  await page.mouse.wheel(0, -450);
+  await expect.poll(() => canvas.screenshot()).not.toEqual(initialScene);
+  const zoomedScene = await canvas.screenshot();
 
   await accounts.focus();
   await page.keyboard.press("ArrowRight");
@@ -61,6 +92,12 @@ test("navigates tabs by keyboard and retains selection, history and the camera",
   const list = page.getByRole("region", { name: "Piezas de la pulsera" });
   await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 4" })).toHaveAttribute("aria-pressed", "true");
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
-  await page.getByRole("button", { name: "Deshacer" }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => canvas.screenshot()).toEqual(zoomedScene);
+
+  await redo.click();
+  await expect(list.getByRole("button", { name: "Azul noche · 8 mm · Pieza 5" })).toHaveAttribute("aria-pressed", "true");
+  await undo.click();
+  await undo.click();
   await expect(list.getByRole("listitem")).toHaveCount(3);
 });
