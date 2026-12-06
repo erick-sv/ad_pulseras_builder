@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { summarizeBracelet } from "../../src/domain/braceletSummary";
-import type { Stone } from "../../src/domain/replaceLogoPlate";
+import { summarizeBracelet, validateBraceletComposition } from "../../src/domain/braceletSummary";
+import { logoPlates, type BraceletPiece, type Stone } from "../../src/domain/replaceLogoPlate";
 import { buildWristSizeReference, compareWristReference, findWristSizeReference } from "../../src/domain/wristSizeReferences";
 
 const green: Stone = { kind: "stone", name: "Verde bosque", diameterMm: 8 };
@@ -44,5 +44,18 @@ describe("bracelet composition", () => {
 
     expect(compareWristReference(summarizeBracelet([reference.platePiece]), reference))
       .toEqual(["stone-count"]);
+  });
+});
+
+describe("composition validation", () => {
+  it.each<{ pieces: BraceletPiece[]; hasOnePlate: boolean; diameterStatus: string }>([
+    { pieces: [logoPlates.chica, green, terracotta], hasOnePlate: true, diameterStatus: "uniform" },
+    { pieces: [logoPlates.chica, green, { ...green, diameterMm: 10 }], hasOnePlate: true, diameterStatus: "mixed" },
+    { pieces: [logoPlates.chica, { ...green, diameterMm: 9 as Stone["diameterMm"] }], hasOnePlate: true, diameterStatus: "unsupported" },
+    { pieces: [logoPlates.grande], hasOnePlate: true, diameterStatus: "no-stones" },
+    { pieces: [green], hasOnePlate: false, diameterStatus: "uniform" },
+    { pieces: [logoPlates.chica, logoPlates.grande], hasOnePlate: false, diameterStatus: "no-stones" },
+  ])("reports plate and diameter checks independently", ({ pieces, hasOnePlate, diameterStatus }) => {
+    expect(validateBraceletComposition(summarizeBracelet(pieces))).toEqual({ hasOnePlate, diameterStatus });
   });
 });

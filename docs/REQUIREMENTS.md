@@ -29,7 +29,7 @@ Quedan fuera del MVP los precios, persistencia de diseños, pedidos, pagos, carr
 
 ## 5. Requerimientos funcionales
 
-El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-012 y RF-019.
+El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-010, RF-012 y RF-019.
 
 | ID | Requerimiento | Criterio de aceptación | Fase |
 |---|---|---|---|
@@ -42,7 +42,7 @@ El alcance indicado en la sección 3 está confirmado por el usuario. Los criter
 | RF-007 | Elegir el acabado. | Se muestran y aplican únicamente los acabados disponibles para el material seleccionado. | MVP |
 | RF-008 | Seleccionar el tamaño de muñeca. | La demostración inicia sin talla y permite elegir de 13 a 22 cm en incrementos de 1 cm. Muestra las referencias físicas registradas para 15 y 20 cm. Elegir la talla conserva las piezas y la vista. La acción Cargar muestra usa las cuentas y la placa de esa referencia e indica que el ajuste está pendiente. La actualización o solicitud de ajustes según criterios de fabricación queda sujeta al modelo dimensional aprobado. | MVP |
 | RF-009 | Consultar el orden de componentes. | Se muestra una secuencia que corresponde al diseño 3D. | MVP |
-| RF-010 | Validar la configuración. | Se identifican las incompatibilidades definidas por las reglas de fabricación antes de confirmar el diseño. | MVP |
+| RF-010 | Validar la configuración. | En la demostración, Resumen comprueba que haya una placa y un solo diámetro permitido entre las cuentas. Compara cantidad, diámetro y placa con la muestra de 15 o 20 cm cuando exista. Identifica los casos sin talla, sin muestra o sin cuentas para comparar diámetro. El ajuste de fabricación sigue pendiente aunque coincida la muestra. | MVP |
 | RF-011 | Obtener el resumen de fabricación. | El resumen identifica componentes, cantidades, orden, medidas y acabados aplicables. | Posterior / por confirmar |
 | RF-012 | Deshacer y rehacer inserciones y eliminaciones de cuentas durante la sesión. | El menú recupera las piezas, su orden y la selección de esas operaciones. La cámara y la talla se conservan. Editar material, placa, orden o patrón reinicia este historial si cambia la configuración, al igual que cargar una muestra o confirmar un cambio efectivo de diámetro. Cancelar o confirmar el diámetro actual conserva el historial. El historial de otras operaciones se reserva para una fase posterior. | Demostración |
 | RF-013 | Calcular el precio. | El total se actualiza conforme a las reglas de precios aprobadas. | Posterior |

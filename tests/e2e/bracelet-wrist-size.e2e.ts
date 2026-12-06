@@ -96,6 +96,14 @@ test("updates the live summary and compares the selected wrist sample", async ({
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   await editorTab(page, "Resumen").click();
   await expect(summary).toContainText("Sin seleccionar");
+  await expect(summary.getByRole("status")).toHaveText("Elige una talla para consultar su muestra.");
+  await expect(summary).toContainText("Hay exactamente una placa.");
+  await expect(summary).toContainText("Todas las cuentas usan un único diámetro permitido.");
+
+  await editorTab(page, "Talla y diámetro").click();
+  await size.selectOption("13");
+  await editorTab(page, "Resumen").click();
+  await expect(summary.getByRole("status")).toHaveText("No hay una muestra registrada para 13 cm.");
   await expect(summary.getByText("Verde bosque · 8 mm · 2", { exact: true })).toBeVisible();
 
   await editorTab(page, "Talla y diámetro").click();
@@ -120,8 +128,8 @@ test("updates the live summary and compares the selected wrist sample", async ({
   await size.selectOption("20");
   await editorTab(page, "Resumen").click();
   await expect(summary.getByRole("status")).toHaveText("La composición difiere de la muestra de 20 cm.");
-  await expect(summary.getByRole("list", { name: "Diferencias con la muestra" }).getByRole("listitem", { includeHidden: true }))
-    .toHaveText(["Cantidad de cuentas", "Diámetro de las cuentas", "Placa"]);
+  await expect(summary.getByRole("list", { name: "Comparación con la muestra" }).getByRole("listitem", { includeHidden: true }))
+    .toHaveText(["Cantidad de cuentas: Difiere", "Diámetro de las cuentas: Difiere", "Placa: Difiere"]);
   await expect(summary).toContainText("Ajuste de fabricación pendiente de verificación.");
 });
 
@@ -178,7 +186,8 @@ test("replaces either sample plate by keyboard without changing its stones or vi
     await expect(canvas).toHaveAttribute("data-camera-orientation", orientation);
     await editorTab(page, "Resumen").click();
     await expect(summary).toContainText(`${plate} · ${dimensions} mm`);
-    await expect(summary.getByRole("list", { name: "Diferencias con la muestra" })).toHaveText("Placa");
+    await expect(summary.getByRole("list", { name: "Comparación con la muestra" }).getByRole("listitem"))
+      .toHaveText(["Cantidad de cuentas: Coincide", "Diámetro de las cuentas: Coincide", "Placa: Difiere"]);
     await expect(notice).toBeVisible();
   }
 });
