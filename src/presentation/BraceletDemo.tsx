@@ -179,20 +179,32 @@ export function BraceletDemo() {
               </strong>
             </div>
 
-            <div className={styles.stonePosition}>
-              <label htmlFor="stone-insertion-position">Posición de la cuenta nueva</label>
-              <select
-                id="stone-insertion-position"
-                value={selectedStone?.kind === "stone" ? insertionPosition : "end"}
-                onChange={(event) => {
-                  const value = event.currentTarget.value;
-                  if (value === "before" || value === "after" || value === "end") setInsertionPosition(value);
-                }}
-              >
-                <option value="end">Al final</option>
-                <option value="before" disabled={selectedStone?.kind !== "stone"}>Antes de la seleccionada</option>
-                <option value="after" disabled={selectedStone?.kind !== "stone"}>Después de la seleccionada</option>
-              </select>
+            <div
+              className={styles.stonePosition}
+              role="group"
+              aria-labelledby="stone-insertion-position"
+            >
+              <span id="stone-insertion-position">Posición de la cuenta nueva</span>
+              <div className={styles.positionOptions}>
+                {([
+                  ["end", "Al final", "Al final"],
+                  ["before", "Antes", "Antes de la seleccionada"],
+                  ["after", "Después", "Después de la seleccionada"],
+                ] as const).map(([value, label, accessibleName]) => (
+                  <label key={value} className={styles.positionChoice}>
+                    <input
+                      type="radio"
+                      name="stone-insertion-position"
+                      value={value}
+                      aria-label={accessibleName}
+                      disabled={value !== "end" && selectedStone?.kind !== "stone"}
+                      checked={(selectedStone?.kind === "stone" ? insertionPosition : "end") === value}
+                      onChange={() => setInsertionPosition(value)}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
             </div>
 
             <div className={styles.stoneAddActions} role="group" aria-label="Material para agregar">

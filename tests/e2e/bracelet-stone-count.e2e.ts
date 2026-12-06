@@ -87,26 +87,26 @@ test("shows no diameter discrepancy after removing all stones from the 20 cm sam
 test("inserts stones before and after the selection or at the end", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
-  const position = menu.getByRole("combobox", { name: "Posición de la cuenta nueva" });
+  const position = menu.getByRole("group", { name: "Posición de la cuenta nueva" });
   const add = menu.getByRole("button", { name: "Agregar terracota · 8 mm" });
   const list = page.getByRole("region", { name: "Piezas de la pulsera" });
   const rows = list.getByRole("listitem");
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
 
-  await expect(position).toHaveValue("end");
-  await expect(position.getByRole("option", { name: "Antes de la seleccionada" })).toBeDisabled();
-  await expect(position.getByRole("option", { name: "Después de la seleccionada" })).toBeDisabled();
+  await expect(position.getByRole("radio", { name: "Al final" })).toBeChecked();
+  await expect(position.getByRole("radio", { name: "Antes de la seleccionada" })).toBeDisabled();
+  await expect(position.getByRole("radio", { name: "Después de la seleccionada" })).toBeDisabled();
 
   await list.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 3", exact: true }).click();
-  await position.selectOption("before");
+  await position.getByRole("radio", { name: "Antes de la seleccionada" }).check();
   await add.click();
   await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true })).toBeVisible();
 
-  await position.selectOption("after");
+  await position.getByRole("radio", { name: "Después de la seleccionada" }).check();
   await add.click();
   await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 4", pressed: true })).toBeVisible();
 
-  await position.selectOption("end");
+  await position.getByRole("radio", { name: "Al final" }).check();
   await add.click();
   await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 6", pressed: true })).toBeVisible();
   await expect(rows).toHaveCount(6);
@@ -132,7 +132,7 @@ test("undoes and redoes stone edits without moving the camera", async ({ page })
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000", { timeout: 10_000 });
 
-  await menu.getByRole("combobox", { name: "Posición de la cuenta nueva" }).selectOption("before");
+  await menu.getByRole("group", { name: "Posición de la cuenta nueva" }).getByRole("radio", { name: "Antes de la seleccionada" }).check();
   await menu.getByRole("button", { name: "Agregar terracota · 8 mm" }).click();
   await expect(rows).toHaveCount(4);
   await menu.getByRole("button", { name: "Quitar cuenta seleccionada" }).click();
@@ -164,8 +164,10 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
     .getByRole("button", { name: "Configuración" }).click();
 
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
-  const position = menu.getByRole("combobox", { name: "Posición de la cuenta nueva" });
+  const position = menu.getByRole("group", { name: "Posición de la cuenta nueva" });
   const materials = menu.getByRole("group", { name: "Material para agregar" });
+  const end = position.getByRole("radio", { name: "Al final" });
+  const before = position.getByRole("radio", { name: "Antes de la seleccionada" });
   const choices = materialNames.map((name) => materials.getByRole("button", {
     name: `Agregar ${name} · 8 mm`, exact: true,
   }));
@@ -183,7 +185,7 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
   // Tab from the visible panel switch through sizing and into the stone menu.
   await page.keyboard.press("Tab");
   await expect(page.getByRole("combobox", { name: "Circunferencia de muñeca" })).toBeFocused();
-  await expectKeyboardFocus(page, position);
+  await expectKeyboardFocus(page, end);
   for (const choice of choices) await expectKeyboardFocus(page, choice);
   for (const choice of choices.slice(2, -1).reverse()) {
     await expectKeyboardFocus(page, choice, "Shift+Tab");
@@ -196,11 +198,9 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
   for (const choice of choices.slice(0, 2).reverse()) {
     await expectKeyboardFocus(page, choice, "Shift+Tab");
   }
-  await expectKeyboardFocus(page, position, "Shift+Tab");
-  await page.keyboard.press("Space");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
-  await expect(position).toHaveValue("before");
+  await expectKeyboardFocus(page, end, "Shift+Tab");
+  await expectKeyboardFocus(page, before, "ArrowDown");
+  await expect(before).toBeChecked();
 
   for (const choice of choices) await expectKeyboardFocus(page, choice);
   await expectKeyboardFocus(page, remove);
@@ -209,7 +209,7 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
   await expect(remove).toBeDisabled();
 
   // Start at the first menu control after removal disables the focused button.
-  await position.focus();
+  await end.focus();
   for (const choice of choices) await expectKeyboardFocus(page, choice);
   await expectKeyboardFocus(page, undo);
   await page.keyboard.press("Enter");
