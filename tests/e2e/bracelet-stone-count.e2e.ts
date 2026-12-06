@@ -1,4 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+const materialNames = ["verde bosque", "terracota", "azul noche", "arena", "gris grafito", "marfil"];
+
+async function expectMaterials(menu: Locator, diameter: 8 | 10) {
+  const group = menu.getByRole("group", { name: "Material para agregar" });
+  await expect(group.getByRole("button")).toHaveCount(materialNames.length);
+  for (const name of materialNames) {
+    await expect(group.getByRole("button", { name: `Agregar ${name} · ${diameter} mm`, exact: true })).toBeVisible();
+  }
+}
+
+async function expectKeyboardFocus(page: Page, target: Locator, key = "Tab") {
+  await page.keyboard.press(key);
+  await expect(target).toBeFocused();
+  await expect(target).toHaveCSS("outline-style", "solid");
+  await expect(target).toHaveCSS("outline-width", "2px");
+}
 
 test("adds and removes a stone while keeping the plate, camera and reference comparison", async ({ page }) => {
   test.setTimeout(60_000);
@@ -11,6 +28,7 @@ test("adds and removes a stone while keeping the plate, camera and reference com
   const list = page.getByRole("region", { name: "Piezas de la pulsera" });
   const rows = list.getByRole("listitem");
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  await expectMaterials(menu, 10);
   const remove = menu.getByRole("button", { name: "Quitar cuenta seleccionada" });
   const canvas = page.locator("canvas");
   const orientation = "data-camera-orientation";
@@ -69,26 +87,26 @@ test("shows no diameter discrepancy after removing all stones from the 20 cm sam
 test("inserts stones before and after the selection or at the end", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
-  const position = menu.getByRole("combobox", { name: "Posición de la cuenta nueva" });
+  const position = menu.getByRole("group", { name: "Posición de la cuenta nueva" });
   const add = menu.getByRole("button", { name: "Agregar terracota · 8 mm" });
   const list = page.getByRole("region", { name: "Piezas de la pulsera" });
   const rows = list.getByRole("listitem");
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
 
-  await expect(position).toHaveValue("end");
-  await expect(position.getByRole("option", { name: "Antes de la seleccionada" })).toBeDisabled();
-  await expect(position.getByRole("option", { name: "Después de la seleccionada" })).toBeDisabled();
+  await expect(position.getByRole("radio", { name: "Al final" })).toBeChecked();
+  await expect(position.getByRole("radio", { name: "Antes de la seleccionada" })).toBeDisabled();
+  await expect(position.getByRole("radio", { name: "Después de la seleccionada" })).toBeDisabled();
 
   await list.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 3", exact: true }).click();
-  await position.selectOption("before");
+  await position.getByRole("radio", { name: "Antes de la seleccionada" }).check();
   await add.click();
   await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true })).toBeVisible();
 
-  await position.selectOption("after");
+  await position.getByRole("radio", { name: "Después de la seleccionada" }).check();
   await add.click();
   await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 4", pressed: true })).toBeVisible();
 
-  await position.selectOption("end");
+  await position.getByRole("radio", { name: "Al final" }).check();
   await add.click();
   await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 6", pressed: true })).toBeVisible();
   await expect(rows).toHaveCount(6);
@@ -114,7 +132,7 @@ test("undoes and redoes stone edits without moving the camera", async ({ page })
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000", { timeout: 10_000 });
 
-  await menu.getByRole("combobox", { name: "Posición de la cuenta nueva" }).selectOption("before");
+  await menu.getByRole("group", { name: "Posición de la cuenta nueva" }).getByRole("radio", { name: "Antes de la seleccionada" }).check();
   await menu.getByRole("button", { name: "Agregar terracota · 8 mm" }).click();
   await expect(rows).toHaveCount(4);
   await menu.getByRole("button", { name: "Quitar cuenta seleccionada" }).click();
@@ -137,4 +155,69 @@ test("undoes and redoes stone edits without moving the camera", async ({ page })
   await expect(menu.getByRole("button", { name: "Quitar cuenta seleccionada" })).toBeDisabled();
   await expect(rows.nth(1)).toHaveText("Placa con logotipo A");
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
+});
+
+test("keeps the stone menu readable and operable on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("group", { name: "Paneles de edición" })
+    .getByRole("button", { name: "Configuración" }).click();
+
+  const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
+  const position = menu.getByRole("group", { name: "Posición de la cuenta nueva" });
+  const materials = menu.getByRole("group", { name: "Material para agregar" });
+  const end = position.getByRole("radio", { name: "Al final" });
+  const before = position.getByRole("radio", { name: "Antes de la seleccionada" });
+  const choices = materialNames.map((name) => materials.getByRole("button", {
+    name: `Agregar ${name} · 8 mm`, exact: true,
+  }));
+  const remove = menu.getByRole("button", { name: "Quitar cuenta seleccionada" });
+  const history = menu.getByRole("group", { name: "Historial del menú de cuentas" });
+  const undo = history.getByRole("button", { name: "Deshacer" });
+  const redo = history.getByRole("button", { name: "Rehacer" });
+
+  await expect(menu).toContainText("Ninguna");
+  await expectMaterials(menu, 8);
+  await expect(remove).toBeDisabled();
+  await expect(undo).toBeDisabled();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  // Tab from the visible panel switch through sizing and into the stone menu.
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("combobox", { name: "Circunferencia de muñeca" })).toBeFocused();
+  await expectKeyboardFocus(page, end);
+  for (const choice of choices) await expectKeyboardFocus(page, choice);
+  for (const choice of choices.slice(2, -1).reverse()) {
+    await expectKeyboardFocus(page, choice, "Shift+Tab");
+  }
+
+  await page.keyboard.press("Enter");
+  await expect(menu).toContainText("Pieza 4 · Azul noche");
+  await expect(remove).toBeEnabled();
+
+  for (const choice of choices.slice(0, 2).reverse()) {
+    await expectKeyboardFocus(page, choice, "Shift+Tab");
+  }
+  await expectKeyboardFocus(page, end, "Shift+Tab");
+  await expectKeyboardFocus(page, before, "ArrowDown");
+  await expect(before).toBeChecked();
+
+  for (const choice of choices) await expectKeyboardFocus(page, choice);
+  await expectKeyboardFocus(page, remove);
+  await page.keyboard.press("Enter");
+  await expect(menu).toContainText("Ninguna");
+  await expect(remove).toBeDisabled();
+
+  await expect(undo).toBeFocused();
+  await expect(undo).toHaveCSS("outline-style", "solid");
+  await expect(undo).toHaveCSS("outline-width", "2px");
+  await expectKeyboardFocus(page, choices[choices.length - 1], "Shift+Tab");
+  await expectKeyboardFocus(page, undo);
+  await page.keyboard.press("Enter");
+  await expect(menu).toContainText("Pieza 4 · Azul noche");
+
+  await expectKeyboardFocus(page, redo);
+  await page.keyboard.press("Space");
+  await expect(menu).toContainText("Ninguna");
+  await expect(remove).toBeDisabled();
 });

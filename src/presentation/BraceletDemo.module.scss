@@ -266,24 +266,29 @@
   }
 }
 
-.stoneMenu {
-  label {
-    display: block;
-    margin-block-end: 0.25rem;
+.settings .stoneMenu {
+  margin-block: 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid #383838;
+  border-radius: 0.75rem;
+  background: #101010;
+
+  legend {
+    padding-inline: 0.375rem;
+    color: #f5f5f5;
+    font-size: 1rem;
+    font-weight: 600;
   }
 
-  select {
+  button {
     box-sizing: border-box;
-    display: block;
-    width: 100%;
+    min-width: 0;
     min-height: 2.75rem;
-    margin-block-end: 0.5rem;
-    padding-inline: 0.5rem;
+    margin: 0;
     border: 1px solid #383838;
-    border-radius: 0.375rem;
+    border-radius: 0.5rem;
     background: #292929;
     color: #f5f5f5;
-    color-scheme: dark;
     font: inherit;
 
     &:focus-visible {
@@ -293,25 +298,138 @@
   }
 
   button {
-    border: 1px solid #383838;
-    border-radius: 0.375rem;
-    background: #292929;
-    color: #f5f5f5;
-    font: inherit;
     cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: #c6a66b;
+    }
+
+    &:disabled {
+      color: #a3a3a3;
+      cursor: default;
+    }
+  }
+}
+
+.stoneSelection {
+  display: grid;
+  gap: 0.125rem;
+  margin-bottom: 0.75rem;
+  color: #a3a3a3;
+  font-size: 0.875rem;
+
+  strong {
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+}
+
+.stonePosition {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.positionOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.positionChoice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0.25rem;
+  border: 1px solid #383838;
+  border-radius: 0.5rem;
+  background: #292929;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:has(input:checked) {
+    border-color: #c6a66b;
+  }
+
+  &:has(input:disabled) {
+    color: #a3a3a3;
+    cursor: default;
+  }
+
+  input {
+    margin: 0;
+    accent-color: #c6a66b;
+    color-scheme: dark;
 
     &:focus-visible {
       outline: 2px solid #f5f5f5;
       outline-offset: 2px;
     }
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: default;
-    }
   }
+}
 
-  p:empty {
+.stoneAddActions,
+.stoneEditActions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.stoneAdd {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem;
+  text-align: start;
+}
+
+.stoneSwatch {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid #a3a3a3;
+  border-radius: 50%;
+}
+
+.stoneMaterialLabel {
+  display: grid;
+  overflow-wrap: anywhere;
+
+  small {
+    color: #a3a3a3;
+  }
+}
+
+.stoneAddIcon {
+  color: #e3c48c;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.stoneEditActions {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #383838;
+}
+
+.stoneRemove,
+.stoneHistory button {
+  padding: 0.375rem 0.5rem;
+}
+
+.stoneHistory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.stoneMenu p.stoneStatus {
+  margin: 0.5rem 0 0;
+  color: #e3c48c;
+
+  &:empty {
     margin: 0;
   }
 }
