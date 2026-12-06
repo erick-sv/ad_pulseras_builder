@@ -147,20 +147,19 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
 
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
   const materials = menu.getByRole("group", { name: "Material para agregar" });
-  const addGreen = materials.getByRole("button", { name: "Agregar verde bosque · 8 mm" });
-  const addTerracotta = materials.getByRole("button", { name: "Agregar terracota · 8 mm" });
+  const addBlue = materials.getByRole("button", { name: "Agregar azul noche · 8 mm" });
   const history = menu.getByRole("group", { name: "Historial del menú de cuentas" });
 
   await expect(menu).toContainText("Ninguna");
-  await expect(addGreen).toBeVisible();
-  await expect(addTerracotta).toBeVisible();
+  await expect(materials.getByRole("button")).toHaveCount(6);
+  await expect(addBlue).toBeVisible();
   await expect(menu.getByRole("button", { name: "Quitar cuenta seleccionada" })).toBeDisabled();
   await expect(history.getByRole("button", { name: "Deshacer" })).toBeDisabled();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
-  await addTerracotta.focus();
+  await addBlue.focus();
   await page.keyboard.press("Enter");
-  await expect(menu).toContainText("Pieza 4 · Terracota");
+  await expect(menu).toContainText("Pieza 4 · Azul noche");
   await expect(menu.getByRole("button", { name: "Quitar cuenta seleccionada" })).toBeEnabled();
   await history.getByRole("button", { name: "Deshacer" }).click();
   await expect(menu).toContainText("Ninguna");
