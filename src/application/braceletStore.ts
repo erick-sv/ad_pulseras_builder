@@ -7,10 +7,40 @@ import { isWristSizeCm, type WristSizeCm } from "../domain/wristSize";
 import { buildWristSizeReference } from "../domain/wristSizeReferences";
 import { insertStone, removeStoneAt, type StoneInsertionPosition } from "../domain/editStoneCount";
 
+interface StoneSnapshot {
+  readonly pieces: readonly BraceletPiece[];
+  readonly selectedStoneIndex: number | null;
+}
+
+interface StoneEdit {
+  readonly before: StoneSnapshot;
+  readonly after: StoneSnapshot;
+}
+
+interface StoneHistory {
+  readonly undo: readonly StoneEdit[];
+  readonly redo: readonly StoneEdit[];
+}
+
+const emptyHistory: StoneHistory = { undo: [], redo: [] };
+
+function recordEdit(history: StoneHistory, before: StoneSnapshot, after: StoneSnapshot) {
+  return { undo: [...history.undo, { before, after }], redo: [] };
+}
+
+function historyAfterOtherEdit(state: BraceletState, pieces: readonly BraceletPiece[]) {
+  const unchanged = pieces.length === state.pieces.length &&
+    pieces.every((piece, index) => piece === state.pieces[index]);
+  return unchanged ? state.stoneHistory : emptyHistory;
+}
+
 interface BraceletState {
   readonly pieces: readonly BraceletPiece[];
   readonly stoneDiameterMm: Stone["diameterMm"];
-  readonly stoneCountStatus: ReturnType<typeof insertStone>["status"] | null;
+  readonly stoneCountStatus: ReturnType<typeof insertStone>["status"] | "undone" | "redone" | null;
+  readonly stoneHistory: StoneHistory;
+  undoStoneEdit: () => void;
+  redoStoneEdit: () => void;
   addStone: (stone: Stone, position?: StoneInsertionPosition) => void;
   removeSelectedStone: () => void;
   readonly wristSizeCm: WristSizeCm | null;
@@ -33,21 +63,42 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
     pieces: initialPieces,
     stoneDiameterMm: initialPieces.find((piece) => piece.kind === "stone")?.diameterMm ?? 8,
     stoneCountStatus: null,
-    addStone: (stone, position = "end") => set(({ pieces, stoneDiameterMm, selectedStoneIndex }) => {
+    stoneHistory: emptyHistory,
+    undoStoneEdit: () => set((state) => {
+      const { undo, redo } = state.stoneHistory;
+      const edit = undo.at(-1);
+      if (!edit) return state;
+
+      return {
+        ...edit.before,
+        stoneHistory: { undo: undo.slice(0, -1), redo: [...redo, edit] },
+        stoneCountStatus: "undone",
+      };
+    }),
+    redoStoneEdit: () => set((state) => {
+      const { undo, redo } = state.stoneHistory;
+      const edit = redo.at(-1);
+      if (!edit) return state;
+
+      return {
+        ...edit.after,
+        stoneHistory: { undo: [...undo, edit], redo: redo.slice(0, -1) },
+        stoneCountStatus: "redone",
+      };
+    }),
+    addStone: (stone, position = "end") => set(({ pieces, stoneDiameterMm, selectedStoneIndex, stoneHistory }) => {
       const result = insertStone(pieces, stone, stoneDiameterMm, position, selectedStoneIndex);
       if (result.status !== "added") return { stoneCountStatus: result.status };
 
-      return {
-        pieces: result.pieces,
-        selectedStoneIndex: result.index,
-        stoneCountStatus: result.status,
-      };
+      const after = { pieces: result.pieces, selectedStoneIndex: result.index };
+      return { ...after, stoneHistory: recordEdit(stoneHistory, { pieces, selectedStoneIndex }, after), stoneCountStatus: result.status };
     }),
-    removeSelectedStone: () => set(({ pieces, selectedStoneIndex }) => {
+    removeSelectedStone: () => set(({ pieces, selectedStoneIndex, stoneHistory }) => {
       const result = removeStoneAt(pieces, selectedStoneIndex);
       if (result.status !== "removed") return { stoneCountStatus: result.status };
 
-      return { pieces: result.pieces, selectedStoneIndex: null, stoneCountStatus: result.status };
+      const after = { pieces: result.pieces, selectedStoneIndex: null };
+      return { ...after, stoneHistory: recordEdit(stoneHistory, { pieces, selectedStoneIndex }, after), stoneCountStatus: result.status };
     }),
     wristSizeCm: null,
     loadWristReference: (stone) => set((state) => {
@@ -55,7 +106,7 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
       if (!pieces) return state;
 
       return {
-        pieces, stoneDiameterMm: stone.diameterMm, stoneCountStatus: null,
+        pieces, stoneDiameterMm: stone.diameterMm, stoneCountStatus: null, stoneHistory: emptyHistory,
         selectedStoneIndex: null, patternStatus: null, swapStatus: null,
         replacementStatus: null, stoneReplacementStatus: null,
       };
@@ -65,18 +116,19 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
     },
     selectedStoneIndex: null,
     patternStatus: null,
-    applyPattern: (pattern) => set(({ pieces }) => {
-      const result = applyStonePattern(pieces, pattern);
+    applyPattern: (pattern) => set((state) => {
+      const result = applyStonePattern(state.pieces, pattern);
       if (result.status !== "applied") return { patternStatus: result.status };
 
-      return { pieces: result.pieces, patternStatus: result.status };
+      return { pieces: result.pieces, patternStatus: result.status, stoneHistory: historyAfterOtherEdit(state, result.pieces) };
     }),
     swapStatus: null,
     selectStone: (index) => set((state) => state.pieces[index]?.kind === "stone"
       ? { selectedStoneIndex: index }
       : state),
     swapStones: (from, to) => {
-      const { pieces, selectedStoneIndex } = get();
+      const state = get();
+      const { pieces, selectedStoneIndex } = state;
       const result = swapStones(pieces, from, to);
       if (result.status !== "swapped") {
         set({ swapStatus: result.status });
@@ -87,25 +139,25 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
       if (selectedStoneIndex === from) nextSelection = to;
       else if (selectedStoneIndex === to) nextSelection = from;
 
-      set({ pieces: result.pieces, selectedStoneIndex: nextSelection, swapStatus: result.status });
+      set({ pieces: result.pieces, selectedStoneIndex: nextSelection, swapStatus: result.status, stoneHistory: historyAfterOtherEdit(state, result.pieces) });
       return true;
     },
     replacementStatus: null,
     stoneReplacementStatus: null,
-    replaceStone: (index, stone) => set(({ pieces }) => {
-      const result = replaceStone(pieces, index, stone);
+    replaceStone: (index, stone) => set((state) => {
+      const result = replaceStone(state.pieces, index, stone);
 
       if (result.status === "replaced") {
-        return { pieces: result.pieces, stoneReplacementStatus: result.status };
+        return { pieces: result.pieces, stoneReplacementStatus: result.status, stoneHistory: historyAfterOtherEdit(state, result.pieces) };
       }
 
       return { stoneReplacementStatus: result.status };
     }),
-    replacePlate: (plate) => set(({ pieces }) => {
-      const result = replaceLogoPlate(pieces, plate);
+    replacePlate: (plate) => set((state) => {
+      const result = replaceLogoPlate(state.pieces, plate);
 
       if (result.status === "replaced") {
-        return { pieces: result.pieces, replacementStatus: result.status };
+        return { pieces: result.pieces, replacementStatus: result.status, stoneHistory: historyAfterOtherEdit(state, result.pieces) };
       }
 
       return { replacementStatus: result.status };

@@ -96,3 +96,45 @@ test("inserts stones before and after the selection or at the end", async ({ pag
   await expect(summary.getByText("Terracota · 8 mm · 3", { exact: true })).toBeVisible();
   await expect(page.locator("canvas")).toHaveAttribute("data-camera-orientation", "28.000,65.000");
 });
+
+test("undoes and redoes stone edits without moving the camera", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
+  const undo = menu.getByRole("button", { name: "Deshacer" });
+  const redo = menu.getByRole("button", { name: "Rehacer" });
+  const list = page.getByRole("region", { name: "Piezas de la pulsera" });
+  const rows = list.getByRole("listitem");
+  const selected = list.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 3", exact: true });
+  const inserted = list.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true });
+  const canvas = page.locator("canvas");
+
+  await expect(undo).toBeDisabled();
+  await expect(redo).toBeDisabled();
+  await selected.click();
+  await page.getByRole("button", { name: "Derecha", exact: true }).click();
+  await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000", { timeout: 10_000 });
+
+  await menu.getByRole("combobox", { name: "Posición de la cuenta nueva" }).selectOption("before");
+  await menu.getByRole("button", { name: "Agregar terracota · 8 mm" }).click();
+  await expect(rows).toHaveCount(4);
+  await menu.getByRole("button", { name: "Quitar cuenta seleccionada" }).click();
+  await expect(rows).toHaveCount(3);
+
+  await undo.click();
+  await expect(rows).toHaveCount(4);
+  await expect(inserted).toBeVisible();
+  await undo.click();
+  await expect(rows).toHaveCount(3);
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+  await expect(undo).toBeDisabled();
+
+  await redo.click();
+  await expect(rows).toHaveCount(4);
+  await expect(inserted).toBeVisible();
+  await redo.click();
+  await expect(rows).toHaveCount(3);
+  await expect(redo).toBeDisabled();
+  await expect(menu.getByRole("button", { name: "Quitar cuenta seleccionada" })).toBeDisabled();
+  await expect(rows.nth(1)).toHaveText("Placa con logotipo A");
+  await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
+});

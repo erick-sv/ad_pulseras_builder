@@ -68,3 +68,41 @@ describe("demo stone count edits", () => {
     expect(store.getState().stoneCountStatus).toBe("invalid-stone");
   });
 });
+
+describe("stone edit history", () => {
+  it("restores the pieces and selections before and after insertion and removal", () => {
+    const initial = [plate, green];
+    const store = createBraceletStore(initial);
+    store.getState().selectStone(1);
+    store.getState().addStone(terracotta, "before");
+    store.getState().removeSelectedStone();
+
+    store.getState().undoStoneEdit();
+    expect(store.getState().pieces).toEqual([plate, terracotta, green]);
+    expect(store.getState().selectedStoneIndex).toBe(1);
+    store.getState().undoStoneEdit();
+    expect(store.getState().pieces).toBe(initial);
+    expect(store.getState().selectedStoneIndex).toBe(1);
+
+    store.getState().redoStoneEdit();
+    expect(store.getState().pieces).toEqual([plate, terracotta, green]);
+    expect(store.getState().selectedStoneIndex).toBe(1);
+    store.getState().redoStoneEdit();
+    expect(store.getState().pieces).toEqual(initial);
+    expect(store.getState().selectedStoneIndex).toBeNull();
+  });
+
+  it("discards redo on a new edit and protects unrelated material changes from undo", () => {
+    const store = createBraceletStore([plate, green]);
+    store.getState().addStone(terracotta);
+    store.getState().undoStoneEdit();
+    store.getState().addStone(green);
+    expect(store.getState().stoneHistory.redo).toHaveLength(0);
+
+    store.getState().replaceStone(1, terracotta);
+    const edited = store.getState().pieces;
+    expect(store.getState().stoneHistory.undo).toHaveLength(0);
+    store.getState().undoStoneEdit();
+    expect(store.getState().pieces).toBe(edited);
+  });
+});
