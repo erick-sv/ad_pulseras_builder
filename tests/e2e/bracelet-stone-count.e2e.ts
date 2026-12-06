@@ -49,8 +49,8 @@ test("adds and removes a stone while keeping the plate, camera and reference com
   await expect(list.getByRole("button", { name: "Terracota · 10 mm · Pieza 21", pressed: true })).toBeVisible();
   await editorTab(page, "Resumen").click();
   await expect(summary.getByText("Terracota · 10 mm · 1", { exact: true })).toBeVisible();
-  await expect(summary.getByRole("list", { name: "Diferencias con la muestra" }).getByRole("listitem"))
-    .toHaveText(["Cantidad de cuentas"]);
+  await expect(summary.getByRole("list", { name: "Comparación con la muestra" }).getByRole("listitem"))
+    .toHaveText(["Cantidad de cuentas: Difiere", "Diámetro de las cuentas: Coincide", "Placa: Coincide"]);
   await expect(canvas).toHaveAttribute(orientation, right);
   await expect.poll(() => canvas.screenshot()).not.toEqual(originalScene);
 
@@ -92,8 +92,8 @@ test("shows no diameter discrepancy after removing all stones from the 20 cm sam
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   await editorTab(page, "Resumen").click();
   await expect(summary.getByText("Sin cuentas para comparar el diámetro.", { exact: true })).toBeVisible();
-  await expect(summary.getByRole("list", { name: "Diferencias con la muestra" }).getByRole("listitem"))
-    .toHaveText(["Cantidad de cuentas"]);
+  await expect(summary.getByRole("list", { name: "Comparación con la muestra" }).getByRole("listitem"))
+    .toHaveText(["Cantidad de cuentas: Difiere", "Diámetro de las cuentas: Sin cuentas para comparar", "Placa: Coincide"]);
 });
 
 test("inserts stones before and after the selection or at the end", async ({ page }) => {

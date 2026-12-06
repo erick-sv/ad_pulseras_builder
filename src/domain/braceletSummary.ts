@@ -1,3 +1,4 @@
+import { hasExactlyOneLogoPlate } from "./hasExactlyOneLogoPlate";
 import type { BraceletPiece, LogoPlate, Stone } from "./replaceLogoPlate";
 
 interface MaterialCount {
@@ -30,4 +31,16 @@ export function summarizeBracelet(pieces: readonly BraceletPiece[]): BraceletCom
   }
 
   return { stoneCount, materials: [...materials.values()], plates };
+}
+
+export function validateBraceletComposition(composition: BraceletComposition) {
+  const diameters = new Set(composition.materials.map(({ diameterMm }) => diameterMm));
+  const unsupportedDiameter = [...diameters].some((diameter) => diameter !== 8 && diameter !== 10);
+
+  return {
+    hasOnePlate: hasExactlyOneLogoPlate(composition.plates),
+    diameterStatus: diameters.size === 0 ? "no-stones" :
+      unsupportedDiameter ? "unsupported" :
+      diameters.size > 1 ? "mixed" : "uniform",
+  } as const;
 }
