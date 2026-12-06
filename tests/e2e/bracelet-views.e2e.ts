@@ -44,15 +44,15 @@ test("moves the camera for all six buttons and preserves it during plate replace
   const rightImage = await canvas.screenshot();
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" }).getByRole("listitem");
 
-  await page.getByRole("button", { name: "Usar placa con logotipo b" }).click();
-  await expect(pieces.nth(1)).toHaveText("Placa con logotipo B");
+  await page.getByRole("button", { name: "Usar placa grande" }).click();
+  await expect(pieces.nth(1)).toHaveText("Placa grande");
   await expect.poll(() => canvas.screenshot()).not.toEqual(rightImage);
   await expect(canvas).toHaveAttribute(orientationAttribute, rightOrientation);
   await expect(canvas).toHaveAttribute("data-camera-moved", "false");
   await expect(controls.getByRole("button", { name: "Derecha", pressed: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Usar placa con logotipo a" }).click();
-  await expect(pieces.nth(1)).toHaveText("Placa con logotipo A");
+  await page.getByRole("button", { name: "Usar placa chica" }).click();
+  await expect(pieces.nth(1)).toHaveText("Placa chica");
   await expect(pieces).toHaveCount(3);
   await expect.poll(() => canvas.screenshot()).toEqual(rightImage);
   await expect(canvas).toHaveAttribute(orientationAttribute, rightOrientation);

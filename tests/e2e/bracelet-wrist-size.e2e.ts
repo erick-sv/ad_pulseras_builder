@@ -102,3 +102,52 @@ test("updates the live summary and compares the selected wrist sample", async ({
     .toHaveText(["Cantidad de cuentas", "Diámetro de las cuentas", "Placa"]);
   await expect(summary).toContainText("Ajuste de fabricación pendiente de verificación.");
 });
+
+test("replaces either sample plate by keyboard without changing its stones or view", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  const size = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
+  const selector = page.getByRole("group", { name: "Reemplazar placa con logotipo" });
+  const small = selector.getByRole("button", { name: "Usar placa chica" });
+  const large = selector.getByRole("button", { name: "Usar placa grande" });
+  const list = page.getByRole("region", { name: "Piezas de la pulsera" });
+  const rows = list.getByRole("listitem");
+  const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  const notice = summary.getByText("Ajuste de fabricación pendiente de verificación.", { exact: true });
+  const canvas = page.locator("canvas");
+  const orientation = "118.000,65.000";
+
+  await expect(small).toHaveAttribute("aria-pressed", "true");
+  await expect(rows.nth(1)).toHaveText("Placa chica");
+  await page.getByRole("button", { name: "Derecha", exact: true }).click();
+  await expect(canvas).toHaveAttribute("data-camera-orientation", orientation, { timeout: 10_000 });
+
+  for (const [wrist, diameter, active, alternate, plate, dimensions] of [
+    ["15", 8, small, large, "Placa grande", "17 × 7 × 6"],
+    ["20", 10, large, small, "Placa chica", "9 × 7.25 × 5.25"],
+  ] as const) {
+    await size.selectOption(wrist);
+    await page.getByRole("button", { name: "Cargar muestra" }).click();
+    const selected = list.getByRole("button", { name: `Verde bosque · ${diameter} mm · Pieza 2`, exact: true });
+    await selected.click();
+    const before = await rows.allTextContents();
+
+    await expect(active).toHaveAttribute("aria-pressed", "true");
+    await expect(summary.getByRole("status")).toContainText("Coincide con la muestra");
+    await expect(notice).toBeVisible();
+    await active.focus();
+    await page.keyboard.press(wrist === "15" ? "Tab" : "Shift+Tab");
+    await expect(alternate).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(alternate).toBeFocused();
+    await expect(alternate).toHaveAttribute("aria-pressed", "true");
+    await expect(rows).toHaveText([plate, ...before.slice(1)]);
+    await expect(selected).toHaveAttribute("aria-pressed", "true");
+    await expect(size).toHaveValue(wrist);
+    await expect(canvas).toHaveAttribute("data-camera-orientation", orientation);
+    await expect(summary).toContainText(`${plate} · ${dimensions} mm`);
+    await expect(summary.getByRole("list", { name: "Diferencias con la muestra" })).toHaveText("Placa");
+    await expect(notice).toBeVisible();
+  }
+});

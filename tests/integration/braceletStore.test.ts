@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createBraceletStore } from "../../src/application/braceletStore";
-import type { LogoPlate, Stone } from "../../src/domain/replaceLogoPlate";
+import { logoPlates, type Stone } from "../../src/domain/replaceLogoPlate";
 
-const initialPlate: LogoPlate = { kind: "logo-plate", name: "A", dimensionsMm: [12, 8, 2] };
-const replacement: LogoPlate = { ...initialPlate, name: "B" };
+const initialPlate = logoPlates.chica;
+const replacement = logoPlates.grande;
 
 describe("braceletStore", () => {
   it("publishes the accepted replacement", () => {
@@ -23,7 +23,7 @@ describe("braceletStore", () => {
     store.getState().replacePlate({ ...initialPlate, dimensionsMm: [13, 8, 2] });
 
     expect(store.getState().pieces).toBe(accepted);
-    expect(store.getState().replacementStatus).toBe("different-dimensions");
+    expect(store.getState().replacementStatus).toBe("unknown-plate");
   });
 });
 
@@ -94,4 +94,26 @@ describe("stone diameter in braceletStore", () => {
     store.getState().addStone({ ...forest, diameterMm: 10 });
     expect(store.getState().pieces).toEqual([initialPlate, { ...forest, diameterMm: 10 }]);
   });
+});
+
+it("retains history when reselecting a plate and clears it only after replacement", () => {
+  const stone: Stone = { kind: "stone", name: "Verde bosque", diameterMm: 8 };
+  const store = createBraceletStore([stone, initialPlate]);
+  store.getState().setWristSize(15);
+  store.getState().addStone(stone);
+  store.getState().addStone(stone);
+  store.getState().undoStoneEdit();
+  const before = store.getState();
+  expect(before.stoneHistory.undo).toHaveLength(1);
+  expect(before.stoneHistory.redo).toHaveLength(1);
+
+  before.replacePlate({ ...initialPlate });
+  expect(store.getState()).toBe(before);
+
+  before.replacePlate(replacement);
+  expect(store.getState().pieces).toEqual([stone, replacement, stone]);
+  expect(store.getState().stoneHistory).toEqual({ undo: [], redo: [] });
+  expect(store.getState().wristSizeCm).toBe(15);
+  expect(store.getState().selectedStoneIndex).toBe(2);
+  expect(store.getState().stoneDiameterMm).toBe(8);
 });

@@ -1,5 +1,5 @@
 import type { BraceletComposition } from "./braceletSummary";
-import type { BraceletPiece, LogoPlate, Stone } from "./replaceLogoPlate";
+import { logoPlates, type BraceletPiece, type LogoPlate, type Stone } from "./replaceLogoPlate";
 import type { WristSizeCm } from "./wristSize";
 
 interface WristSizeReference {
@@ -17,14 +17,14 @@ const samples: readonly WristSizeReference[] = [
     stoneCount: 21,
     stoneDiameterMm: 8,
     plate: "chica",
-    platePiece: { kind: "logo-plate", name: "Placa chica", dimensionsMm: [9, 7.25, 5.25] },
+    platePiece: logoPlates.chica,
   },
   {
     wristCm: 20,
     stoneCount: 19,
     stoneDiameterMm: 10,
     plate: "grande",
-    platePiece: { kind: "logo-plate", name: "Placa grande", dimensionsMm: [17, 7, 6] },
+    platePiece: logoPlates.grande,
   },
 ];
 

@@ -4,7 +4,7 @@ import { useStore } from "zustand";
 import { demoStoneCatalog, demoStoneColors, demoStoneMaterialsFor } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
 import type { StoneInsertionPosition } from "../domain/editStoneCount";
-import type { LogoPlate } from "../domain/replaceLogoPlate";
+import { logoPlates } from "../domain/replaceLogoPlate";
 import { wristSizesCm } from "../domain/wristSize";
 import { findWristSizeReference } from "../domain/wristSizeReferences";
 import { BraceletViewer } from "../engine/BraceletViewer";
@@ -13,16 +13,11 @@ import { StoneDiameterControl } from "./StoneDiameterControl";
 import { BraceletSummary } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
 
-const demoDimensions = [12, 8, 2] as const;
-const plates: readonly [LogoPlate, LogoPlate] = [
-  { kind: "logo-plate", name: "Placa con logotipo A", dimensionsMm: demoDimensions },
-  { kind: "logo-plate", name: "Placa con logotipo B", dimensionsMm: demoDimensions },
-];
-
-const plateColors = { [plates[0].name]: "#C6A66B", [plates[1].name]: "#A8C2D6" };
+const plates = Object.values(logoPlates);
+const plateColors = { [logoPlates.chica.name]: "#C6A66B", [logoPlates.grande.name]: "#C6A66B" };
 
 const defaultStone = demoStoneCatalog[0].stone;
-const braceletStore = createBraceletStore([defaultStone, plates[0], defaultStone]);
+const braceletStore = createBraceletStore([defaultStone, logoPlates.chica, defaultStone]);
 
 const patternMessages = {
   applied: "Patrón aplicado.",
@@ -50,7 +45,8 @@ const stoneMessages = {
 const messages = {
   replaced: "Placa reemplazada.",
   "invalid-plate-count": "La pulsera debe tener exactamente una placa con logotipo.",
-  "different-dimensions": "La variante debe tener las mismas dimensiones que la placa actual.",
+  "unknown-plate": "Selecciona una placa del catálogo.",
+  unchanged: "",
 };
 
 export function BraceletDemo() {
@@ -83,7 +79,7 @@ export function BraceletDemo() {
   const redo = useStore(braceletStore, (state) => state.redoStoneEdit);
   const stoneCountStatus = useStore(braceletStore, (state) => state.stoneCountStatus);
   const materials = demoStoneMaterialsFor(stoneDiameterMm);
-  const hasDemoPlate = pieces.some((piece) => piece.kind === "logo-plate" && plates.includes(piece));
+  const activePlate = pieces.find((piece) => piece.kind === "logo-plate");
 
   function handleRemoveSelectedStone() {
     // Make Undo available before moving focus away from the disabled Remove button.
@@ -286,14 +282,13 @@ export function BraceletDemo() {
             </button>
             <p role="status">{patternStatus === null ? "" : patternMessages[patternStatus]}</p>
           </fieldset>
-          <fieldset disabled={!hasDemoPlate}>
+          <fieldset>
             <legend>Reemplazar placa con logotipo</legend>
-            {!hasDemoPlate && <p>La placa de la muestra se conserva con sus medidas de referencia.</p>}
             {plates.map((plate) => (
               <button
                 key={plate.name}
                 type="button"
-                disabled={pieces.includes(plate)}
+                aria-pressed={activePlate === plate}
                 onClick={() => replacePlate(plate)}
               >
                 Usar {plate.name.toLowerCase()}

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { replaceLogoPlate, type LogoPlate, type Stone } from "../../src/domain/replaceLogoPlate";
+import { logoPlates, replaceLogoPlate, type Stone } from "../../src/domain/replaceLogoPlate";
 
 const stone: Stone = { kind: "stone", name: "Demo stone", diameterMm: 8 };
-const initialPlate: LogoPlate = { kind: "logo-plate", name: "A", dimensionsMm: [12, 8, 2] };
-const replacement: LogoPlate = { ...initialPlate, name: "B" };
+const initialPlate = logoPlates.chica;
+const replacement = logoPlates.grande;
 
 describe("replaceLogoPlate", () => {
   it("replaces the only plate in place without changing the original pieces", () => {
@@ -22,8 +22,8 @@ describe("replaceLogoPlate", () => {
     },
   );
 
-  it("rejects a replacement with different dimensions", () => {
+  it("rejects a catalog name with different dimensions", () => {
     expect(replaceLogoPlate([initialPlate], { ...replacement, dimensionsMm: [13, 8, 2] }))
-      .toEqual({ status: "different-dimensions" });
+      .toEqual({ status: "unknown-plate" });
   });
 });

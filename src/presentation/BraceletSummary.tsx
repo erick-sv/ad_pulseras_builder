@@ -36,7 +36,7 @@ export function BraceletSummary({ pieces, wristSizeCm }: {
           )}
         </dd>
         <dt>Placa</dt>
-        <dd>{composition.plates.map(({ name }) => name).join(", ") || "Sin placa"}</dd>
+        <dd>{composition.plates.map(({ name, dimensionsMm }) => `${name} · ${dimensionsMm.join(" × ")} mm`).join(", ") || "Sin placa"}</dd>
       </dl>
       {reference && differences.length === 0 && (
         <p role="status">Coincide con la muestra en cantidad, diámetro y placa.</p>
