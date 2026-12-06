@@ -1,14 +1,19 @@
 import { hasExactlyOneLogoPlate } from "./hasExactlyOneLogoPlate";
 import type { BraceletPiece, Stone } from "./replaceLogoPlate";
 
+export type StoneInsertionPosition = "before" | "after" | "end";
+
 type StoneCountResult =
-  | { readonly status: "added" | "removed"; readonly pieces: readonly BraceletPiece[] }
+  | { readonly status: "added"; readonly pieces: readonly BraceletPiece[]; readonly index: number }
+  | { readonly status: "removed"; readonly pieces: readonly BraceletPiece[] }
   | { readonly status: "invalid-plate-count" | "different-diameter" | "invalid-stone" };
 
-export function appendStone(
+export function insertStone(
   pieces: readonly BraceletPiece[],
   stone: Stone,
   diameterMm: Stone["diameterMm"],
+  position: StoneInsertionPosition,
+  selectedIndex: number | null,
 ): StoneCountResult {
   if (!hasExactlyOneLogoPlate(pieces)) return { status: "invalid-plate-count" };
   if (stone.diameterMm !== diameterMm ||
@@ -16,7 +21,19 @@ export function appendStone(
     return { status: "different-diameter" };
   }
 
-  return { status: "added", pieces: [...pieces, stone] };
+  let index = pieces.length;
+  if (position !== "end") {
+    if (selectedIndex === null || pieces[selectedIndex]?.kind !== "stone") {
+      return { status: "invalid-stone" };
+    }
+    index = position === "before" ? selectedIndex : selectedIndex + 1;
+  }
+
+  return {
+    status: "added",
+    pieces: [...pieces.slice(0, index), stone, ...pieces.slice(index)],
+    index,
+  };
 }
 
 export function removeStoneAt(pieces: readonly BraceletPiece[], index: number | null): StoneCountResult {

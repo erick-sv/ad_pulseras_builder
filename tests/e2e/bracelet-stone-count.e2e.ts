@@ -65,3 +65,34 @@ test("shows no diameter discrepancy after removing all stones from the 20 cm sam
   await expect(summary.getByRole("list", { name: "Diferencias con la muestra" }).getByRole("listitem"))
     .toHaveText(["Cantidad de cuentas"]);
 });
+
+test("inserts stones before and after the selection or at the end", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
+  const position = menu.getByRole("combobox", { name: "Posición de la cuenta nueva" });
+  const add = menu.getByRole("button", { name: "Agregar terracota · 8 mm" });
+  const list = page.getByRole("region", { name: "Piezas de la pulsera" });
+  const rows = list.getByRole("listitem");
+  const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
+
+  await expect(position).toHaveValue("end");
+  await expect(position.getByRole("option", { name: "Antes de la seleccionada" })).toBeDisabled();
+  await expect(position.getByRole("option", { name: "Después de la seleccionada" })).toBeDisabled();
+
+  await list.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 3", exact: true }).click();
+  await position.selectOption("before");
+  await add.click();
+  await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true })).toBeVisible();
+
+  await position.selectOption("after");
+  await add.click();
+  await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 4", pressed: true })).toBeVisible();
+
+  await position.selectOption("end");
+  await add.click();
+  await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 6", pressed: true })).toBeVisible();
+  await expect(rows).toHaveCount(6);
+  await expect(rows.nth(1)).toHaveText("Placa con logotipo A");
+  await expect(summary.getByText("Terracota · 8 mm · 3", { exact: true })).toBeVisible();
+  await expect(page.locator("canvas")).toHaveAttribute("data-camera-orientation", "28.000,65.000");
+});

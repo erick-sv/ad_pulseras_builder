@@ -73,7 +73,7 @@ No existe todavía una fórmula aprobada ni una tabla de cantidades por talla. N
 
 Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se reservan para fases futuras. El tipo de ajuste queda pendiente de confirmación. La selección de talla conserva la configuración actual. La acción Cargar muestra usa la cantidad, el diámetro y la placa registrados, con materiales visuales de demostración. Las cantidades se limitan a sus respectivas combinaciones de muñeca, diámetro y placa.
 
-**Edición de cantidad en el demo.** El menú agrega cuentas al final de la lista con el diámetro de la configuración actual. Se puede quitar la cuenta seleccionada y la placa se conserva. La cantidad resultante se compara con la muestra de la talla elegida. El ajuste sigue pendiente de verificación.
+**Edición de cantidad en el demo.** El menú agrega cuentas con el diámetro de la configuración actual antes o después de una cuenta seleccionada, o al final. Sin selección, la cuenta se agrega al final. Se puede quitar la cuenta seleccionada y la placa se conserva. La cantidad resultante se compara con la muestra de la talla elegida. El ajuste sigue pendiente de verificación.
 
 ## 6. Diseño predeterminado
 
