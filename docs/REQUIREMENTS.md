@@ -49,7 +49,7 @@ El alcance indicado en la sección 3 está confirmado por el usuario. Los criter
 | RF-014 | Guardar y recuperar diseños. | Se recupera una configuración previamente guardada sin alterar su composición. | Posterior |
 | RF-015 | Compartir diseños. | El destinatario puede consultar la configuración compartida. | Posterior |
 | RF-016 | Integrar el diseño con el carrito. | El carrito conserva la configuración exacta de la pieza seleccionada. | Posterior |
-| RF-017 | Reordenar componentes mediante drag and drop. | La secuencia y escena se actualizan conforme a las restricciones físicas. Agregar o retirar piezas queda pendiente de confirmación. | MVP |
+| RF-017 | Reordenar componentes mediante drag and drop. | La secuencia y escena se actualizan conforme a las restricciones físicas. En la demostración, el menú permite agregar cuentas del diámetro actual y quitar la cuenta seleccionada. La lista, el visor y el resumen reflejan el cambio. El ajuste de fabricación queda pendiente. | MVP |
 | RF-018 | Cargar una pulsera predeterminada. | Al abrir el simulador aparece una configuración inicial aprobada y editable. | MVP |
 | RF-019 | Seleccionar piedras de 8 o 10 mm. | Solo se ofrecen esos diámetros; las combinaciones se someten a reglas aprobadas. | MVP |
 | RF-020 | Aplicar patrones automáticos. | El patrón seleccionado modifica la secuencia y la escena de forma consistente, sin infringir reglas aprobadas. Los patrones concretos están pendientes. | MVP |

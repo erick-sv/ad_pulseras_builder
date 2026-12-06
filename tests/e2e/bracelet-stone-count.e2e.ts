@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+
+test("adds and removes a stone while keeping the plate, camera and reference comparison", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
+  await page.getByRole("button", { name: "Cargar muestra" }).click();
+  await page.getByRole("button", { name: "Derecha", exact: true }).click();
+
+  const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
+  const list = page.getByRole("region", { name: "Piezas de la pulsera" });
+  const rows = list.getByRole("listitem");
+  const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  const remove = menu.getByRole("button", { name: "Quitar cuenta seleccionada" });
+  const canvas = page.locator("canvas");
+  const orientation = "data-camera-orientation";
+  const right = "118.000,65.000";
+
+  await expect(canvas).toHaveAttribute(orientation, right, { timeout: 10_000 });
+  await expect(remove).toBeDisabled();
+  await expect(rows).toHaveCount(20);
+  const originalScene = await canvas.screenshot();
+
+  await menu.getByRole("button", { name: "Agregar terracota · 10 mm" }).click();
+  await expect(rows).toHaveCount(21);
+  await expect(rows.first()).toHaveText("Placa grande");
+  await expect(list.getByRole("button", { name: "Terracota · 10 mm · Pieza 21", pressed: true })).toBeVisible();
+  await expect(summary.getByText("Terracota · 10 mm · 1", { exact: true })).toBeVisible();
+  await expect(summary.getByRole("list", { name: "Diferencias con la muestra" }).getByRole("listitem"))
+    .toHaveText(["Cantidad de cuentas"]);
+  await expect(canvas).toHaveAttribute(orientation, right);
+  await expect.poll(() => canvas.screenshot()).not.toEqual(originalScene);
+
+  await remove.click();
+  await expect(rows).toHaveCount(20);
+  await expect(rows.first()).toHaveText("Placa grande");
+  await expect(remove).toBeDisabled();
+  await expect(summary.getByRole("status")).toHaveText("Coincide con la muestra en cantidad, diámetro y placa.");
+  await expect(canvas).toHaveAttribute(orientation, right);
+  await expect.poll(() => canvas.screenshot()).toEqual(originalScene);
+});
