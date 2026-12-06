@@ -197,7 +197,9 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
     await expectKeyboardFocus(page, choice, "Shift+Tab");
   }
   await expectKeyboardFocus(page, position, "Shift+Tab");
+  await page.keyboard.press("Space");
   await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
   await expect(position).toHaveValue("before");
 
   for (const choice of choices) await expectKeyboardFocus(page, choice);
