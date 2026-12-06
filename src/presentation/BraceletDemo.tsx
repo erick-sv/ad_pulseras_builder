@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { demoStoneCatalog, demoStoneColors, demoStoneMaterialsFor } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
@@ -73,6 +74,7 @@ export function BraceletDemo() {
   const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
   const addStone = useStore(braceletStore, (state) => state.addStone);
   const removeSelectedStone = useStore(braceletStore, (state) => state.removeSelectedStone);
+  const undoButton = useRef<HTMLButtonElement>(null);
   const canUndo = useStore(braceletStore, (state) => state.stoneHistory.undo.length > 0);
   const canRedo = useStore(braceletStore, (state) => state.stoneHistory.redo.length > 0);
   const undo = useStore(braceletStore, (state) => state.undoStoneEdit);
@@ -80,6 +82,14 @@ export function BraceletDemo() {
   const stoneCountStatus = useStore(braceletStore, (state) => state.stoneCountStatus);
   const materials = demoStoneMaterialsFor(stoneDiameterMm);
   const hasDemoPlate = pieces.some((piece) => piece.kind === "logo-plate" && plates.includes(piece));
+
+  function handleRemoveSelectedStone() {
+    // Make Undo available before moving focus away from the disabled Remove button.
+    flushSync(removeSelectedStone);
+    if (braceletStore.getState().stoneCountStatus === "removed") {
+      undoButton.current?.focus();
+    }
+  }
 
   return (
     <main className={styles.page}>
@@ -231,12 +241,12 @@ export function BraceletDemo() {
                 className={styles.stoneRemove}
                 type="button"
                 disabled={selectedStone?.kind !== "stone"}
-                onClick={removeSelectedStone}
+                onClick={handleRemoveSelectedStone}
               >
                 <span aria-hidden="true">−</span> Quitar cuenta seleccionada
               </button>
               <div className={styles.stoneHistory} role="group" aria-label="Historial del menú de cuentas">
-                <button type="button" disabled={!canUndo} onClick={undo}>Deshacer</button>
+                <button ref={undoButton} type="button" disabled={!canUndo} onClick={undo}>Deshacer</button>
                 <button type="button" disabled={!canRedo} onClick={redo}>Rehacer</button>
               </div>
             </div>

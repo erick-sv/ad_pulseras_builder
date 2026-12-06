@@ -208,9 +208,10 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
   await expect(menu).toContainText("Ninguna");
   await expect(remove).toBeDisabled();
 
-  // Start at the first menu control after removal disables the focused button.
-  await end.focus();
-  for (const choice of choices) await expectKeyboardFocus(page, choice);
+  await expect(undo).toBeFocused();
+  await expect(undo).toHaveCSS("outline-style", "solid");
+  await expect(undo).toHaveCSS("outline-width", "2px");
+  await expectKeyboardFocus(page, choices[choices.length - 1], "Shift+Tab");
   await expectKeyboardFocus(page, undo);
   await page.keyboard.press("Enter");
   await expect(menu).toContainText("Pieza 4 · Azul noche");
