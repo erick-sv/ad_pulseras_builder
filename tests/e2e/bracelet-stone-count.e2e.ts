@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { editorTab } from "./fixtures/editor-tabs";
 
 const materialNames = ["verde bosque", "terracota", "azul noche", "arena", "gris grafito", "marfil"];
 
@@ -20,8 +21,10 @@ async function expectKeyboardFocus(page: Page, target: Locator, key = "Tab") {
 test("adds and removes a stone while keeping the plate, camera and reference comparison", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/");
+  await editorTab(page, "Talla y diámetro").click();
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
   await page.getByRole("button", { name: "Cargar muestra" }).click();
+  await editorTab(page, "Cuentas").click();
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
 
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
@@ -37,32 +40,40 @@ test("adds and removes a stone while keeping the plate, camera and reference com
   await expect(canvas).toHaveAttribute(orientation, right, { timeout: 10_000 });
   await expect(remove).toBeDisabled();
   await expect(rows).toHaveCount(20);
+  await page.evaluate(() => window.scrollTo(0, 0));
   const originalScene = await canvas.screenshot();
 
   await menu.getByRole("button", { name: "Agregar terracota · 10 mm" }).click();
   await expect(rows).toHaveCount(21);
   await expect(rows.first()).toHaveText("Placa grande");
   await expect(list.getByRole("button", { name: "Terracota · 10 mm · Pieza 21", pressed: true })).toBeVisible();
+  await editorTab(page, "Resumen").click();
   await expect(summary.getByText("Terracota · 10 mm · 1", { exact: true })).toBeVisible();
   await expect(summary.getByRole("list", { name: "Diferencias con la muestra" }).getByRole("listitem"))
     .toHaveText(["Cantidad de cuentas"]);
   await expect(canvas).toHaveAttribute(orientation, right);
   await expect.poll(() => canvas.screenshot()).not.toEqual(originalScene);
 
+  await editorTab(page, "Cuentas").click();
   await remove.click();
   await expect(rows).toHaveCount(20);
   await expect(rows.first()).toHaveText("Placa grande");
   await expect(remove).toBeDisabled();
+  await editorTab(page, "Resumen").click();
   await expect(summary.getByRole("status")).toHaveText("Coincide con la muestra en cantidad, diámetro y placa.");
   await expect(canvas).toHaveAttribute(orientation, right);
+  await editorTab(page, "Cuentas").click();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(() => canvas.screenshot()).toEqual(originalScene);
 });
 
 test("shows no diameter discrepancy after removing all stones from the 20 cm sample", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/");
+  await editorTab(page, "Talla y diámetro").click();
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
   await page.getByRole("button", { name: "Cargar muestra" }).click();
+  await editorTab(page, "Cuentas").click();
 
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
   const list = page.getByRole("region", { name: "Piezas de la pulsera" });
@@ -79,6 +90,7 @@ test("shows no diameter discrepancy after removing all stones from the 20 cm sam
   await expect(rows).toHaveText(["Placa grande"]);
   await expect(menu.getByRole("button", { name: "Agregar verde bosque · 10 mm" })).toBeVisible();
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  await editorTab(page, "Resumen").click();
   await expect(summary.getByText("Sin cuentas para comparar el diámetro.", { exact: true })).toBeVisible();
   await expect(summary.getByRole("list", { name: "Diferencias con la muestra" }).getByRole("listitem"))
     .toHaveText(["Cantidad de cuentas"]);
@@ -111,6 +123,7 @@ test("inserts stones before and after the selection or at the end", async ({ pag
   await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 6", pressed: true })).toBeVisible();
   await expect(rows).toHaveCount(6);
   await expect(rows.nth(1)).toHaveText("Placa chica");
+  await editorTab(page, "Resumen").click();
   await expect(summary.getByText("Terracota · 8 mm · 3", { exact: true })).toBeVisible();
   await expect(page.locator("canvas")).toHaveAttribute("data-camera-orientation", "28.000,65.000");
 });
@@ -160,8 +173,7 @@ test("undoes and redoes stone edits without moving the camera", async ({ page })
 test("keeps the stone menu readable and operable on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("group", { name: "Paneles de edición" })
-    .getByRole("button", { name: "Configuración" }).click();
+  await editorTab(page, "Cuentas").click();
 
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
   const position = menu.getByRole("group", { name: "Posición de la cuenta nueva" });
@@ -182,9 +194,6 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
   await expect(undo).toBeDisabled();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
-  // Tab from the visible panel switch through sizing and into the stone menu.
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("combobox", { name: "Circunferencia de muñeca" })).toBeFocused();
   await expectKeyboardFocus(page, end);
   for (const choice of choices) await expectKeyboardFocus(page, choice);
   for (const choice of choices.slice(2, -1).reverse()) {

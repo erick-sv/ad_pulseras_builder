@@ -17,7 +17,7 @@ Inter. Pesos, tamaños y escala tipográfica pendientes.
 
 ## DS-004 — Distribución de escritorio
 
-Visor central con dos paneles laterales. Catálogo izquierdo, visor central y configuración derecha. Dimensiones exactas pendientes.
+Visor 3D en la parte superior y menú de edición debajo. El menú ofrece seis pestañas: Cuentas, Catálogo, Talla y diámetro, Placa, Patrones y Resumen. Cuentas abre por defecto y se muestra un panel a la vez.
 
 ## DS-005 — Plataforma
 
@@ -42,9 +42,8 @@ Desktop, mobile y tablet tienen igual prioridad. Distribución adaptativa, contr
 
 ## DS-008 — Distribución responsive
 
-- Desktop: catálogo izquierdo, visor central y configuración derecha.
-- Tablet: visor superior y paneles inferiores.
-- Mobile: visor superior y pestañas inferiores.
+- Escritorio, tablet y móvil: visor superior y menú de edición debajo.
+- Las pestañas se distribuyen según el ancho disponible. Cambiar de pestaña conserva el diseño, la selección, el historial y la cámara.
 
 ## DS-009 — Breakpoints
 

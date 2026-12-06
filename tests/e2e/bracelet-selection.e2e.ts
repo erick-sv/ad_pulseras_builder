@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { editorTab } from "./fixtures/editor-tabs";
 import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 
 async function stoneProjection(canvas: Locator, index: number, azimuth: number) {
@@ -116,7 +117,9 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
   await expect(third).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => isStoneHighlighted(page, canvas, 2, 118)).toBe(true);
 
+  await editorTab(page, "Placa").click();
   await page.getByRole("button", { name: "Usar placa grande" }).click();
+  await editorTab(page, "Cuentas").click();
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa grande");
   await expect(third).toHaveAttribute("aria-pressed", "true");
   await expect(first).toHaveAttribute("aria-pressed", "false");
@@ -134,6 +137,7 @@ test("changes the selected stone material without moving the camera or other pie
   const green = catalog.getByRole("button", { name: "Usar verde bosque · 8 mm" });
   const terracotta = catalog.getByRole("button", { name: "Usar terracota · 8 mm" });
 
+  await editorTab(page, "Catálogo").click();
   await expect(green).toHaveText(/Verde bosque.*8 mm/);
   await expect(terracotta).toHaveText(/Terracota.*8 mm/);
   await expect(green.locator('[aria-hidden="true"]')).toHaveCSS("background-color", "rgb(81, 99, 92)");
@@ -141,7 +145,9 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(green).toBeDisabled();
   await expect(terracotta).toBeDisabled();
   await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
+  await editorTab(page, "Cuentas").click();
   await pieces.getByRole("button", { name: /Pieza 3/ }).click();
+  await editorTab(page, "Catálogo").click();
   await expect(green).toHaveAttribute("aria-pressed", "true");
   await expect(terracotta).toHaveAttribute("aria-pressed", "false");
   await expect(terracotta).toBeEnabled();
@@ -166,6 +172,7 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(terracotta).toHaveCSS("outline-offset", "2px");
   await expect(green).toHaveAttribute("aria-pressed", "false");
   await expect(green).toHaveCSS("border-top-color", "rgb(56, 56, 56)");
+  await editorTab(page, "Cuentas").click();
   await expect(pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true }))
     .toBeVisible();
   await expect(pieces.getByRole("listitem")).toHaveCount(3);
@@ -197,7 +204,9 @@ test("swaps demo stones by pointer and keyboard without moving the plate or came
 
   await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
   await pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 1" }).click();
+  await editorTab(page, "Catálogo").click();
   await page.getByRole("button", { name: "Usar terracota" }).click();
+  await editorTab(page, "Cuentas").click();
   await expect(first).toHaveAttribute("aria-pressed", "true");
 
   const source = handle(1);
@@ -257,7 +266,9 @@ test("applies uniform and alternating materials while preserving the plate and v
   await pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 3" }).click();
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
   await expect(canvas).toHaveAttribute(orientation, "118.000,65.000", { timeout: 10_000 });
+  await editorTab(page, "Patrones").click();
   await controls.getByRole("button", { name: "Uniforme: Terracota" }).click();
+  await editorTab(page, "Cuentas").click();
 
   await expect(pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 1" })).toBeVisible();
   const selected = pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true });
@@ -267,7 +278,9 @@ test("applies uniform and alternating materials while preserving the plate and v
   await expect.poll(async () => (await sampleStone(page, canvas, 0, 118)).redMinusGreen).toBeGreaterThan(0);
   await expect.poll(async () => (await sampleStone(page, canvas, 2, 118)).redMinusGreen).toBeGreaterThan(0);
 
+  await editorTab(page, "Patrones").click();
   await controls.getByRole("button", { name: "Alternado: Verde bosque y Terracota" }).click();
+  await editorTab(page, "Cuentas").click();
 
   await expect(pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 1" })).toBeVisible();
   await expect(selected).toBeVisible();

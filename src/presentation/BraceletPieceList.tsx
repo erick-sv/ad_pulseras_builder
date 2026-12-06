@@ -77,7 +77,7 @@ export function BraceletPieceList({ pieces, selectedStoneIndex, onSelectStone, o
         }
       }}
     >
-      <ol>
+      <ol className={styles.pieces}>
         {pieces.map((piece, index) => piece.kind === "stone" ? (
           <StoneRow
             key={index}
