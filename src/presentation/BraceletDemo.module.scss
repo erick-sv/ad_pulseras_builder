@@ -131,15 +131,12 @@
 
 .workspace {
   display: grid;
-  grid-template-areas: "viewer" "panels" "catalog" "settings";
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
   gap: 1rem;
 }
 
 .viewer,
-.catalogPanel,
-.settings {
+.editor {
   min-width: 0;
   padding: 1rem;
   border: 1px solid #383838;
@@ -147,89 +144,77 @@
   background: #1c1c1c;
 }
 
-.viewer {
-  grid-area: viewer;
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin-block-end: 1rem;
 }
 
-.catalogPanel {
-  grid-area: catalog;
-}
-
-.settings {
-  grid-area: settings;
-
-  ol {
-    padding-inline-start: 1.5rem;
+.editor {
+  button,
+  select {
+    min-width: 44px;
+    min-height: 44px;
   }
 
-  fieldset {
+  button:focus-visible,
+  [role="tabpanel"]:focus-visible {
+    outline: 2px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+
+  .tabs button,
+  fieldset:not(.catalog, .stoneMenu) button {
+    padding: 0.375rem 0.5rem;
+    border: 1px solid #383838;
+    border-radius: 0.375rem;
+    background: #292929;
+    color: #f5f5f5;
+    font: inherit;
+
+    &[aria-selected="true"],
+    &[aria-pressed="true"] {
+      border-color: #c6a66b;
+      background: #c6a66b;
+      color: #101010;
+    }
+  }
+
+  fieldset:not(.catalog, .stoneMenu) {
     min-inline-size: 0;
     margin: 0 0 0.75rem;
     padding: 0.5rem;
     border: 1px solid #383838;
 
     button {
-      min-height: 2.75rem;
       margin: 0.125rem;
     }
   }
 }
 
-.mobilePanels {
-  grid-area: panels;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+.pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
-  button {
-    min-height: 2.75rem;
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    padding-inline: 0.375rem;
     border: 1px solid #383838;
     border-radius: 0.375rem;
-    background: #1c1c1c;
-    color: #f5f5f5;
-
-    &[aria-pressed="true"] {
-      border-color: #c6a66b;
-      background: #c6a66b;
-      color: #101010;
-    }
-
-    &:focus-visible {
-      outline: 2px solid #f5f5f5;
-      outline-offset: 2px;
-    }
-  }
-}
-
-.workspace[data-mobile-panel="catalog"] .settings,
-.workspace[data-mobile-panel="settings"] .catalogPanel {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .workspace {
-    grid-template-areas: "viewer viewer" "catalog settings";
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .mobilePanels {
-    display: none;
-  }
-
-  .workspace[data-mobile-panel="catalog"] .settings,
-  .workspace[data-mobile-panel="settings"] .catalogPanel {
-    display: block;
   }
 }
 
 @media (min-width: 1024px) {
   .page {
     padding: 1.5rem;
-  }
-
-  .workspace {
-    grid-template-areas: "catalog viewer settings";
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 18rem);
   }
 }
 
@@ -266,7 +251,7 @@
   }
 }
 
-.settings .stoneMenu {
+.editor .stoneMenu {
   margin-block: 0 1rem;
   padding: 0.75rem;
   border: 1px solid #383838;
@@ -431,5 +416,29 @@
 
   &:empty {
     margin: 0;
+  }
+}
+
+
+.stoneAddActions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 40rem) {
+  .stoneAddActions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stoneEditActions {
+    grid-template-columns: auto auto;
+    justify-content: start;
+  }
+}
+
+
+@media (min-width: 64rem) {
+  .tabs,
+  .stoneAddActions {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }

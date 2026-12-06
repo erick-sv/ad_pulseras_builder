@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { editorTab } from "./fixtures/editor-tabs";
 
 const views = [
   ["Frente", "28.000,65.000"],
@@ -44,14 +45,18 @@ test("moves the camera for all six buttons and preserves it during plate replace
   const rightImage = await canvas.screenshot();
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" }).getByRole("listitem");
 
+  await editorTab(page, "Placa").click();
   await page.getByRole("button", { name: "Usar placa grande" }).click();
+  await editorTab(page, "Cuentas").click();
   await expect(pieces.nth(1)).toHaveText("Placa grande");
   await expect.poll(() => canvas.screenshot()).not.toEqual(rightImage);
   await expect(canvas).toHaveAttribute(orientationAttribute, rightOrientation);
   await expect(canvas).toHaveAttribute("data-camera-moved", "false");
   await expect(controls.getByRole("button", { name: "Derecha", pressed: true })).toBeVisible();
 
+  await editorTab(page, "Placa").click();
   await page.getByRole("button", { name: "Usar placa chica" }).click();
+  await editorTab(page, "Cuentas").click();
   await expect(pieces.nth(1)).toHaveText("Placa chica");
   await expect(pieces).toHaveCount(3);
   await expect.poll(() => canvas.screenshot()).toEqual(rightImage);
