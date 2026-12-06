@@ -64,7 +64,10 @@ for (const width of [1280, 900, 320]) {
     }
 
     await canvas.hover();
-    await page.mouse.wheel(0, -6000);
+    // OrbitControls applies one zoom step per wheel event.
+    for (let step = 0; step < 16; step++) {
+      await page.mouse.wheel(0, -120);
+    }
     await expect(canvas).toHaveAttribute("data-camera-distance", "4.0000");
     await controls.getByRole("button", { name: "Frente", exact: true }).click();
     await expect(canvas).toHaveAttribute("data-camera-orientation", views[0][1], { timeout: 15_000 });
