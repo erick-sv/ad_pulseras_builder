@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Stone } from "../domain/replaceLogoPlate";
+
+import styles from "./StoneDiameterControl.module.scss";
 
 type Diameter = Stone["diameterMm"];
 const diameters = [8, 10] as const;
@@ -13,12 +16,13 @@ export function StoneDiameterControl({ diameter, onChange }: {
   const trigger = useRef<HTMLButtonElement>(null);
 
   return (
-    <section aria-labelledby="stone-diameter-heading">
+    <section className={styles.control} aria-labelledby="stone-diameter-heading">
       <h2 id="stone-diameter-heading">Diámetro de las cuentas</h2>
       <p>Diámetro actual: {diameter} mm</p>
       <button ref={trigger} type="button" onClick={() => {
-        setPending(diameter);
+        flushSync(() => setPending(diameter));
         dialog.current?.showModal();
+        dialog.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
       }}>
         Cambiar diámetro
       </button>

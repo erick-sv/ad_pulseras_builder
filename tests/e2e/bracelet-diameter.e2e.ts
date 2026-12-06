@@ -28,9 +28,21 @@ test("changes and cancels a diameter by keyboard while retaining the bracelet vi
   const cancel = dialog.getByRole("button", { name: "Cancelar" });
   const confirm = dialog.getByRole("button", { name: "Confirmar diámetro" });
 
+  async function expectTouchTarget(target: typeof trigger) {
+    await expect(target).toBeVisible();
+    const bounds = await target.boundingBox();
+    expect(bounds?.width).toBeGreaterThanOrEqual(44);
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await expectTouchTarget(trigger);
   await trigger.focus();
   await page.keyboard.press("Enter");
   await expect(eight).toBeFocused();
+  await expectTouchTarget(dialog.getByText("8 mm", { exact: true }));
+  await expectTouchTarget(dialog.getByText("10 mm", { exact: true }));
+  await expectTouchTarget(cancel);
+  await expectTouchTarget(confirm);
   await page.keyboard.press("ArrowDown");
   await expect(ten).toBeChecked();
   await page.keyboard.press("Tab");
@@ -42,6 +54,7 @@ test("changes and cancels a diameter by keyboard while retaining the bracelet vi
 
   await page.keyboard.press("Enter");
   await expect(eight).toBeChecked();
+  await expect(eight).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(ten).toBeChecked();
   await page.keyboard.press("Tab");
