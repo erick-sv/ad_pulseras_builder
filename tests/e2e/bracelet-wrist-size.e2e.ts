@@ -87,6 +87,7 @@ test("updates the live summary and compares the selected wrist sample", async ({
   await size.selectOption("15");
   await page.getByRole("button", { name: "Cargar muestra" }).click();
   await expect(summary.getByRole("status")).toHaveText("Coincide con la muestra en cantidad, diámetro y placa.");
+  await expect(summary.getByText("Ajuste de fabricación pendiente de verificación.", { exact: true })).toBeVisible();
   await expect(summary.getByText("Verde bosque · 8 mm · 21", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 2", exact: true }).click();
