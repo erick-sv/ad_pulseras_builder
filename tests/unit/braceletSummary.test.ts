@@ -38,4 +38,11 @@ describe("bracelet composition", () => {
       plates: [{ ...small.platePiece, dimensionsMm: [9, 7.25, 6] }],
     }, small)).toEqual(["plate"]);
   });
+  it("reports only the count difference if the matching plate is the only piece", () => {
+    const reference = findWristSizeReference(20);
+    if (!reference) throw new Error("Missing 20 cm reference");
+
+    expect(compareWristReference(summarizeBracelet([reference.platePiece]), reference))
+      .toEqual(["stone-count"]);
+  });
 });

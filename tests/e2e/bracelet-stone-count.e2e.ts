@@ -39,3 +39,29 @@ test("adds and removes a stone while keeping the plate, camera and reference com
   await expect(canvas).toHaveAttribute(orientation, right);
   await expect.poll(() => canvas.screenshot()).toEqual(originalScene);
 });
+
+test("shows no diameter discrepancy after removing all stones from the 20 cm sample", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
+  await page.getByRole("button", { name: "Cargar muestra" }).click();
+
+  const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
+  const list = page.getByRole("region", { name: "Piezas de la pulsera" });
+  const rows = list.getByRole("listitem");
+  const firstStone = list.getByRole("button", { name: "Verde bosque · 10 mm · Pieza 2", exact: true });
+  const remove = menu.getByRole("button", { name: "Quitar cuenta seleccionada" });
+  await expect(rows).toHaveCount(20);
+
+  for (let count = 19; count > 0; count--) {
+    await firstStone.click();
+    await remove.click();
+  }
+
+  await expect(rows).toHaveText(["Placa grande"]);
+  await expect(menu.getByRole("button", { name: "Agregar verde bosque · 10 mm" })).toBeVisible();
+  const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  await expect(summary.getByText("Sin cuentas para comparar el diámetro.", { exact: true })).toBeVisible();
+  await expect(summary.getByRole("list", { name: "Diferencias con la muestra" }).getByRole("listitem"))
+    .toHaveText(["Cantidad de cuentas"]);
+});
