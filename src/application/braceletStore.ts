@@ -1,5 +1,6 @@
 import { createStore } from "zustand/vanilla";
 import { replaceLogoPlate, type BraceletPiece, type LogoPlate, type Stone } from "../domain/replaceLogoPlate";
+import { changeStoneDiameter } from "../domain/changeStoneDiameter";
 import { replaceStone } from "../domain/replaceStone";
 import { swapStones } from "../domain/swapStones";
 import { applyStonePattern, type StonePattern } from "../domain/applyStonePattern";
@@ -37,6 +38,7 @@ function historyAfterOtherEdit(state: BraceletState, pieces: readonly BraceletPi
 interface BraceletState {
   readonly pieces: readonly BraceletPiece[];
   readonly stoneDiameterMm: Stone["diameterMm"];
+  setStoneDiameter: (value: number) => void;
   readonly stoneCountStatus: ReturnType<typeof insertStone>["status"] | "undone" | "redone" | null;
   readonly stoneHistory: StoneHistory;
   undoStoneEdit: () => void;
@@ -62,6 +64,20 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
   return createStore<BraceletState>()((set, get) => ({
     pieces: initialPieces,
     stoneDiameterMm: initialPieces.find((piece) => piece.kind === "stone")?.diameterMm ?? 8,
+    setStoneDiameter: (value) => set((state) => {
+      const result = changeStoneDiameter(state.pieces, state.stoneDiameterMm, value);
+      if (result.status !== "changed") return state;
+
+      return {
+        pieces: result.pieces,
+        stoneDiameterMm: result.diameterMm,
+        stoneHistory: emptyHistory,
+        stoneCountStatus: null,
+        stoneReplacementStatus: null,
+        patternStatus: null,
+        swapStatus: null,
+      };
+    }),
     stoneCountStatus: null,
     stoneHistory: emptyHistory,
     undoStoneEdit: () => set((state) => {
