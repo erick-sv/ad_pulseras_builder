@@ -15,6 +15,7 @@ function Fixture() {
 
   return (
     <BraceletPieceList
+      stoneColors={{}}
       pieces={pieces}
       selectedStoneIndex={selectedStoneIndex}
       onSelectStone={selectStone}

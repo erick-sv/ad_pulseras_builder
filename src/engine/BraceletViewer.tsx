@@ -14,7 +14,19 @@ interface BraceletViewerProps {
 }
 
 const radius = 2.1;
-const initialDistance = 7.5;
+const verticalFov = 48;
+const minDistance = 4;
+const maxDistance = 13;
+// A sphere enclosing the cord, the largest plate and the selection outline.
+const framingRadius = radius + 0.55;
+
+function framingDistance(aspect: number) {
+  const verticalHalfFov = MathUtils.degToRad(verticalFov / 2);
+  const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * aspect);
+  return 1.06 * framingRadius / Math.sin(Math.min(verticalHalfFov, horizontalHalfFov));
+}
+
+const initialDistance = framingDistance(1);
 const transitionSpeed = 3.2;
 
 function angledView(label: string, azimuth: number, polar: number) {
@@ -41,7 +53,7 @@ const cameraOptions = {
     initialDistance * Math.cos(initialView.phi),
     initialDistance * Math.sin(initialView.phi) * Math.cos(initialView.theta),
   ] as [number, number, number],
-  fov: 48,
+  fov: verticalFov,
 };
 
 type PresetView = (typeof views)[number];
@@ -61,9 +73,17 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: b
 
 function ViewCamera({ view }: { readonly view: PresetView }) {
   const spherical = useRef(new Spherical());
+  const previousFit = useRef(initialDistance);
 
-  useFrame(({ camera, gl }, delta) => {
+  useFrame(({ camera, gl, size }, delta) => {
     const current = spherical.current.setFromVector3(camera.position);
+    if (size.width > 0 && size.height > 0) {
+      const fit = MathUtils.clamp(framingDistance(size.width / size.height), minDistance, maxDistance);
+      if (fit !== previousFit.current) {
+        current.radius = MathUtils.clamp(current.radius * fit / previousFit.current, minDistance, maxDistance);
+        previousFit.current = fit;
+      }
+    }
     const angle = view.theta - current.theta;
     const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
     const phiDelta = view.phi - current.phi;
@@ -82,13 +102,17 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
     // Expose the applied camera direction independently of scene materials.
     const azimuth = MathUtils.euclideanModulo(MathUtils.radToDeg(current.theta) + 180, 360) - 180;
     const orientation = `${azimuth.toFixed(3)},${MathUtils.radToDeg(current.phi).toFixed(3)}`;
+    const distance = current.radius.toFixed(4);
+    if (gl.domElement.dataset.cameraDistance !== distance) {
+      gl.domElement.dataset.cameraDistance = distance;
+    }
     if (gl.domElement.dataset.cameraOrientation !== orientation) {
       gl.domElement.dataset.cameraOrientation = orientation;
     }
   });
 
   return (
-    <OrbitControls enableRotate={false} enablePan={false} minDistance={4} maxDistance={13} />
+    <OrbitControls enableRotate={false} enablePan={false} minDistance={minDistance} maxDistance={maxDistance} />
   );
 }
 

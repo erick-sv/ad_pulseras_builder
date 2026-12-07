@@ -8,13 +8,15 @@ import styles from "./BraceletDemo.module.scss";
 
 interface PieceListProps {
   readonly pieces: readonly BraceletPiece[];
+  readonly stoneColors: Readonly<Record<string, string>>;
   readonly selectedStoneIndex: number | null;
   readonly onSelectStone: (index: number) => void;
   readonly onSwapStones: (from: number, to: number) => boolean;
 }
 
-function StoneRow({ stone, index, selected, onSelect, onMove, registerHandle }: {
+function StoneRow({ stone, color, index, selected, onSelect, onMove, registerHandle }: {
   readonly stone: Stone;
+  readonly color: string;
   readonly index: number;
   readonly selected: boolean;
   readonly onSelect: () => void;
@@ -24,10 +26,14 @@ function StoneRow({ stone, index, selected, onSelect, onMove, registerHandle }: 
   const drag = useDraggable({ id: index });
   const drop = useDroppable({ id: index });
 
+  const label = `${stone.name} · ${stone.diameterMm} mm · Pieza ${index + 1}`;
+
   return (
     <li ref={drop.setNodeRef} className={drop.isOver && !drag.isDragging ? styles.dropTarget : undefined}>
-      <button className={styles.stone} type="button" aria-pressed={selected} onClick={onSelect}>
-        {stone.name} · {stone.diameterMm} mm · Pieza {index + 1}
+      <button className={styles.stone} type="button" title={label} aria-pressed={selected} onClick={onSelect}>
+        <span className={styles.visuallyHidden}>{label}</span>
+        <span className={styles.stoneSwatch} style={{ backgroundColor: color }} aria-hidden="true" />
+        <span aria-hidden="true">{index + 1}</span>
       </button>
       <button
         {...drag.attributes}
@@ -48,13 +54,13 @@ function StoneRow({ stone, index, selected, onSelect, onMove, registerHandle }: 
         }}
         style={drag.transform ? { transform: `translate3d(${drag.transform.x}px, ${drag.transform.y}px, 0)` } : undefined}
       >
-        Mover
+        <span aria-hidden="true">⠿</span>
       </button>
     </li>
   );
 }
 
-export function BraceletPieceList({ pieces, selectedStoneIndex, onSelectStone, onSwapStones }: PieceListProps) {
+export function BraceletPieceList({ pieces, stoneColors, selectedStoneIndex, onSelectStone, onSwapStones }: PieceListProps) {
   const handles = useRef(new Map<number, HTMLButtonElement>());
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -77,11 +83,12 @@ export function BraceletPieceList({ pieces, selectedStoneIndex, onSelectStone, o
         }
       }}
     >
-      <ol className={styles.pieces}>
+      <ol className={styles.pieces} role="list">
         {pieces.map((piece, index) => piece.kind === "stone" ? (
           <StoneRow
             key={index}
             stone={piece}
+            color={stoneColors[piece.name] ?? "#51635c"}
             index={index}
             selected={selectedStoneIndex === index}
             onSelect={() => onSelectStone(index)}

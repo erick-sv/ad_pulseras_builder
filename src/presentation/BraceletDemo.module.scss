@@ -1,7 +1,21 @@
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .stone {
-  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 44px;
+  min-height: 44px;
   margin-block: 0.125rem;
-  padding-inline: 0.75rem;
+  padding-inline: 0.375rem;
   border: 1px solid #383838;
   border-radius: 0.375rem;
   background: #1c1c1c;
@@ -10,8 +24,8 @@
 
   &[aria-pressed="true"] {
     border-color: #c6a66b;
-    background: #c6a66b;
-    color: #101010;
+    box-shadow: inset 0 0 0 1px #c6a66b;
+    color: #e3c48c;
   }
 
   &:focus-visible {
@@ -21,8 +35,12 @@
 }
 
 .dragHandle {
-  min-height: 2.75rem;
-  margin-inline-start: 0.375rem;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #f5f5f5;
+  font-size: 1.25rem;
   cursor: grab;
   touch-action: none;
 }
@@ -296,10 +314,18 @@
   }
 }
 
+.stoneMenuHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
 .stoneSelection {
   display: grid;
   gap: 0.125rem;
-  margin-bottom: 0.75rem;
   color: #a3a3a3;
   font-size: 0.875rem;
 
@@ -310,7 +336,6 @@
 }
 
 .stonePosition {
-  margin-bottom: 0.75rem;
   font-size: 0.875rem;
 }
 
@@ -322,11 +347,13 @@
 }
 
 .positionChoice {
-  display: grid;
-  justify-items: center;
-  align-content: center;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   gap: 0.25rem;
-  min-height: 2.75rem;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0.25rem;
   border: 1px solid #383838;
   border-radius: 0.5rem;
@@ -363,7 +390,7 @@
 
 .stoneAdd {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 0.5rem;
   width: 100%;
@@ -387,21 +414,18 @@
   }
 }
 
-.stoneAddIcon {
-  color: #e3c48c;
-  font-size: 1.25rem;
-  line-height: 1;
-}
-
 .stoneEditActions {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   margin-top: 0.75rem;
   padding-top: 0.75rem;
   border-top: 1px solid #383838;
 }
 
-.stoneRemove,
-.stoneHistory button {
-  padding: 0.375rem 0.5rem;
+.editor .stoneMenu .stoneEditActions button {
+  min-width: 44px;
+  padding: 0.375rem 0.25rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 .stoneHistory {
@@ -424,7 +448,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-@media (min-width: 40rem) {
+@media (min-width: 768px) {
   .stoneAddActions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

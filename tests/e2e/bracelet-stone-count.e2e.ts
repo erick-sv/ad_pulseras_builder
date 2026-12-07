@@ -230,3 +230,39 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
   await expect(menu).toContainText("Ninguna");
   await expect(remove).toBeDisabled();
 });
+
+test("fits the loaded sample editor and keeps all account touch targets usable", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  for (const width of [320, 390, 767]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const size of ["15", "20"]) {
+      await editorTab(page, "Talla y diámetro").click();
+      await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption(size);
+      await page.getByRole("button", { name: "Cargar muestra" }).click();
+      await editorTab(page, "Cuentas").click();
+      const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
+      const materials = menu.getByRole("group", { name: "Material para agregar" });
+      const firstThree = await materials.getByRole("button").all();
+      const [first, second, third] = await Promise.all(firstThree.slice(0, 3).map((button) => button.boundingBox()));
+      expect(first!.y).toBe(second!.y);
+      expect(third!.y).toBeGreaterThan(first!.y);
+
+      const targets = await menu.locator("button, label").all();
+      const list = page.getByRole("region", { name: "Piezas de la pulsera" });
+      const stone = list.getByRole("button", { name: /Verde bosque.*Pieza 2$/, exact: true });
+      const move = list.getByRole("button", { name: "Mover cuenta de la pieza 2", exact: true });
+      for (const target of [...targets, stone, move]) {
+        const box = await target.boundingBox();
+        expect(box!.width).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(44);
+      }
+      await stone.press("Enter");
+      await expect(stone).toHaveAttribute("aria-pressed", "true");
+      await expect(stone).toHaveCSS("border-top-color", "rgb(198, 166, 107)");
+      await expect(stone).toHaveCSS("outline-color", "rgb(245, 245, 245)");
+      await expect(stone).toHaveCSS("outline-width", "2px");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  }
+});
