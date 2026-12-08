@@ -1,15 +1,18 @@
 import { OrbitControls } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
-import { BackSide, MathUtils, Spherical, SRGBColorSpace, TextureLoader, type Texture } from "three";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { BackSide, MathUtils, PCFShadowMap, Spherical, SRGBColorSpace, TextureLoader, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
 import type { BraceletPiece } from "../domain/replaceLogoPlate";
 
-interface BraceletViewerProps {
+interface BraceletDesign {
   readonly pieces: readonly BraceletPiece[];
   readonly plateColors: Readonly<Record<string, string>>;
   readonly stoneSurfaces: Readonly<Record<string, { readonly url: string; readonly roughness: number }>>;
   readonly stoneColors: Readonly<Record<string, string>>;
+}
+
+interface BraceletViewerProps extends BraceletDesign {
   readonly selectedStoneIndex: number | null;
   readonly onSelectStone: (index: number) => void;
 }
@@ -60,7 +63,7 @@ const cameraOptions = {
 type PresetView = (typeof views)[number];
 const unavailable = <p>El visor 3D necesita WebGL. Puedes seguir editando la lista de piezas.</p>;
 
-class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class ViewerErrorBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -68,7 +71,7 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode }, { failed: b
   }
 
   render() {
-    return this.state.failed ? unavailable : this.props.children;
+    return this.state.failed ? this.props.fallback ?? unavailable : this.props.children;
   }
 }
 
@@ -117,7 +120,15 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
   );
 }
 
-function BraceletScene({ pieces, plateColors, stoneColors, stoneSurfaces, selectedStoneIndex, onSelectStone }: BraceletViewerProps) {
+interface BraceletSceneProps extends BraceletDesign {
+  readonly selectedStoneIndex?: number | null;
+  readonly onSelectStone?: (index: number) => void;
+  readonly studio?: boolean;
+}
+
+function BraceletScene({
+  pieces, plateColors, stoneColors, stoneSurfaces, selectedStoneIndex, onSelectStone, studio = false,
+}: BraceletSceneProps) {
   const [textures, setTextures] = useState<Readonly<Record<string, Texture>>>({});
 
   useEffect(() => {
@@ -146,11 +157,15 @@ function BraceletScene({ pieces, plateColors, stoneColors, stoneSurfaces, select
 
   return (
     <>
-      <color attach="background" args={["#101010"]} />
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[2, 4, 6]} intensity={3} />
-      <directionalLight position={[-4, -2, 3]} intensity={1.4} />
-      <mesh>
+      {studio ? <StudioLighting /> : (
+        <>
+          <color attach="background" args={["#101010"]} />
+          <ambientLight intensity={0.9} />
+          <directionalLight position={[2, 4, 6]} intensity={3} />
+          <directionalLight position={[-4, -2, 3]} intensity={1.4} />
+        </>
+      )}
+      <mesh castShadow={studio}>
         <torusGeometry args={[radius, 0.06, 12, 64]} />
         <meshStandardMaterial color="#82775f" roughness={0.8} />
       </mesh>
@@ -172,7 +187,7 @@ function BraceletScene({ pieces, plateColors, stoneColors, stoneSurfaces, select
             <group key={index} position={position} rotation={[0, 0, angle + Math.PI / 2]}
               scale={[sceneScale * length / 12, sceneScale * width / 8, sceneScale * height / 2]}>
 
-              <mesh>
+              <mesh castShadow={studio}>
                 <boxGeometry args={[0.95, 0.58, 0.19]} />
                 <meshStandardMaterial
                   color={plateColors[piece.name] ?? "#C6A66B"}
@@ -190,20 +205,27 @@ function BraceletScene({ pieces, plateColors, stoneColors, stoneSurfaces, select
 
         const selected = index === selectedStoneIndex;
         const map = textures[piece.name] ?? null;
+        const refined = studio && (piece.name === "Jade" || piece.name === "Jaspe rojo");
+        const material = {
+          map,
+          color: map ? "#ffffff" : stoneColors[piece.name] ?? "#51635c",
+          roughness: stoneSurfaces[piece.name]?.roughness ?? 0.42,
+        };
 
         return (
           <group key={index} position={position} scale={sceneScale * piece.diameterMm / 8}>
-            <mesh rotation={map ? [index * 0.61, index * 2.39996, 0] : undefined} onClick={(event) => {
-              event.stopPropagation();
-              onSelectStone(index);
-            }}>
-              <sphereGeometry args={[0.37, 24, 16]} />
-              <meshStandardMaterial
-                key={map ? "textured" : "solid"}
-                map={map}
-                color={map ? "#ffffff" : stoneColors[piece.name] ?? "#51635c"}
-                roughness={stoneSurfaces[piece.name]?.roughness ?? 0.42}
-              />
+            <mesh castShadow={studio} rotation={map ? [index * 0.61, index * 2.39996, 0] : undefined}
+              onClick={onSelectStone ? (event) => {
+                event.stopPropagation();
+                onSelectStone(index);
+              } : undefined}
+            >
+              <sphereGeometry args={[0.37, studio ? 48 : 24, studio ? 32 : 16]} />
+              {refined ? (
+                <meshPhysicalMaterial key={map ? "textured" : "solid"} {...material}
+                  clearcoat={piece.name === "Jade" ? 0.55 : 0.36} clearcoatRoughness={0.22}
+                />
+              ) : <meshStandardMaterial key={map ? "textured" : "solid"} {...material} />}
             </mesh>
             {selected && (
               <mesh>
@@ -215,6 +237,52 @@ function BraceletScene({ pieces, plateColors, stoneColors, stoneSurfaces, select
         );
       })}
     </>
+  );
+}
+
+function StudioLighting() {
+  return (
+    <>
+      <color attach="background" args={["#d8d1c6"]} />
+      <hemisphereLight args={["#f3f6ff", "#7d6955", 1.8]} />
+      <directionalLight position={[-3, 4, 7]} intensity={2.1} castShadow
+        shadow-mapSize={[1024, 1024]} shadow-radius={4} shadow-intensity={0.65} shadow-normalBias={0.02}
+        shadow-camera-left={-4} shadow-camera-right={4}
+        shadow-camera-top={4} shadow-camera-bottom={-4}
+      />
+      <directionalLight position={[4, -2, 3]} intensity={0.7} color="#e4edff" />
+      <mesh receiveShadow position={[0, 0, -0.48]}>
+        <planeGeometry args={[200, 200]} />
+        <meshStandardMaterial color="#c9c0b1" roughness={1} />
+      </mesh>
+    </>
+  );
+}
+
+function StudioCamera() {
+  const { camera, size, invalidate } = useThree();
+  useLayoutEffect(() => {
+    if (size.width <= 0 || size.height <= 0) return;
+    const distance = framingDistance(size.width / size.height);
+    camera.position.set(0.21, -0.62, 0.76).setLength(distance);
+    camera.lookAt(0, 0, 0);
+    invalidate();
+  }, [camera, size.width, size.height, invalidate]);
+  return null;
+}
+
+const studioUnavailable = <p role="status">El render de estudio necesita WebGL. Puedes cerrar esta vista y seguir editando.</p>;
+
+export function BraceletStudio(props: BraceletDesign) {
+  return (
+    <div className={styles.studioCanvas}>
+      <ViewerErrorBoundary fallback={studioUnavailable}>
+        <Canvas camera={cameraOptions} dpr={[1.5, 2]} frameloop="demand" shadows={{ type: PCFShadowMap }} fallback={studioUnavailable}>
+          <StudioCamera />
+          <BraceletScene {...props} studio />
+        </Canvas>
+      </ViewerErrorBoundary>
+    </div>
   );
 }
 

@@ -472,3 +472,41 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+
+.renderButton,
+.renderHeader button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #c6a66b;
+  border-radius: 0.375rem;
+  background: #c6a66b;
+  color: #101010;
+  font: inherit;
+  cursor: pointer;
+}
+
+.renderDialog {
+  box-sizing: border-box;
+  width: min(48rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1rem;
+  border: 1px solid #65563c;
+  border-radius: 0.75rem;
+  background: #1c1c1c;
+  color: #f5f5f5;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 72%);
+  }
+}
+
+.renderHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+
+  h2 {
+    margin: 0;
+  }
+}

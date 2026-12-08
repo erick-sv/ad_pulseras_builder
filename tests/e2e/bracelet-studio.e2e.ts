@@ -1,0 +1,85 @@
+import { chromium, expect, test } from "@playwright/test";
+import { editorTab } from "./fixtures/editor-tabs";
+
+for (const width of [1280, 320]) {
+  test(`opens the studio at ${width}px and restores the editor`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await editorTab(page, "Talla y diámetro").click();
+    await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
+    await page.getByRole("button", { name: "Cargar muestra" }).click();
+    await editorTab(page, "Patrones").click();
+    await page.getByRole("button", { name: "Alternado: Jade y Jaspe rojo" }).click();
+    await editorTab(page, "Cuentas").click();
+    const selected = page.getByRole("button", { name: "Jaspe rojo · 10 mm · Pieza 3", exact: true });
+    await selected.click();
+    const sequence = page.getByRole("region", { name: "Piezas de la pulsera" });
+    const before = await sequence.getByRole("listitem").allTextContents();
+
+    const editorCanvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");
+    const orientation = "118.000,65.000";
+    await page.getByRole("button", { name: "Derecha", exact: true }).click();
+    await expect(editorCanvas).toHaveAttribute("data-camera-orientation", orientation, { timeout: 15_000 });
+    const initialDistance = await editorCanvas.getAttribute("data-camera-distance");
+    await editorCanvas.hover();
+    await page.mouse.wheel(0, -120);
+    await expect(editorCanvas).not.toHaveAttribute("data-camera-distance", initialDistance!);
+    const distance = await editorCanvas.getAttribute("data-camera-distance");
+
+    await editorTab(page, "Resumen").click();
+    const open = page.getByRole("button", { name: "Ver render", exact: true });
+    const dialog = page.getByRole("dialog", { name: "Render de estudio" });
+    const close = dialog.getByRole("button", { name: "Cerrar" });
+    await expect(page.locator("canvas")).toHaveCount(1);
+    await open.press("Enter");
+    await expect(dialog).toBeVisible();
+    await expect(close).toBeFocused();
+
+    const studioCanvas = dialog.locator("canvas");
+    await expect(studioCanvas).toBeVisible();
+    const density = await studioCanvas.evaluate((canvas: HTMLCanvasElement) =>
+      canvas.width / canvas.getBoundingClientRect().width);
+    expect(density).toBeGreaterThan(1.4);
+    const alternateRender = await studioCanvas.screenshot();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+    await expect(page.locator("canvas")).toHaveCount(1);
+    await expect(editorCanvas).toHaveAttribute("data-camera-orientation", orientation);
+    await expect(editorCanvas).toHaveAttribute("data-camera-distance", distance!);
+    await editorTab(page, "Cuentas").click();
+    await expect(sequence.getByRole("listitem")).toHaveText(before);
+    await expect(selected).toHaveAttribute("aria-pressed", "true");
+
+    await editorTab(page, "Patrones").click();
+    await page.getByRole("button", { name: "Uniforme: Jade", exact: true }).click();
+    await editorTab(page, "Resumen").click();
+    await open.click();
+    await expect.poll(() => studioCanvas.screenshot()).not.toEqual(alternateRender);
+    await close.click();
+    await expect(open).toBeFocused();
+  });
+}
+
+test("explains the studio fallback and allows returning to editing", async ({ baseURL }) => {
+  const browser = await chromium.launch({ args: ["--disable-webgl"] });
+  try {
+    const page = await browser.newPage({ baseURL });
+    await page.goto("/");
+    await editorTab(page, "Resumen").click();
+    const open = page.getByRole("button", { name: "Ver render", exact: true });
+    await open.click();
+
+    const dialog = page.getByRole("dialog", { name: "Render de estudio" });
+    await expect(dialog.getByRole("status")).toContainText("El render de estudio necesita WebGL.");
+    await dialog.getByRole("button", { name: "Cerrar" }).click();
+    await expect(open).toBeFocused();
+    await editorTab(page, "Cuentas").click();
+    await expect(page.getByRole("button", { name: "Agregar jade · 8 mm" })).toBeEnabled();
+  } finally {
+    await browser.close();
+  }
+});
