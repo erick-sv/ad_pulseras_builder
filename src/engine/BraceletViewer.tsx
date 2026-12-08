@@ -199,6 +199,7 @@ function BraceletScene({ pieces, plateColors, stoneColors, stoneSurfaces, select
             }}>
               <sphereGeometry args={[0.37, 24, 16]} />
               <meshStandardMaterial
+                key={map ? "textured" : "solid"}
                 map={map}
                 color={map ? "#ffffff" : stoneColors[piece.name] ?? "#51635c"}
                 roughness={stoneSurfaces[piece.name]?.roughness ?? 0.42}
