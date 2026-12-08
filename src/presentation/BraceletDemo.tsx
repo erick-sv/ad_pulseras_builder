@@ -7,7 +7,7 @@ import type { StoneInsertionPosition } from "../domain/editStoneCount";
 import { logoPlates } from "../domain/replaceLogoPlate";
 import { wristSizesCm } from "../domain/wristSize";
 import { findWristSizeReference } from "../domain/wristSizeReferences";
-import { BraceletViewer } from "../engine/BraceletViewer";
+import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletPieceList } from "./BraceletPieceList";
 import { StoneDiameterControl } from "./StoneDiameterControl";
 import { BraceletSummary } from "./BraceletSummary";
@@ -62,6 +62,9 @@ const messages = {
 
 export function BraceletDemo() {
   const [insertionPosition, setInsertionPosition] = useState<StoneInsertionPosition>("end");
+  const renderDialog = useRef<HTMLDialogElement>(null);
+  const renderButton = useRef<HTMLButtonElement>(null);
+  const [studioOpen, setStudioOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<EditorTab>("stones");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
   const wristReference = findWristSizeReference(wristSizeCm);
@@ -346,6 +349,23 @@ export function BraceletDemo() {
           </div>
           <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={activeTab !== "summary"} tabIndex={0}>
             <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
+            <button className={styles.renderButton} ref={renderButton} type="button" aria-haspopup="dialog" onClick={() => {
+              renderDialog.current?.showModal();
+              setStudioOpen(true);
+            }}>Ver render</button>
+            <dialog className={styles.renderDialog} ref={renderDialog} aria-labelledby="studio-heading" onClose={() => {
+              setStudioOpen(false);
+              renderButton.current?.focus();
+            }}>
+              <header className={styles.renderHeader}>
+                <h2 id="studio-heading">Render de estudio</h2>
+                <button type="button" onClick={() => renderDialog.current?.close()}>Cerrar</button>
+              </header>
+              {studioOpen && (
+                <BraceletStudio pieces={pieces} plateColors={plateColors}
+                  stoneColors={demoStoneColors} stoneSurfaces={demoStoneSurfaces} />
+              )}
+            </dialog>
           </div>
         </section>
       </div>

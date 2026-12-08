@@ -50,3 +50,18 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.studioCanvas {
+  display: grid;
+  min-width: 0;
+  height: clamp(14rem, min(58dvh, 82vw), 34rem);
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #d8d1c6;
+  color: #161411;
+}
+
+.studioCanvas > p {
+  align-self: center;
+  margin: 1rem;
+}
