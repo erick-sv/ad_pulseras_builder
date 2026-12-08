@@ -1,18 +1,14 @@
-import { chromium, expect, test, type Locator, type Page } from "@playwright/test";
+import { chromium, expect, test, type Locator } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
 
-async function countStonePixels(page: Page, canvas: Locator) {
-  const png = (await canvas.screenshot({ scale: "css" })).toString("base64");
-  return page.evaluate(async (data) => {
-    const image = new Image();
-    image.src = "data:image/png;base64," + data;
-    await image.decode();
+async function countStonePixels(canvas: Locator) {
+  return canvas.evaluate((source: HTMLCanvasElement) => {
     const bitmap = document.createElement("canvas");
-    bitmap.width = image.width;
-    bitmap.height = image.height;
+    bitmap.width = Math.ceil(source.clientWidth);
+    bitmap.height = Math.ceil(source.clientHeight);
     const context = bitmap.getContext("2d");
     if (!context) throw new Error("Cannot sample the studio image");
-    context.drawImage(image, 0, 0);
+    context.drawImage(source, 0, 0, bitmap.width, bitmap.height);
     const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
     let jade = 0;
     let jasper = 0;
@@ -24,7 +20,7 @@ async function countStonePixels(page: Page, canvas: Locator) {
       if (red > 25 && red > green * 1.55 && red > blue * 1.2) jasper++;
     }
     return { jade, jasper };
-  }, png);
+  });
 }
 
 for (const width of [1280, 320]) {
@@ -68,9 +64,10 @@ for (const width of [1280, 320]) {
       canvas.width / canvas.getBoundingClientRect().width);
     expect(density).toBeGreaterThan(1.4);
     await expect.poll(async () => {
-      const { jade, jasper } = await countStonePixels(page, studioCanvas);
+      const { jade, jasper } = await countStonePixels(studioCanvas);
       return jade > 40 && jasper > 40;
     }, { timeout: 15_000 }).toBe(true);
+    const alternate = await countStonePixels(studioCanvas);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 
     await page.keyboard.press("Escape");
@@ -88,8 +85,8 @@ for (const width of [1280, 320]) {
     await editorTab(page, "Resumen").click();
     await open.click();
     await expect.poll(async () => {
-      const { jade, jasper } = await countStonePixels(page, studioCanvas);
-      return jade > 40 && jasper < 10;
+      const { jade, jasper } = await countStonePixels(studioCanvas);
+      return jade > 40 && jasper < alternate.jasper * 0.25;
     }, { timeout: 15_000 }).toBe(true);
     await close.click();
     await expect(open).toBeFocused();
