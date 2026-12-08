@@ -99,6 +99,12 @@
   }
 }
 
+.swatch,
+.stoneSwatch {
+  background-position: center;
+  background-size: cover;
+}
+
 .swatch {
   width: 100%;
   min-height: 2rem;

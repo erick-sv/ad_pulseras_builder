@@ -1,13 +1,14 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Component, useRef, useState, type ReactNode } from "react";
-import { BackSide, MathUtils, Spherical } from "three";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { BackSide, MathUtils, Spherical, SRGBColorSpace, TextureLoader, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
 import type { BraceletPiece } from "../domain/replaceLogoPlate";
 
 interface BraceletViewerProps {
   readonly pieces: readonly BraceletPiece[];
   readonly plateColors: Readonly<Record<string, string>>;
+  readonly stoneSurfaces: Readonly<Record<string, { readonly url: string; readonly roughness: number }>>;
   readonly stoneColors: Readonly<Record<string, string>>;
   readonly selectedStoneIndex: number | null;
   readonly onSelectStone: (index: number) => void;
@@ -116,7 +117,26 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
   );
 }
 
-function BraceletScene({ pieces, plateColors, stoneColors, selectedStoneIndex, onSelectStone }: BraceletViewerProps) {
+function BraceletScene({ pieces, plateColors, stoneColors, stoneSurfaces, selectedStoneIndex, onSelectStone }: BraceletViewerProps) {
+  const [textures, setTextures] = useState<Readonly<Record<string, Texture>>>({});
+
+  useEffect(() => {
+    let active = true;
+    const loader = new TextureLoader();
+    const allocated = Object.entries(stoneSurfaces).map(([name, surface]) =>
+      loader.load(surface.url, (texture) => {
+        if (!active) return;
+        texture.colorSpace = SRGBColorSpace;
+        setTextures((previous) => ({ ...previous, [name]: texture }));
+      }, undefined, () => {
+        // Keep rendering the base material when the asset cannot be decoded.
+      }),
+    );
+    return () => {
+      active = false;
+      for (const texture of allocated) texture.dispose();
+    };
+  }, [stoneSurfaces]);
   const widths = pieces.map((piece) => piece.kind === "stone"
     ? 0.74 * piece.diameterMm / 8
     : 0.95 * piece.dimensionsMm[0] / 12);
@@ -169,15 +189,21 @@ function BraceletScene({ pieces, plateColors, stoneColors, selectedStoneIndex, o
         }
 
         const selected = index === selectedStoneIndex;
+        const map = textures[piece.name] ?? null;
 
         return (
           <group key={index} position={position} scale={sceneScale * piece.diameterMm / 8}>
-            <mesh onClick={(event) => {
+            <mesh rotation={map ? [index * 0.61, index * 2.39996, 0] : undefined} onClick={(event) => {
               event.stopPropagation();
               onSelectStone(index);
             }}>
               <sphereGeometry args={[0.37, 24, 16]} />
-              <meshStandardMaterial color={stoneColors[piece.name] ?? "#51635c"} roughness={0.42} />
+              <meshStandardMaterial
+                key={map ? "textured" : "solid"}
+                map={map}
+                color={map ? "#ffffff" : stoneColors[piece.name] ?? "#51635c"}
+                roughness={stoneSurfaces[piece.name]?.roughness ?? 0.42}
+              />
             </mesh>
             {selected && (
               <mesh>
