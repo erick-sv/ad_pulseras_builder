@@ -1,5 +1,31 @@
-import { chromium, expect, test } from "@playwright/test";
+import { chromium, expect, test, type Locator, type Page } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
+
+async function countStonePixels(page: Page, canvas: Locator) {
+  const png = (await canvas.screenshot({ scale: "css" })).toString("base64");
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + data;
+    await image.decode();
+    const bitmap = document.createElement("canvas");
+    bitmap.width = image.width;
+    bitmap.height = image.height;
+    const context = bitmap.getContext("2d");
+    if (!context) throw new Error("Cannot sample the studio image");
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    let jade = 0;
+    let jasper = 0;
+    for (let offset = 0; offset < pixels.length; offset += 4) {
+      const red = pixels[offset];
+      const green = pixels[offset + 1];
+      const blue = pixels[offset + 2];
+      if (green > 25 && green > red * 1.18 && green > blue * 1.08) jade++;
+      if (red > 25 && red > green * 1.55 && red > blue * 1.2) jasper++;
+    }
+    return { jade, jasper };
+  }, png);
+}
 
 for (const width of [1280, 320]) {
   test(`opens the studio at ${width}px and restores the editor`, async ({ page }) => {
@@ -41,7 +67,10 @@ for (const width of [1280, 320]) {
     const density = await studioCanvas.evaluate((canvas: HTMLCanvasElement) =>
       canvas.width / canvas.getBoundingClientRect().width);
     expect(density).toBeGreaterThan(1.4);
-    const alternateRender = await studioCanvas.screenshot();
+    await expect.poll(async () => {
+      const { jade, jasper } = await countStonePixels(page, studioCanvas);
+      return jade > 40 && jasper > 40;
+    }, { timeout: 15_000 }).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 
     await page.keyboard.press("Escape");
@@ -58,7 +87,10 @@ for (const width of [1280, 320]) {
     await page.getByRole("button", { name: "Uniforme: Jade", exact: true }).click();
     await editorTab(page, "Resumen").click();
     await open.click();
-    await expect.poll(() => studioCanvas.screenshot()).not.toEqual(alternateRender);
+    await expect.poll(async () => {
+      const { jade, jasper } = await countStonePixels(page, studioCanvas);
+      return jade > 40 && jasper < 10;
+    }, { timeout: 15_000 }).toBe(true);
     await close.click();
     await expect(open).toBeFocused();
   });

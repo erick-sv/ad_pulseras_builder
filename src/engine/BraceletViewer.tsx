@@ -271,13 +271,14 @@ function StudioCamera() {
   return null;
 }
 
+const studioGl = { preserveDrawingBuffer: true };
 const studioUnavailable = <p role="status">El render de estudio necesita WebGL. Puedes cerrar esta vista y seguir editando.</p>;
 
 export function BraceletStudio(props: BraceletDesign) {
   return (
     <div className={styles.studioCanvas}>
       <ViewerErrorBoundary fallback={studioUnavailable}>
-        <Canvas camera={cameraOptions} dpr={[1.5, 2]} frameloop="demand" shadows={{ type: PCFShadowMap }} fallback={studioUnavailable}>
+        <Canvas camera={cameraOptions} dpr={[1.5, 2]} gl={studioGl} frameloop="demand" shadows={{ type: PCFShadowMap }} fallback={studioUnavailable}>
           <StudioCamera />
           <BraceletScene {...props} studio />
         </Canvas>
