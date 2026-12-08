@@ -11,7 +11,7 @@ test("renders three textured demo stones and supports editing at both diameters"
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 900 });
   const loaded = stones.map(([, file]) => page.waitForResponse(
-    (response) => response.url().endsWith(`/textures/${file}.webp`) && response.ok(),
+    (response) => response.url().endsWith(`/assets/textures/${file}.webp`) && response.ok(),
   ));
   await page.goto("/");
   await Promise.all(loaded);
@@ -54,9 +54,9 @@ test("renders three textured demo stones and supports editing at both diameters"
 });
 
 test("keeps the base-colored stone and working viewer if its texture fails", async ({ page }) => {
-  const texture = "**/textures/amatista.webp";
+  const texture = "**/assets/textures/amatista.webp";
   await page.route(texture, (route) => route.abort());
-  const failed = page.waitForEvent("requestfailed", (request) => request.url().endsWith("/textures/amatista.webp"));
+  const failed = page.waitForEvent("requestfailed", (request) => request.url().endsWith("/assets/textures/amatista.webp"));
   await page.goto("/");
   await failed;
   const canvas = page.locator("canvas");
@@ -67,7 +67,7 @@ test("keeps the base-colored stone and working viewer if its texture fails", asy
   const fallback = await canvas.screenshot();
 
   await page.unroute(texture);
-  const loaded = page.waitForResponse((response) => response.url().endsWith("/textures/amatista.webp") && response.ok());
+  const loaded = page.waitForResponse((response) => response.url().endsWith("/assets/textures/amatista.webp") && response.ok());
   await page.reload();
   await loaded;
   await add.click();

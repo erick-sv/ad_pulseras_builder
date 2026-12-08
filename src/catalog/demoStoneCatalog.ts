@@ -16,9 +16,9 @@ export const demoStoneCatalog = [
   { stone: { kind: "stone", name: "Arena", diameterMm: 8 }, color: "#bc9a72" },
   { stone: { kind: "stone", name: "Gris grafito", diameterMm: 8 }, color: "#53535d" },
   { stone: { kind: "stone", name: "Marfil", diameterMm: 8 }, color: "#e8dbc0" },
-  { stone: { kind: "stone", name: "Ónix", diameterMm: 8 }, color: "#24262c", textureUrl: "textures/onix.webp", roughness: 0.26 },
-  { stone: { kind: "stone", name: "Amatista", diameterMm: 8 }, color: "#8758ac", textureUrl: "textures/amatista.webp", roughness: 0.32 },
-  { stone: { kind: "stone", name: "Granate", diameterMm: 8 }, color: "#742036", textureUrl: "textures/granate.webp", roughness: 0.28 },
+  { stone: { kind: "stone", name: "Ónix", diameterMm: 8 }, color: "#24262c", textureUrl: "assets/textures/onix.webp", roughness: 0.26 },
+  { stone: { kind: "stone", name: "Amatista", diameterMm: 8 }, color: "#8758ac", textureUrl: "assets/textures/amatista.webp", roughness: 0.32 },
+  { stone: { kind: "stone", name: "Granate", diameterMm: 8 }, color: "#742036", textureUrl: "assets/textures/granate.webp", roughness: 0.28 },
 ] as const satisfies DemoCatalog;
 
 export const demoStoneColors = Object.fromEntries(
