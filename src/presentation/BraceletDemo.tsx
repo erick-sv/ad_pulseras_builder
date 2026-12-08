@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
-import { demoStoneCatalog, demoStoneColors, demoStoneMaterialsFor } from "../catalog/demoStoneCatalog";
+import { demoStoneCatalog, demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
 import type { StoneInsertionPosition } from "../domain/editStoneCount";
 import { logoPlates } from "../domain/replaceLogoPlate";
@@ -111,6 +111,7 @@ export function BraceletDemo() {
           <BraceletViewer
             pieces={pieces}
             plateColors={plateColors}
+            stoneSurfaces={demoStoneSurfaces}
             stoneColors={demoStoneColors}
             selectedStoneIndex={selectedStoneIndex}
             onSelectStone={selectStone}
@@ -199,7 +200,7 @@ export function BraceletDemo() {
                     aria-label={`Agregar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
                     onClick={() => addStone(stone, selectedStone?.kind === "stone" ? insertionPosition : "end")}
                   >
-                    <span className={styles.stoneSwatch} style={{ backgroundColor: color }} aria-hidden="true" />
+                    <span className={styles.stoneSwatch} style={demoStoneSwatch(stone.name, color)} aria-hidden="true" />
                     <span className={styles.stoneMaterialLabel}>
                       <strong>{stone.name}</strong>
                       <small>{stone.diameterMm} mm</small>
@@ -268,7 +269,7 @@ export function BraceletDemo() {
                   >
                     <span
                       className={styles.swatch}
-                      style={{ backgroundColor: color }}
+                      style={demoStoneSwatch(stone.name, color)}
                       aria-hidden="true"
                     />
                     <span>{stone.name}</span>

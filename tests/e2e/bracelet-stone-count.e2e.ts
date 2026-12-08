@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
 
-const materialNames = ["verde bosque", "terracota", "azul noche", "arena", "gris grafito", "marfil"];
+const materialNames = ["verde bosque", "terracota", "azul noche", "arena", "gris grafito", "marfil", "ónix", "amatista", "granate"];
 
 async function expectMaterials(menu: Locator, diameter: 8 | 10) {
   const group = menu.getByRole("group", { name: "Material para agregar" });
