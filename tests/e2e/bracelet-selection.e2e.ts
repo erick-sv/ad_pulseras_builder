@@ -136,12 +136,12 @@ test("changes the selected stone material without moving the camera or other pie
   const canvas = page.locator("canvas");
   const orientation = "data-camera-orientation";
   const catalog = page.getByRole("group", { name: "Catálogo de demostración" });
-  const green = catalog.getByRole("button", { name: "Usar verde bosque · 8 mm" });
-  const terracotta = catalog.getByRole("button", { name: "Usar terracota · 8 mm" });
+  const green = catalog.getByRole("button", { name: "Usar jade · 8 mm" });
+  const terracotta = catalog.getByRole("button", { name: "Usar jaspe rojo · 8 mm" });
 
   await editorTab(page, "Catálogo").click();
-  await expect(green).toHaveText(/Verde bosque.*8 mm/);
-  await expect(terracotta).toHaveText(/Terracota.*8 mm/);
+  await expect(green).toHaveText(/Jade.*8 mm/);
+  await expect(terracotta).toHaveText(/Jaspe rojo.*8 mm/);
   await expect(green.locator('[aria-hidden="true"]')).toHaveCSS("background-color", "rgb(81, 99, 92)");
   await expect(terracotta.locator('[aria-hidden="true"]')).toHaveCSS("background-color", "rgb(160, 75, 57)");
   await expect(green).toBeDisabled();
@@ -175,11 +175,11 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(green).toHaveAttribute("aria-pressed", "false");
   await expect(green).toHaveCSS("border-top-color", "rgb(56, 56, 56)");
   await editorTab(page, "Cuentas").click();
-  await expect(pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true }))
+  await expect(pieces.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 3", pressed: true }))
     .toBeVisible();
   await expect(pieces.getByRole("listitem")).toHaveCount(3);
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa chica");
-  await expect(pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 1" })).toBeVisible();
+  await expect(pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1" })).toBeVisible();
   await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
   await expect.poll(async () => {
     const sample = await sampleStone(page, canvas, 2, 28);
@@ -201,13 +201,13 @@ test("swaps demo stones by pointer and keyboard without moving the plate or came
   const canvas = page.locator("canvas");
   const orientation = "data-camera-orientation";
   const handle = (index: number) => pieces.getByRole("button", { name: `Mover cuenta de la pieza ${index}` });
-  const first = pieces.getByRole("button", { name: /Terracota.*Pieza 1/ });
-  const third = pieces.getByRole("button", { name: /Terracota.*Pieza 3/ });
+  const first = pieces.getByRole("button", { name: /Jaspe rojo.*Pieza 1/ });
+  const third = pieces.getByRole("button", { name: /Jaspe rojo.*Pieza 3/ });
 
   await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
-  await pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 1" }).click();
+  await pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1" }).click();
   await editorTab(page, "Catálogo").click();
-  await page.getByRole("button", { name: "Usar terracota" }).click();
+  await page.getByRole("button", { name: "Usar jaspe rojo" }).click();
   await editorTab(page, "Cuentas").click();
   await expect(first).toHaveAttribute("aria-pressed", "true");
 
@@ -265,15 +265,15 @@ test("applies uniform and alternating materials while preserving the plate and v
   const canvas = page.locator("canvas");
   const orientation = "data-camera-orientation";
 
-  await pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 3" }).click();
+  await pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 3" }).click();
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
   await expect(canvas).toHaveAttribute(orientation, "118.000,65.000", { timeout: 10_000 });
   await editorTab(page, "Patrones").click();
-  await controls.getByRole("button", { name: "Uniforme: Terracota" }).click();
+  await controls.getByRole("button", { name: "Uniforme: Jaspe rojo" }).click();
   await editorTab(page, "Cuentas").click();
 
-  await expect(pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 1" })).toBeVisible();
-  const selected = pieces.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true });
+  await expect(pieces.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 1" })).toBeVisible();
+  const selected = pieces.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 3", pressed: true });
   await expect(selected).toBeVisible();
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa chica");
   await expect(canvas).toHaveAttribute(orientation, "118.000,65.000");
@@ -281,10 +281,10 @@ test("applies uniform and alternating materials while preserving the plate and v
   await expect.poll(async () => (await sampleStone(page, canvas, 2, 118)).redMinusGreen).toBeGreaterThan(0);
 
   await editorTab(page, "Patrones").click();
-  await controls.getByRole("button", { name: "Alternado: Verde bosque y Terracota" }).click();
+  await controls.getByRole("button", { name: "Alternado: Jade y Jaspe rojo" }).click();
   await editorTab(page, "Cuentas").click();
 
-  await expect(pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 1" })).toBeVisible();
+  await expect(pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1" })).toBeVisible();
   await expect(selected).toBeVisible();
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa chica");
   await expect(canvas).toHaveAttribute(orientation, "118.000,65.000");

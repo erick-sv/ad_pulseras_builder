@@ -12,7 +12,7 @@ test("registers a wrist size without changing the selected piece or camera", asy
   ]);
 
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera", includeHidden: true });
-  const stone = pieces.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 3" });
+  const stone = pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 3" });
   await editorTab(page, "Cuentas").click();
   await stone.click();
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
@@ -61,7 +61,7 @@ test("loads the measured samples with the right pieces and preserves the camera"
   await load.click();
   await expect(rows).toHaveCount(22);
   await expect(rows.first()).toHaveText("Placa chica");
-  await expect(list.getByRole("button", { includeHidden: true, name: /Verde bosque · 8 mm · Pieza/ })).toHaveCount(21);
+  await expect(list.getByRole("button", { includeHidden: true, name: /Jade · 8 mm · Pieza/ })).toHaveCount(21);
 
   await editorTab(page, "Talla y diámetro").click();
   await size.selectOption("20");
@@ -69,16 +69,16 @@ test("loads the measured samples with the right pieces and preserves the camera"
   await load.click();
   await expect(rows).toHaveCount(20);
   await expect(rows.first()).toHaveText("Placa grande");
-  await expect(list.getByRole("button", { includeHidden: true, name: /Verde bosque · 10 mm · Pieza/ })).toHaveCount(19);
+  await expect(list.getByRole("button", { includeHidden: true, name: /Jade · 10 mm · Pieza/ })).toHaveCount(19);
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
 
   await editorTab(page, "Cuentas").click();
-  await list.getByRole("button", { name: "Verde bosque · 10 mm · Pieza 2", exact: true }).click();
+  await list.getByRole("button", { name: "Jade · 10 mm · Pieza 2", exact: true }).click();
   await editorTab(page, "Catálogo").click();
-  await page.getByRole("button", { name: "Usar terracota · 10 mm" }).click();
+  await page.getByRole("button", { name: "Usar jaspe rojo · 10 mm" }).click();
   await editorTab(page, "Cuentas").click();
-  await expect(list.getByRole("button", { name: "Terracota · 10 mm · Pieza 2", exact: true, pressed: true })).toBeVisible();
-  await expect(list.getByRole("button", { includeHidden: true, name: /Verde bosque · 10 mm · Pieza/ })).toHaveCount(18);
+  await expect(list.getByRole("button", { name: "Jaspe rojo · 10 mm · Pieza 2", exact: true, pressed: true })).toBeVisible();
+  await expect(list.getByRole("button", { includeHidden: true, name: /Jade · 10 mm · Pieza/ })).toHaveCount(18);
   await expect(rows.first()).toHaveText("Placa grande");
 
   await editorTab(page, "Talla y diámetro").click();
@@ -104,7 +104,7 @@ test("updates the live summary and compares the selected wrist sample", async ({
   await size.selectOption("13");
   await editorTab(page, "Resumen").click();
   await expect(summary.getByRole("status")).toHaveText("No hay una muestra registrada para 13 cm.");
-  await expect(summary.getByText("Verde bosque · 8 mm · 2", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Jade · 8 mm · 2", { exact: true })).toBeVisible();
 
   await editorTab(page, "Talla y diámetro").click();
   await size.selectOption("15");
@@ -112,15 +112,15 @@ test("updates the live summary and compares the selected wrist sample", async ({
   await editorTab(page, "Resumen").click();
   await expect(summary.getByRole("status")).toHaveText("Coincide con la muestra en cantidad, diámetro y placa.");
   await expect(summary.getByText("Ajuste de fabricación pendiente de verificación.", { exact: true })).toBeVisible();
-  await expect(summary.getByText("Verde bosque · 8 mm · 21", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Jade · 8 mm · 21", { exact: true })).toBeVisible();
 
   await editorTab(page, "Cuentas").click();
-  await page.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 2", exact: true }).click();
+  await page.getByRole("button", { name: "Jade · 8 mm · Pieza 2", exact: true }).click();
   await editorTab(page, "Catálogo").click();
-  await page.getByRole("button", { name: "Usar terracota · 8 mm" }).click();
+  await page.getByRole("button", { name: "Usar jaspe rojo · 8 mm" }).click();
   await editorTab(page, "Resumen").click();
-  await expect(summary.getByText("Verde bosque · 8 mm · 20", { exact: true })).toBeVisible();
-  await expect(summary.getByText("Terracota · 8 mm · 1", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Jade · 8 mm · 20", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Jaspe rojo · 8 mm · 1", { exact: true })).toBeVisible();
   await editorTab(page, "Resumen").click();
   await expect(summary.getByRole("status")).toHaveText("Coincide con la muestra en cantidad, diámetro y placa.");
 
@@ -160,7 +160,7 @@ test("replaces either sample plate by keyboard without changing its stones or vi
     await editorTab(page, "Talla y diámetro").click();
     await size.selectOption(wrist);
     await page.getByRole("button", { name: "Cargar muestra" }).click();
-    const selected = list.getByRole("button", { name: `Verde bosque · ${diameter} mm · Pieza 2`, exact: true });
+    const selected = list.getByRole("button", { name: `Jade · ${diameter} mm · Pieza 2`, exact: true });
     await editorTab(page, "Cuentas").click();
     await selected.click();
     const before = await rows.allTextContents();
