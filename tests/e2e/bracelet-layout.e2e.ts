@@ -38,7 +38,7 @@ test("includes the disabled catalog panel in the initial keyboard tab order", as
   await accounts.press("ArrowRight");
   await expect(catalog).toBeFocused();
   await expect(panel).toContainText("Selecciona una cuenta para cambiar su material.");
-  await expect(panel.getByRole("button", { name: "Usar verde bosque · 8 mm" })).toBeDisabled();
+  await expect(panel.getByRole("button", { name: "Usar jade · 8 mm" })).toBeDisabled();
   await page.keyboard.press("Tab");
   await expect(panel).toBeFocused();
   await expect(panel).toHaveCSS("outline-width", "2px");
@@ -58,8 +58,8 @@ test("navigates tabs by keyboard and retains selection, history and the camera",
   await expect(accounts).toHaveAttribute("tabindex", "0");
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000", { timeout: 10_000 });
-  await page.getByRole("button", { name: "Agregar terracota · 8 mm" }).click();
-  await page.getByRole("button", { name: "Agregar azul noche · 8 mm" }).click();
+  await page.getByRole("button", { name: "Agregar jaspe rojo · 8 mm" }).click();
+  await page.getByRole("button", { name: "Agregar lapislázuli · 8 mm" }).click();
 
   const undo = page.getByRole("button", { name: "Deshacer" });
   const redo = page.getByRole("button", { name: "Rehacer" });
@@ -79,7 +79,7 @@ test("navigates tabs by keyboard and retains selection, history and the camera",
   await expect(catalog).toHaveCSS("outline-width", "2px");
   await expect(catalog).toHaveAttribute("aria-selected", "true");
   await expect(accounts).toHaveAttribute("tabindex", "-1");
-  await expect(page.getByRole("button", { name: "Usar terracota · 8 mm" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Usar jaspe rojo · 8 mm" })).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("End");
   await expect(summary).toBeFocused();
   await page.keyboard.press("Tab");
@@ -90,13 +90,13 @@ test("navigates tabs by keyboard and retains selection, history and the camera",
   await expect(accounts).toBeFocused();
 
   const list = page.getByRole("region", { name: "Piezas de la pulsera" });
-  await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 4" })).toHaveAttribute("aria-pressed", "true");
+  await expect(list.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 4" })).toHaveAttribute("aria-pressed", "true");
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(() => canvas.screenshot()).toEqual(zoomedScene);
 
   await redo.click();
-  await expect(list.getByRole("button", { name: "Azul noche · 8 mm · Pieza 5" })).toHaveAttribute("aria-pressed", "true");
+  await expect(list.getByRole("button", { name: "Lapislázuli · 8 mm · Pieza 5" })).toHaveAttribute("aria-pressed", "true");
   await undo.click();
   await undo.click();
   await expect(list.getByRole("listitem")).toHaveCount(3);

@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
 
-const materialNames = ["verde bosque", "terracota", "azul noche", "arena", "gris grafito", "marfil", "ónix", "amatista", "granate"];
+const materialNames = ["jade", "jaspe rojo", "lapislázuli", "ojo de tigre", "piedra luna", "cuarzo rosa", "ónix", "amatista", "granate"];
 
 async function expectMaterials(menu: Locator, diameter: 8 | 10) {
   const group = menu.getByRole("group", { name: "Material para agregar" });
@@ -43,12 +43,12 @@ test("adds and removes a stone while keeping the plate, camera and reference com
   await page.evaluate(() => window.scrollTo(0, 0));
   const originalScene = await canvas.screenshot();
 
-  await menu.getByRole("button", { name: "Agregar terracota · 10 mm" }).click();
+  await menu.getByRole("button", { name: "Agregar jaspe rojo · 10 mm" }).click();
   await expect(rows).toHaveCount(21);
   await expect(rows.first()).toHaveText("Placa grande");
-  await expect(list.getByRole("button", { name: "Terracota · 10 mm · Pieza 21", pressed: true })).toBeVisible();
+  await expect(list.getByRole("button", { name: "Jaspe rojo · 10 mm · Pieza 21", pressed: true })).toBeVisible();
   await editorTab(page, "Resumen").click();
-  await expect(summary.getByText("Terracota · 10 mm · 1", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Jaspe rojo · 10 mm · 1", { exact: true })).toBeVisible();
   await expect(summary.getByRole("list", { name: "Comparación con la muestra" }).getByRole("listitem"))
     .toHaveText(["Cantidad de cuentas: Difiere", "Diámetro de las cuentas: Coincide", "Placa: Coincide"]);
   await expect(canvas).toHaveAttribute(orientation, right);
@@ -78,7 +78,7 @@ test("shows no diameter discrepancy after removing all stones from the 20 cm sam
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
   const list = page.getByRole("region", { name: "Piezas de la pulsera" });
   const rows = list.getByRole("listitem");
-  const firstStone = list.getByRole("button", { name: "Verde bosque · 10 mm · Pieza 2", exact: true });
+  const firstStone = list.getByRole("button", { name: "Jade · 10 mm · Pieza 2", exact: true });
   const remove = menu.getByRole("button", { name: "Quitar cuenta seleccionada" });
   await expect(rows).toHaveCount(20);
 
@@ -88,7 +88,7 @@ test("shows no diameter discrepancy after removing all stones from the 20 cm sam
   }
 
   await expect(rows).toHaveText(["Placa grande"]);
-  await expect(menu.getByRole("button", { name: "Agregar verde bosque · 10 mm" })).toBeVisible();
+  await expect(menu.getByRole("button", { name: "Agregar jade · 10 mm" })).toBeVisible();
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   await editorTab(page, "Resumen").click();
   await expect(summary.getByText("Sin cuentas para comparar el diámetro.", { exact: true })).toBeVisible();
@@ -100,7 +100,7 @@ test("inserts stones before and after the selection or at the end", async ({ pag
   await page.goto("/");
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
   const position = menu.getByRole("group", { name: "Posición de la cuenta nueva" });
-  const add = menu.getByRole("button", { name: "Agregar terracota · 8 mm" });
+  const add = menu.getByRole("button", { name: "Agregar jaspe rojo · 8 mm" });
   const list = page.getByRole("region", { name: "Piezas de la pulsera" });
   const rows = list.getByRole("listitem");
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
@@ -109,22 +109,22 @@ test("inserts stones before and after the selection or at the end", async ({ pag
   await expect(position.getByRole("radio", { name: "Antes de la seleccionada" })).toBeDisabled();
   await expect(position.getByRole("radio", { name: "Después de la seleccionada" })).toBeDisabled();
 
-  await list.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 3", exact: true }).click();
+  await list.getByRole("button", { name: "Jade · 8 mm · Pieza 3", exact: true }).click();
   await position.getByRole("radio", { name: "Antes de la seleccionada" }).check();
   await add.click();
-  await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true })).toBeVisible();
+  await expect(list.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 3", pressed: true })).toBeVisible();
 
   await position.getByRole("radio", { name: "Después de la seleccionada" }).check();
   await add.click();
-  await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 4", pressed: true })).toBeVisible();
+  await expect(list.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 4", pressed: true })).toBeVisible();
 
   await position.getByRole("radio", { name: "Al final" }).check();
   await add.click();
-  await expect(list.getByRole("button", { name: "Terracota · 8 mm · Pieza 6", pressed: true })).toBeVisible();
+  await expect(list.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 6", pressed: true })).toBeVisible();
   await expect(rows).toHaveCount(6);
   await expect(rows.nth(1)).toHaveText("Placa chica");
   await editorTab(page, "Resumen").click();
-  await expect(summary.getByText("Terracota · 8 mm · 3", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Jaspe rojo · 8 mm · 3", { exact: true })).toBeVisible();
   await expect(page.locator("canvas")).toHaveAttribute("data-camera-orientation", "28.000,65.000");
 });
 
@@ -135,8 +135,8 @@ test("undoes and redoes stone edits without moving the camera", async ({ page })
   const redo = menu.getByRole("button", { name: "Rehacer" });
   const list = page.getByRole("region", { name: "Piezas de la pulsera" });
   const rows = list.getByRole("listitem");
-  const selected = list.getByRole("button", { name: "Verde bosque · 8 mm · Pieza 3", exact: true });
-  const inserted = list.getByRole("button", { name: "Terracota · 8 mm · Pieza 3", pressed: true });
+  const selected = list.getByRole("button", { name: "Jade · 8 mm · Pieza 3", exact: true });
+  const inserted = list.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 3", pressed: true });
   const canvas = page.locator("canvas");
 
   await expect(undo).toBeDisabled();
@@ -146,7 +146,7 @@ test("undoes and redoes stone edits without moving the camera", async ({ page })
   await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000", { timeout: 10_000 });
 
   await menu.getByRole("group", { name: "Posición de la cuenta nueva" }).getByRole("radio", { name: "Antes de la seleccionada" }).check();
-  await menu.getByRole("button", { name: "Agregar terracota · 8 mm" }).click();
+  await menu.getByRole("button", { name: "Agregar jaspe rojo · 8 mm" }).click();
   await expect(rows).toHaveCount(4);
   await menu.getByRole("button", { name: "Quitar cuenta seleccionada" }).click();
   await expect(rows).toHaveCount(3);
@@ -201,7 +201,7 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
   }
 
   await page.keyboard.press("Enter");
-  await expect(menu).toContainText("Pieza 4 · Azul noche");
+  await expect(menu).toContainText("Pieza 4 · Lapislázuli");
   await expect(remove).toBeEnabled();
 
   for (const choice of choices.slice(0, 2).reverse()) {
@@ -223,7 +223,7 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
   await expectKeyboardFocus(page, choices[choices.length - 1], "Shift+Tab");
   await expectKeyboardFocus(page, undo);
   await page.keyboard.press("Enter");
-  await expect(menu).toContainText("Pieza 4 · Azul noche");
+  await expect(menu).toContainText("Pieza 4 · Lapislázuli");
 
   await expectKeyboardFocus(page, redo);
   await page.keyboard.press("Space");
@@ -250,7 +250,7 @@ test("fits the loaded sample editor and keeps all account touch targets usable",
 
       const targets = await menu.locator("button, label").all();
       const list = page.getByRole("region", { name: "Piezas de la pulsera" });
-      const stone = list.getByRole("button", { name: /Verde bosque.*Pieza 2$/, exact: true });
+      const stone = list.getByRole("button", { name: /Jade.*Pieza 2$/, exact: true });
       const move = list.getByRole("button", { name: "Mover cuenta de la pieza 2", exact: true });
       for (const target of [...targets, stone, move]) {
         const box = await target.boundingBox();

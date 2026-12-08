@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
-import { demoStoneCatalog, demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
+import { demoStoneByName, demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
 import type { StoneInsertionPosition } from "../domain/editStoneCount";
 import { logoPlates } from "../domain/replaceLogoPlate";
@@ -27,7 +27,7 @@ const editorTabs = [
 
 type EditorTab = (typeof editorTabs)[number][0];
 
-const defaultStone = demoStoneCatalog[0].stone;
+const defaultStone = demoStoneByName("Jade", 8);
 const braceletStore = createBraceletStore([defaultStone, logoPlates.chica, defaultStone]);
 
 const patternMessages = {
@@ -303,7 +303,7 @@ export function BraceletDemo() {
               {wristReference && (
                 <button
                   type="button"
-                  onClick={() => loadWristReference(demoStoneMaterialsFor(wristReference.stoneDiameterMm)[0].stone)}
+                  onClick={() => loadWristReference(demoStoneByName("Jade", wristReference.stoneDiameterMm))}
                 >
                   Cargar muestra
                 </button>
@@ -337,9 +337,9 @@ export function BraceletDemo() {
               ))}
               <button
                 type="button"
-                onClick={() => applyPattern([materials[0].stone, materials[1].stone])}
+                onClick={() => applyPattern([demoStoneByName("Jade", stoneDiameterMm), demoStoneByName("Jaspe rojo", stoneDiameterMm)])}
               >
-                Alternado: Verde bosque y Terracota
+                Alternado: Jade y Jaspe rojo
               </button>
               <p role="status">{patternStatus === null ? "" : patternMessages[patternStatus]}</p>
             </fieldset>

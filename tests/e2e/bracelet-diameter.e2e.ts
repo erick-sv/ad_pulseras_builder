@@ -13,7 +13,7 @@ test("changes and cancels a diameter by keyboard while retaining the bracelet vi
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   const stoneAtTwo = (diameter: number) => pieces.getByRole("button", {
-    name: `Verde bosque · ${diameter} mm · Pieza 2`, exact: true,
+    name: `Jade · ${diameter} mm · Pieza 2`, exact: true,
   });
   await editorTab(page, "Cuentas").click();
   await stoneAtTwo(8).click();
@@ -78,10 +78,10 @@ test("changes and cancels a diameter by keyboard while retaining the bracelet vi
   await expect(size).toHaveValue("15");
   await expect(canvas).toHaveAttribute("data-camera-orientation", orientation);
   await editorTab(page, "Resumen").click();
-  await expect(summary).toContainText("Verde bosque · 10 mm · 21");
+  await expect(summary).toContainText("Jade · 10 mm · 21");
   await expect(summary).toContainText("La composición difiere de la muestra de 15 cm.");
   await expect(summary).toContainText("Ajuste de fabricación pendiente de verificación.");
   await editorTab(page, "Catálogo").click();
-  await expect(page.getByRole("button", { name: "Usar verde bosque · 10 mm" }))
+  await expect(page.getByRole("button", { name: "Usar jade · 10 mm" }))
     .toHaveAttribute("aria-pressed", "true");
 });

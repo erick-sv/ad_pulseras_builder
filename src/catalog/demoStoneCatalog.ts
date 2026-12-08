@@ -3,19 +3,19 @@ import type { Stone } from "../domain/replaceLogoPlate";
 interface DemoStoneMaterial {
   readonly stone: Stone;
   readonly color: string;
-  readonly textureUrl?: string;
-  readonly roughness?: number;
+  readonly textureUrl: string;
+  readonly roughness: number;
 }
 
 type DemoCatalog = readonly [DemoStoneMaterial, DemoStoneMaterial, ...DemoStoneMaterial[]];
 
 export const demoStoneCatalog = [
-  { stone: { kind: "stone", name: "Verde bosque", diameterMm: 8 }, color: "#51635c" },
-  { stone: { kind: "stone", name: "Terracota", diameterMm: 8 }, color: "#a04b39" },
-  { stone: { kind: "stone", name: "Azul noche", diameterMm: 8 }, color: "#334e71" },
-  { stone: { kind: "stone", name: "Arena", diameterMm: 8 }, color: "#bc9a72" },
-  { stone: { kind: "stone", name: "Gris grafito", diameterMm: 8 }, color: "#53535d" },
-  { stone: { kind: "stone", name: "Marfil", diameterMm: 8 }, color: "#e8dbc0" },
+  { stone: { kind: "stone", name: "Jade", diameterMm: 8 }, color: "#51635c", textureUrl: "assets/textures/jade.webp", roughness: 0.32 },
+  { stone: { kind: "stone", name: "Jaspe rojo", diameterMm: 8 }, color: "#a04b39", textureUrl: "assets/textures/jaspe-rojo.webp", roughness: 0.38 },
+  { stone: { kind: "stone", name: "Lapislázuli", diameterMm: 8 }, color: "#263f88", textureUrl: "assets/textures/lapislazuli.webp", roughness: 0.36 },
+  { stone: { kind: "stone", name: "Ojo de tigre", diameterMm: 8 }, color: "#99723a", textureUrl: "assets/textures/ojo-de-tigre.webp", roughness: 0.29 },
+  { stone: { kind: "stone", name: "Piedra luna", diameterMm: 8 }, color: "#c4c9d1", textureUrl: "assets/textures/piedra-luna.webp", roughness: 0.30 },
+  { stone: { kind: "stone", name: "Cuarzo rosa", diameterMm: 8 }, color: "#d99cad", textureUrl: "assets/textures/cuarzo-rosa.webp", roughness: 0.32 },
   { stone: { kind: "stone", name: "Ónix", diameterMm: 8 }, color: "#24262c", textureUrl: "assets/textures/onix.webp", roughness: 0.26 },
   { stone: { kind: "stone", name: "Amatista", diameterMm: 8 }, color: "#8758ac", textureUrl: "assets/textures/amatista.webp", roughness: 0.32 },
   { stone: { kind: "stone", name: "Granate", diameterMm: 8 }, color: "#742036", textureUrl: "assets/textures/granate.webp", roughness: 0.28 },
@@ -26,10 +26,8 @@ export const demoStoneColors = Object.fromEntries(
 );
 
 export const demoStoneSurfaces = Object.fromEntries(
-  (demoStoneCatalog as DemoCatalog).flatMap(({ stone, textureUrl, roughness }) =>
-    textureUrl && roughness !== undefined
-      ? [[stone.name, { url: import.meta.env.BASE_URL + textureUrl, roughness }] as const]
-      : [],
+  demoStoneCatalog.map(({ stone, textureUrl, roughness }) =>
+    [stone.name, { url: import.meta.env.BASE_URL + textureUrl, roughness }] as const,
   ),
 );
 
@@ -51,4 +49,12 @@ const demoStoneCatalog10: DemoCatalog = [
 
 export function demoStoneMaterialsFor(diameter: Stone["diameterMm"]): DemoCatalog {
   return diameter === 10 ? demoStoneCatalog10 : demoStoneCatalog;
+}
+
+type DemoStoneName = (typeof demoStoneCatalog)[number]["stone"]["name"];
+
+export function demoStoneByName(name: DemoStoneName, diameter: Stone["diameterMm"]): Stone {
+  const material = demoStoneMaterialsFor(diameter).find(({ stone }) => stone.name === name);
+  if (!material) throw new Error(`Missing demo stone: ${name}`);
+  return material.stone;
 }

@@ -7,10 +7,19 @@ const stones = [
   ["granate", "granate"],
 ] as const;
 
-test("renders three textured demo stones and supports editing at both diameters", async ({ page }) => {
+const newStones = [
+  ["jade", "jade"],
+  ["piedra luna", "piedra-luna"],
+  ["cuarzo rosa", "cuarzo-rosa"],
+  ["ojo de tigre", "ojo-de-tigre"],
+  ["lapislázuli", "lapislazuli"],
+  ["jaspe rojo", "jaspe-rojo"],
+] as const;
+
+test("renders nine textured demo stones and supports editing at both diameters", async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 900 });
-  const loaded = stones.map(([, file]) => page.waitForResponse(
+  const loaded = [...newStones, ...stones].map(([, file]) => page.waitForResponse(
     (response) => response.url().endsWith(`/assets/textures/${file}.webp`) && response.ok(),
   ));
   await page.goto("/");
@@ -23,27 +32,35 @@ test("renders three textured demo stones and supports editing at both diameters"
   const add = (name: string, diameter: number) =>
     materialGroup.getByRole("button", { name: `Agregar ${name} · ${diameter} mm`, exact: true });
   await expect(materialGroup.getByRole("button")).toHaveCount(9);
-  for (const [name] of stones) await expect(add(name, 8)).toBeVisible();
+  for (const [name] of [...newStones, ...stones]) await expect(add(name, 8)).toBeVisible();
+  await expect(pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true })).toBeVisible();
   await add("ónix", 8).click();
   await expect(pieces.getByRole("button", { name: "Ónix · 8 mm · Pieza 4", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   await editorTab(page, "Catálogo").click();
   const appearance: Buffer[] = [];
-  for (const [name] of stones) {
+  for (const [name] of [...newStones, ...stones]) {
     const choice = page.getByRole("button", { name: `Usar ${name} · 8 mm`, exact: true });
     await choice.click();
     await expect(choice).toHaveAttribute("aria-pressed", "true");
     if (appearance.length) await expect.poll(() => canvas.screenshot()).not.toEqual(appearance.at(-1));
     appearance.push(await canvas.screenshot());
   }
-  expect(appearance[2]).not.toEqual(appearance[0]);
+  expect(new Set(appearance.map((image) => image.toString("base64"))).size).toBe(9);
 
   await editorTab(page, "Talla y diámetro").click();
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
   await page.getByRole("button", { name: "Cargar muestra" }).click();
   await editorTab(page, "Cuentas").click();
   await expect(materialGroup.getByRole("button")).toHaveCount(9);
-  for (const [name] of stones) await expect(add(name, 10)).toBeVisible();
+  for (const [name] of [...newStones, ...stones]) await expect(add(name, 10)).toBeVisible();
+  await expect(pieces.getByRole("button", { name: /Jade · 10 mm · Pieza/ })).toHaveCount(19);
+  await editorTab(page, "Patrones").click();
+  await page.getByRole("button", { name: "Alternado: Jade y Jaspe rojo", exact: true }).click();
+  await editorTab(page, "Cuentas").click();
+  await expect(pieces.getByRole("listitem").first()).toHaveText("Placa grande");
+  await expect(pieces.getByRole("button", { name: "Jade · 10 mm · Pieza 2", exact: true })).toBeVisible();
+  await expect(pieces.getByRole("button", { name: "Jaspe rojo · 10 mm · Pieza 3", exact: true })).toBeVisible();
   await add("granate", 10).click();
   await editorTab(page, "Catálogo").click();
   await page.getByRole("button", { name: "Usar amatista · 10 mm", exact: true }).click();
