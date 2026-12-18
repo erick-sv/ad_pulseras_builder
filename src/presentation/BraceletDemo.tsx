@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
-import { demoStoneByName, demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
+import { demoStoneByName, demoStoneColors, demoStoneHasFinishOptions, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
 import type { StoneInsertionPosition } from "../domain/editStoneCount";
 import { logoPlates } from "../domain/replaceLogoPlate";
@@ -240,6 +240,22 @@ export function BraceletDemo() {
                 onSelectStone={selectStone}
                 onSwapStones={swapStones}
               />
+              {selectedStoneIndex !== null && selectedStone?.kind === "stone" &&
+                demoStoneHasFinishOptions(selectedStone) && (
+                  <label className={styles.stoneFinish}>
+                    Acabado de la cuenta
+                    <select
+                      value={selectedStone.finish ?? "standard"}
+                      onChange={(event) => replaceStone(selectedStoneIndex, {
+                        ...selectedStone,
+                        finish: event.currentTarget.value === "matte" ? "matte" : undefined,
+                      })}
+                    >
+                      <option value="standard">Actual</option>
+                      <option value="matte">Mate</option>
+                    </select>
+                  </label>
+                )}
               <p role="status">
                 {swapStatus === "swapped" && "Cuentas intercambiadas."}
                 {swapStatus === "different-diameter" && "Solo se pueden intercambiar cuentas del mismo diámetro."}

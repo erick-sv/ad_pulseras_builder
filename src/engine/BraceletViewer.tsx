@@ -206,10 +206,11 @@ function BraceletScene({
         const selected = index === selectedStoneIndex;
         const map = textures[piece.name] ?? null;
         const refined = studio && (piece.name === "Jade" || piece.name === "Jaspe rojo");
+        const matte = piece.finish === "matte";
         const material = {
           map,
           color: map ? "#ffffff" : stoneColors[piece.name] ?? "#51635c",
-          roughness: stoneSurfaces[piece.name]?.roughness ?? 0.42,
+          roughness: matte ? 0.9 : stoneSurfaces[piece.name]?.roughness ?? 0.42,
         };
 
         return (
@@ -221,7 +222,7 @@ function BraceletScene({
               } : undefined}
             >
               <sphereGeometry args={[0.37, studio ? 48 : 24, studio ? 32 : 16]} />
-              {refined ? (
+              {refined && !matte ? (
                 <meshPhysicalMaterial key={map ? "textured" : "solid"} {...material}
                   clearcoat={piece.name === "Jade" ? 0.55 : 0.36} clearcoatRoughness={0.22}
                 />

@@ -31,6 +31,10 @@ export const demoStoneSurfaces = Object.fromEntries(
   ),
 );
 
+export function demoStoneHasFinishOptions(stone: Stone) {
+  return stone.name === "Jade";
+}
+
 export function demoStoneSwatch(name: string, color: string) {
   const surface = demoStoneSurfaces[name];
   return { backgroundColor: color, backgroundImage: surface ? `url("${surface.url}")` : undefined };
