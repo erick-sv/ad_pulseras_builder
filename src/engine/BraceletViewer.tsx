@@ -1,7 +1,7 @@
-import { OrbitControls } from "@react-three/drei";
+import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { BackSide, MathUtils, PCFShadowMap, Spherical, SRGBColorSpace, TextureLoader, type Texture } from "three";
+import { BackSide, MathUtils, PCFShadowMap, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
 import type { BraceletPiece } from "../domain/replaceLogoPlate";
 
@@ -78,6 +78,11 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode; fallback?: Re
 function ViewCamera({ view }: { readonly view: PresetView }) {
   const spherical = useRef(new Spherical());
   const previousFit = useRef(initialDistance);
+  const invalidate = useThree((state) => state.invalidate);
+
+  useLayoutEffect(() => {
+    invalidate();
+  }, [invalidate, view]);
 
   useFrame(({ camera, gl, size }, delta) => {
     const current = spherical.current.setFromVector3(camera.position);
@@ -91,7 +96,7 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
     const angle = view.theta - current.theta;
     const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
     const phiDelta = view.phi - current.phi;
-    const progress = 1 - Math.exp(-transitionSpeed * delta);
+    const progress = 1 - Math.exp(-transitionSpeed * Math.min(delta, 0.08));
 
     current.theta = Math.abs(thetaDelta) < 0.0001
       ? view.theta
@@ -102,6 +107,7 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
 
     camera.position.setFromSpherical(current);
     camera.lookAt(0, 0, 0);
+    if (current.theta !== view.theta || current.phi !== view.phi) invalidate();
 
     // Expose the applied camera direction independently of scene materials.
     const azimuth = MathUtils.euclideanModulo(MathUtils.radToDeg(current.theta) + 180, 360) - 180;
@@ -126,6 +132,13 @@ interface BraceletSceneProps extends BraceletDesign {
   readonly studio?: boolean;
 }
 
+const stoneReflections = (
+  <Environment resolution={64} environmentIntensity={0.65}>
+    <Lightformer position={[-3, 4, 5]} target={[0, 0, 0]} scale={[5, 2, 1]} intensity={3} />
+    <Lightformer position={[4, -1, 4]} target={[0, 0, 0]} scale={[2, 4, 1]} intensity={1.5} />
+  </Environment>
+);
+
 function BraceletScene({
   pieces, plateColors, stoneColors, stoneSurfaces, selectedStoneIndex, onSelectStone, studio = false,
 }: BraceletSceneProps) {
@@ -138,6 +151,8 @@ function BraceletScene({
       loader.load(surface.url, (texture) => {
         if (!active) return;
         texture.colorSpace = SRGBColorSpace;
+        texture.wrapS = RepeatWrapping;
+        texture.anisotropy = 4;
         setTextures((previous) => ({ ...previous, [name]: texture }));
       }, undefined, () => {
         // Keep rendering the base material when the asset cannot be decoded.
@@ -157,12 +172,13 @@ function BraceletScene({
 
   return (
     <>
+      {stoneReflections}
       {studio ? <StudioLighting /> : (
         <>
           <color attach="background" args={["#101010"]} />
-          <ambientLight intensity={0.9} />
-          <directionalLight position={[2, 4, 6]} intensity={3} />
-          <directionalLight position={[-4, -2, 3]} intensity={1.4} />
+          <hemisphereLight args={["#f4f7ff", "#77706a", 0.85]} />
+          <directionalLight position={[-3, 4, 6]} intensity={2.15} />
+          <directionalLight position={[4, -2, 3]} intensity={0.65} />
         </>
       )}
       <mesh castShadow={studio}>
@@ -205,13 +221,8 @@ function BraceletScene({
 
         const selected = index === selectedStoneIndex;
         const map = textures[piece.name] ?? null;
-        const refined = studio && (piece.name === "Jade" || piece.name === "Jaspe rojo");
         const matte = piece.finish === "matte";
-        const material = {
-          map,
-          color: map ? "#ffffff" : stoneColors[piece.name] ?? "#51635c",
-          roughness: matte ? 0.9 : stoneSurfaces[piece.name]?.roughness ?? 0.42,
-        };
+        const roughness = stoneSurfaces[piece.name]?.roughness ?? 0.42;
 
         return (
           <group key={index} position={position} scale={sceneScale * piece.diameterMm / 8}>
@@ -221,12 +232,15 @@ function BraceletScene({
                 onSelectStone(index);
               } : undefined}
             >
-              <sphereGeometry args={[0.37, studio ? 48 : 24, studio ? 32 : 16]} />
-              {refined && !matte ? (
-                <meshPhysicalMaterial key={map ? "textured" : "solid"} {...material}
-                  clearcoat={piece.name === "Jade" ? 0.55 : 0.36} clearcoatRoughness={0.22}
-                />
-              ) : <meshStandardMaterial key={map ? "textured" : "solid"} {...material} />}
+              <sphereGeometry args={[0.37, studio ? 48 : 32, studio ? 32 : 24]} />
+              <meshPhysicalMaterial
+                key={map ? "textured" : "solid"}
+                map={map}
+                color={map ? "#ffffff" : stoneColors[piece.name] ?? "#51635c"}
+                roughness={matte ? 0.85 : roughness}
+                clearcoat={matte ? 0 : 0.3}
+                clearcoatRoughness={roughness}
+              />
             </mesh>
             {selected && (
               <mesh>
@@ -245,13 +259,13 @@ function StudioLighting() {
   return (
     <>
       <color attach="background" args={["#d8d1c6"]} />
-      <hemisphereLight args={["#f3f6ff", "#7d6955", 1.8]} />
-      <directionalLight position={[-3, 4, 7]} intensity={2.1} castShadow
+      <hemisphereLight args={["#f5f7ff", "#887a69", 1.0]} />
+      <directionalLight position={[-3, 4, 7]} intensity={1.9} castShadow
         shadow-mapSize={[1024, 1024]} shadow-radius={4} shadow-intensity={0.65} shadow-normalBias={0.02}
         shadow-camera-left={-4} shadow-camera-right={4}
         shadow-camera-top={4} shadow-camera-bottom={-4}
       />
-      <directionalLight position={[4, -2, 3]} intensity={0.7} color="#e4edff" />
+      <directionalLight position={[4, -2, 3]} intensity={0.55} color="#eef3ff" />
       <mesh receiveShadow position={[0, 0, -0.48]}>
         <planeGeometry args={[200, 200]} />
         <meshStandardMaterial color="#c9c0b1" roughness={1} />
@@ -298,7 +312,7 @@ export function BraceletViewer(props: BraceletViewerProps) {
       <div className={styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
-            <Canvas camera={cameraOptions} dpr={[1, 1.5]} fallback={unavailable}>
+            <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop="demand" fallback={unavailable}>
               <BraceletScene {...props} />
               <ViewCamera view={view} />
             </Canvas>
