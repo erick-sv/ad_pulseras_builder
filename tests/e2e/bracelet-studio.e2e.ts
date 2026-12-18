@@ -23,10 +23,14 @@ async function countStonePixels(canvas: Locator) {
   });
 }
 
-for (const width of [1280, 320]) {
-  test(`opens the studio at ${width}px and restores the editor`, async ({ page }) => {
+for (const viewport of [
+  { width: 1280, height: 900 },
+  { width: 320, height: 900 },
+  { width: 667, height: 320 },
+]) {
+  test(`opens the studio at ${viewport.width}×${viewport.height} and restores the editor`, async ({ page }) => {
     test.setTimeout(60_000);
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize(viewport);
     await page.goto("/");
     await editorTab(page, "Talla y diámetro").click();
     await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
@@ -60,6 +64,8 @@ for (const width of [1280, 320]) {
 
     const studioCanvas = dialog.locator("canvas");
     await expect(studioCanvas).toBeVisible();
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await expect(studioCanvas).toBeInViewport({ ratio: 1 });
     const density = await studioCanvas.evaluate((canvas: HTMLCanvasElement) =>
       canvas.width / canvas.getBoundingClientRect().width);
     expect(density).toBeGreaterThan(1.4);
@@ -68,7 +74,7 @@ for (const width of [1280, 320]) {
       return jade > 40 && jasper > 40;
     }, { timeout: 15_000 }).toBe(true);
     const alternate = await countStonePixels(studioCanvas);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
