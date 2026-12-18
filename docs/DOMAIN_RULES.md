@@ -61,10 +61,12 @@ No existe todavía una fórmula aprobada ni una tabla de cantidades por talla. N
 
 ### Referencias físicas confirmadas
 
-| Muñeca | Cantidad y diámetro de cuentas | Placa |
-|---|---|---|
-| 15 cm | 21 cuentas de 8 mm | Chica |
-| 20 cm | 19 cuentas de 10 mm | Grande |
+| Muñeca | Cantidad y diámetro de cuentas | Placa | Comodidad observada al probarla |
+|---|---|---|---|
+| 15 cm | 21 cuentas de 8 mm | Chica | Cómoda |
+| 20 cm | 19 cuentas de 10 mm | Grande | Cómoda |
+
+El propietario confirmó la comodidad de ambas muestras físicas. Resumen informa esa observación cuando la talla elegida, la cantidad y el diámetro de las cuentas, y la placa coinciden con una de ellas. La observación se limita a la muestra física probada. Para las demás combinaciones, Resumen indica que el ajuste de fabricación está pendiente de verificación.
 
 | Placa | Largo en la dirección del hilo | Ancho | Alto |
 |---|---|---|---|

@@ -23,7 +23,7 @@ test("changes and cancels a diameter by keyboard while retaining the bracelet vi
   await expect(canvas).toHaveAttribute("data-camera-orientation", orientation, { timeout: 10_000 });
   await editorTab(page, "Resumen").click();
   await expect(summary).toContainText("Coincide con la muestra");
-  await expect(summary).toContainText("Ajuste de fabricación pendiente de verificación.");
+  await expect(summary).toContainText("Coincide en medidas con una muestra que resultó cómoda al probarla");
 
   const trigger = page.getByRole("button", { name: "Cambiar diámetro", exact: true });
   const dialog = page.getByRole("dialog", { name: "Cambiar diámetro de las cuentas" });
