@@ -47,7 +47,7 @@ interface BraceletState {
   removeSelectedStone: () => void;
   readonly wristSizeCm: WristSizeCm | null;
   setWristSize: (value: number) => void;
-  loadWristReference: (stone: Stone) => void;
+  loadWristReference: (stone: Stone, size?: WristSizeCm) => void;
   readonly selectedStoneIndex: number | null;
   readonly patternStatus: ReturnType<typeof applyStonePattern>["status"] | null;
   applyPattern: (pattern: StonePattern) => void;
@@ -117,12 +117,13 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
       return { ...after, stoneHistory: recordEdit(stoneHistory, { pieces, selectedStoneIndex }, after), stoneCountStatus: result.status };
     }),
     wristSizeCm: null,
-    loadWristReference: (stone) => set((state) => {
-      const pieces = buildWristSizeReference(state.wristSizeCm, stone);
+    loadWristReference: (stone, size) => set((state) => {
+      const wristSizeCm = size ?? state.wristSizeCm;
+      const pieces = buildWristSizeReference(wristSizeCm, stone);
       if (!pieces) return state;
 
       return {
-        pieces, stoneDiameterMm: stone.diameterMm, stoneCountStatus: null, stoneHistory: emptyHistory,
+        pieces, wristSizeCm, stoneDiameterMm: stone.diameterMm, stoneCountStatus: null, stoneHistory: emptyHistory,
         selectedStoneIndex: null, patternStatus: null, swapStatus: null,
         replacementStatus: null, stoneReplacementStatus: null,
       };

@@ -6,6 +6,15 @@ import { buildWristSizeReference, compareWristReference, findWristSizeReference 
 const green: Stone = { kind: "stone", name: "Verde bosque", diameterMm: 8 };
 const terracotta: Stone = { ...green, name: "Terracota" };
 
+it("generates bracelets only for confirmed wrist and diameter combinations", () => {
+  expect(buildWristSizeReference(15, green)).toEqual([logoPlates.chica, ...Array<Stone>(21).fill(green)]);
+  const largeStone: Stone = { ...green, diameterMm: 10 };
+  expect(buildWristSizeReference(20, largeStone)).toEqual([logoPlates.grande, ...Array<Stone>(19).fill(largeStone)]);
+  expect(buildWristSizeReference(15, largeStone)).toBeUndefined();
+  expect(buildWristSizeReference(20, green)).toBeUndefined();
+  expect(buildWristSizeReference(16, green)).toBeUndefined();
+});
+
 describe("bracelet composition", () => {
   it("groups counts by material and diameter and lists the plate separately", () => {
     const reference = findWristSizeReference(15);

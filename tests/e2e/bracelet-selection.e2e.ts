@@ -84,7 +84,7 @@ async function isStoneHighlighted(page: Page, canvas: Locator, index: number, az
 
 test("syncs the highlighted stone with the list and retains it after edits", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
 
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const first = pieces.getByRole("button", { name: /Pieza 1/ });
@@ -130,7 +130,7 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
 });
 
 test("changes the selected stone material without moving the camera or other pieces", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
 
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const canvas = page.locator("canvas");
@@ -195,7 +195,7 @@ test("changes the selected stone material without moving the camera or other pie
 
 test("swaps demo stones by pointer and keyboard without moving the plate or camera", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
 
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const canvas = page.locator("canvas");
@@ -258,7 +258,7 @@ test("swaps demo stones by pointer and keyboard without moving the plate or came
 
 test("applies uniform and alternating materials while preserving the plate and view", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
 
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const controls = page.getByRole("group", { name: "Patrones de demostración" });

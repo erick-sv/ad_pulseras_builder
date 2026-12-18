@@ -4,7 +4,7 @@ import { editorTab } from "./fixtures/editor-tabs";
 test("changes and cancels a diameter by keyboard while retaining the bracelet view", async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   const size = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
   await editorTab(page, "Talla y diámetro").click();
   await size.selectOption("15");

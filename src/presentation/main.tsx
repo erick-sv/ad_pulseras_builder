@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { BraceletDemo } from "./BraceletDemo";
+import { BraceletBuilder } from "./BraceletBuilder";
 
 const root = document.getElementById("root");
 
@@ -7,4 +7,4 @@ if (root === null) {
   throw new Error("Missing React root element");
 }
 
-createRoot(root).render(<BraceletDemo />);
+createRoot(root).render(<BraceletBuilder />);

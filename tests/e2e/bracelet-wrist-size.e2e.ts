@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
 
 test("registers a wrist size without changing the selected piece or camera", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
 
   const select = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
   await editorTab(page, "Talla y diámetro").click();
@@ -42,7 +42,7 @@ test("registers a wrist size without changing the selected piece or camera", asy
 
 test("loads the measured samples with the right pieces and preserves the camera", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
 
   const size = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
   const load = page.getByRole("button", { name: "Cargar muestra" });
@@ -90,7 +90,7 @@ test("loads the measured samples with the right pieces and preserves the camera"
 
 test("updates the live summary and compares the selected wrist sample", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
 
   const size = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
@@ -135,7 +135,7 @@ test("updates the live summary and compares the selected wrist sample", async ({
 
 test("replaces either sample plate by keyboard without changing its stones or view", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   const size = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
   const selector = page.getByRole("group", { name: "Reemplazar placa con logotipo" });
   const small = selector.getByRole("button", { name: "Usar placa chica" });

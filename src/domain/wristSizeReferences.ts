@@ -29,16 +29,20 @@ const samples: readonly WristSizeReference[] = [
   },
 ];
 
-export function findWristSizeReference(size: WristSizeCm | null): WristSizeReference | undefined {
-  return samples.find((sample) => sample.wristCm === size);
+export function findWristSizeReference(
+  size: WristSizeCm | null,
+  diameter?: Stone["diameterMm"],
+): WristSizeReference | undefined {
+  return samples.find((sample) => sample.wristCm === size &&
+    (diameter === undefined || sample.stoneDiameterMm === diameter));
 }
 
 export function buildWristSizeReference(
   size: WristSizeCm | null,
   stone: Stone,
 ): readonly BraceletPiece[] | undefined {
-  const sample = findWristSizeReference(size);
-  if (!sample || stone.diameterMm !== sample.stoneDiameterMm || !hasCompatibleFinish(stone)) return undefined;
+  const sample = findWristSizeReference(size, stone.diameterMm);
+  if (!sample || !hasCompatibleFinish(stone)) return undefined;
 
   return [sample.platePiece, ...Array.from({ length: sample.stoneCount }, () => stone)];
 }

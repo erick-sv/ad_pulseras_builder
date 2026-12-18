@@ -31,7 +31,7 @@ for (const viewport of [
   test(`opens the studio at ${viewport.width}×${viewport.height} and restores the editor`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.setViewportSize(viewport);
-    await page.goto("/");
+    await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
     await editorTab(page, "Talla y diámetro").click();
     await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
     await page.getByRole("button", { name: "Cargar muestra" }).click();
@@ -103,7 +103,7 @@ test("explains the studio fallback and allows returning to editing", async ({ ba
   const browser = await chromium.launch({ args: ["--disable-webgl"] });
   try {
     const page = await browser.newPage({ baseURL });
-    await page.goto("/");
+    await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
     await editorTab(page, "Resumen").click();
     const open = page.getByRole("button", { name: "Ver render", exact: true });
     await open.click();
