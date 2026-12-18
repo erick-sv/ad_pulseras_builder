@@ -54,7 +54,7 @@
 .studioCanvas {
   display: grid;
   min-width: 0;
-  height: clamp(14rem, min(58dvh, 82vw), 34rem);
+  height: clamp(min(14rem, 58dvh), min(58dvh, 82vw), 34rem);
   overflow: hidden;
   border-radius: 0.5rem;
   background: #d8d1c6;
