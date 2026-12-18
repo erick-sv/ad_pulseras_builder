@@ -105,8 +105,6 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
 
   await first.focus();
   await page.keyboard.press("Tab");
-  await expect(pieces.getByRole("button", { name: "Mover cuenta de la pieza 1" })).toBeFocused();
-  await page.keyboard.press("Tab");
   await expect(third).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(third).toHaveAttribute("aria-pressed", "true");
@@ -121,7 +119,7 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
 
   await editorTab(page, "Placa").click();
   await page.getByRole("button", { name: "Usar placa grande" }).click();
-  await editorTab(page, "Cuentas").click();
+  await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa grande");
   await expect(third).toHaveAttribute("aria-pressed", "true");
   await expect(first).toHaveAttribute("aria-pressed", "false");
@@ -147,7 +145,7 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(green).toBeDisabled();
   await expect(terracotta).toBeDisabled();
   await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
-  await editorTab(page, "Cuentas").click();
+  await editorTab(page, "Catálogo").click();
   await pieces.getByRole("button", { name: /Pieza 3/ }).click();
   await editorTab(page, "Catálogo").click();
   await expect(green).toHaveAttribute("aria-pressed", "true");
@@ -174,7 +172,7 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(terracotta).toHaveCSS("outline-offset", "2px");
   await expect(green).toHaveAttribute("aria-pressed", "false");
   await expect(green).toHaveCSS("border-top-color", "rgb(56, 56, 56)");
-  await editorTab(page, "Cuentas").click();
+  await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 3", pressed: true }))
     .toBeVisible();
   await expect(pieces.getByRole("listitem")).toHaveCount(3);
@@ -191,103 +189,4 @@ test("changes the selected stone material without moving the camera or other pie
   }).toEqual({ goldOutline: true, warmMaterial: true, goldPixelsInCenter: 0 });
   await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen)
     .toBeLessThan(0);
-});
-
-test("swaps demo stones by pointer and keyboard without moving the plate or camera", async ({ page }) => {
-  test.setTimeout(60_000);
-  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
-
-  const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
-  const canvas = page.locator("canvas");
-  const orientation = "data-camera-orientation";
-  const handle = (index: number) => pieces.getByRole("button", { name: `Mover cuenta de la pieza ${index}` });
-  const first = pieces.getByRole("button", { name: /Jaspe rojo.*Pieza 1/ });
-  const third = pieces.getByRole("button", { name: /Jaspe rojo.*Pieza 3/ });
-
-  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
-  await pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1" }).click();
-  await editorTab(page, "Catálogo").click();
-  await page.getByRole("button", { name: "Usar jaspe rojo" }).click();
-  await editorTab(page, "Cuentas").click();
-  await expect(first).toHaveAttribute("aria-pressed", "true");
-
-  const source = handle(1);
-  const target = pieces.getByRole("listitem").nth(2);
-  await pieces.scrollIntoViewIfNeeded();
-  const start = await source.boundingBox();
-  const end = await target.boundingBox();
-  if (!start || !end) throw new Error("The source handle or target row is not visible");
-  const x = start.x + start.width / 2;
-  const y = start.y + start.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  try {
-    await page.mouse.move(x - 8, y);
-    await expect(source).toHaveAttribute("aria-pressed", "true");
-    await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 12 });
-    await expect(target).toHaveCSS("outline-color", "rgb(198, 166, 107)");
-  } finally {
-    await page.mouse.up();
-  }
-
-  await expect(third).toHaveAttribute("aria-pressed", "true");
-  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa chica");
-  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
-  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen).toBeGreaterThan(0);
-  await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen).toBeLessThan(0);
-
-  await handle(3).focus();
-  await expect(handle(3)).toBeFocused();
-  await page.keyboard.down("ArrowUp");
-  try {
-    await expect(handle(1)).toBeFocused();
-    await expect(first).toHaveAttribute("aria-pressed", "true");
-    // A second keydown without keyup is delivered with KeyboardEvent.repeat.
-    await page.keyboard.down("ArrowUp");
-    await expect(handle(1)).toBeFocused();
-  } finally {
-    await page.keyboard.up("ArrowUp");
-  }
-
-  await expect(first).toHaveAttribute("aria-pressed", "true");
-  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa chica");
-  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
-  await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen).toBeGreaterThan(0);
-  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen).toBeLessThan(0);
-});
-
-test("applies uniform and alternating materials while preserving the plate and view", async ({ page }) => {
-  test.setTimeout(60_000);
-  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
-
-  const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
-  const controls = page.getByRole("group", { name: "Patrones de demostración" });
-  const canvas = page.locator("canvas");
-  const orientation = "data-camera-orientation";
-
-  await pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 3" }).click();
-  await page.getByRole("button", { name: "Derecha", exact: true }).click();
-  await expect(canvas).toHaveAttribute(orientation, "118.000,65.000", { timeout: 10_000 });
-  await editorTab(page, "Patrones").click();
-  await controls.getByRole("button", { name: "Uniforme: Jaspe rojo" }).click();
-  await editorTab(page, "Cuentas").click();
-
-  await expect(pieces.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 1" })).toBeVisible();
-  const selected = pieces.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 3", pressed: true });
-  await expect(selected).toBeVisible();
-  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa chica");
-  await expect(canvas).toHaveAttribute(orientation, "118.000,65.000");
-  await expect.poll(async () => (await sampleStone(page, canvas, 0, 118)).redMinusGreen).toBeGreaterThan(0);
-  await expect.poll(async () => (await sampleStone(page, canvas, 2, 118)).redMinusGreen).toBeGreaterThan(0);
-
-  await editorTab(page, "Patrones").click();
-  await controls.getByRole("button", { name: "Alternado: Jade y Jaspe rojo" }).click();
-  await editorTab(page, "Cuentas").click();
-
-  await expect(pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1" })).toBeVisible();
-  await expect(selected).toBeVisible();
-  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa chica");
-  await expect(canvas).toHaveAttribute(orientation, "118.000,65.000");
-  await expect.poll(async () => (await sampleStone(page, canvas, 0, 118)).redMinusGreen).toBeLessThan(0);
-  await expect.poll(async () => (await sampleStone(page, canvas, 2, 118)).redMinusGreen).toBeGreaterThan(0);
 });

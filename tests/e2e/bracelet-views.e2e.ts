@@ -47,7 +47,7 @@ test("moves the camera for all six buttons and preserves it during plate replace
 
   await editorTab(page, "Placa").click();
   await page.getByRole("button", { name: "Usar placa grande" }).click();
-  await editorTab(page, "Cuentas").click();
+  await editorTab(page, "Catálogo").click();
   await expect(pieces.nth(1)).toHaveText("Placa grande");
   await expect.poll(() => canvas.screenshot()).not.toEqual(rightImage);
   await expect(canvas).toHaveAttribute(orientationAttribute, rightOrientation);
@@ -56,7 +56,7 @@ test("moves the camera for all six buttons and preserves it during plate replace
 
   await editorTab(page, "Placa").click();
   await page.getByRole("button", { name: "Usar placa chica" }).click();
-  await editorTab(page, "Cuentas").click();
+  await editorTab(page, "Catálogo").click();
   await expect(pieces.nth(1)).toHaveText("Placa chica");
   await expect(pieces).toHaveCount(3);
   await expect.poll(() => canvas.screenshot()).toEqual(rightImage);

@@ -1,9 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
-import { flushSync } from "react-dom";
 import { useStore } from "zustand";
-import { demoStoneByName, demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
+import { demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import type { createBraceletStore } from "../application/braceletStore";
-import type { StoneInsertionPosition } from "../domain/editStoneCount";
 import { logoPlates } from "../domain/replaceLogoPlate";
 import { supportsMatteFinish } from "../domain/stoneFinish";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
@@ -15,37 +13,15 @@ const plates = Object.values(logoPlates);
 const plateColors = { [logoPlates.chica.name]: "#C6A66B", [logoPlates.grande.name]: "#C6A66B" };
 
 const editorTabs = [
-  ["stones", "Cuentas"],
   ["catalog", "Catálogo"],
   ["sizing", "Talla y diámetro"],
   ["plate", "Placa"],
-  ["patterns", "Patrones"],
   ["summary", "Resumen"],
 ] as const;
 
 const incompatibleFinishMessage = "El acabado no está disponible para ese material.";
 
 type EditorTab = (typeof editorTabs)[number][0];
-
-
-const patternMessages = {
-  "incompatible-finish": incompatibleFinishMessage,
-  applied: "Patrón aplicado.",
-  "invalid-plate-count": "El patrón requiere exactamente una placa con logotipo.",
-  "no-stones": "Agrega cuentas antes de aplicar un patrón.",
-  "different-diameter": "El patrón debe conservar el diámetro de cada cuenta.",
-};
-
-const stoneCountMessages = {
-  "incompatible-finish": incompatibleFinishMessage,
-  added: "Cuenta agregada.",
-  removed: "Cuenta quitada.",
-  undone: "Cambio deshecho.",
-  redone: "Cambio rehecho.",
-  "invalid-plate-count": "La pulsera debe tener exactamente una placa con logotipo.",
-  "different-diameter": "La cuenta debe tener el diámetro actual de la pulsera.",
-  "invalid-stone": "Selecciona una cuenta para editar.",
-};
 
 const stoneMessages = {
   replaced: "Cuenta actualizada.",
@@ -65,18 +41,13 @@ export function BraceletDemo({ braceletStore, sizing }: {
   readonly braceletStore: ReturnType<typeof createBraceletStore>;
   readonly sizing: ReactNode;
 }) {
-  const [insertionPosition, setInsertionPosition] = useState<StoneInsertionPosition>("end");
   const renderDialog = useRef<HTMLDialogElement>(null);
   const renderButton = useRef<HTMLButtonElement>(null);
   const [studioOpen, setStudioOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<EditorTab>("stones");
+  const [activeTab, setActiveTab] = useState<EditorTab>("catalog");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
   const selectedStoneIndex = useStore(braceletStore, (state) => state.selectedStoneIndex);
   const selectStone = useStore(braceletStore, (state) => state.selectStone);
-  const applyPattern = useStore(braceletStore, (state) => state.applyPattern);
-  const patternStatus = useStore(braceletStore, (state) => state.patternStatus);
-  const swapStones = useStore(braceletStore, (state) => state.swapStones);
-  const swapStatus = useStore(braceletStore, (state) => state.swapStatus);
   const pieces = useStore(braceletStore, (state) => state.pieces);
   const status = useStore(braceletStore, (state) => state.replacementStatus);
   const replacePlate = useStore(braceletStore, (state) => state.replacePlate);
@@ -84,24 +55,8 @@ export function BraceletDemo({ braceletStore, sizing }: {
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
   const selectedStone = selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
   const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
-  const addStone = useStore(braceletStore, (state) => state.addStone);
-  const removeSelectedStone = useStore(braceletStore, (state) => state.removeSelectedStone);
-  const undoButton = useRef<HTMLButtonElement>(null);
-  const canUndo = useStore(braceletStore, (state) => state.stoneHistory.undo.length > 0);
-  const canRedo = useStore(braceletStore, (state) => state.stoneHistory.redo.length > 0);
-  const undo = useStore(braceletStore, (state) => state.undoStoneEdit);
-  const redo = useStore(braceletStore, (state) => state.redoStoneEdit);
-  const stoneCountStatus = useStore(braceletStore, (state) => state.stoneCountStatus);
   const materials = demoStoneMaterialsFor(stoneDiameterMm);
   const activePlate = pieces.find((piece) => piece.kind === "logo-plate");
-
-  function handleRemoveSelectedStone() {
-    // Make Undo available before moving focus away from the disabled Remove button.
-    flushSync(removeSelectedStone);
-    if (braceletStore.getState().stoneCountStatus === "removed") {
-      undoButton.current?.focus();
-    }
-  }
 
   return (
     <main className={styles.page}>
@@ -117,7 +72,10 @@ export function BraceletDemo({ braceletStore, sizing }: {
             stoneSurfaces={demoStoneSurfaces}
             stoneColors={demoStoneColors}
             selectedStoneIndex={selectedStoneIndex}
-            onSelectStone={selectStone}
+            onSelectStone={(index) => {
+              selectStone(index);
+              setActiveTab("catalog");
+            }}
           />
         </div>
         <section className={styles.editor} aria-label="Edición de la pulsera">
@@ -152,116 +110,6 @@ export function BraceletDemo({ braceletStore, sizing }: {
               </button>
             ))}
           </div>
-          <div role="tabpanel" id="editor-panel-stones" aria-labelledby="editor-tab-stones" hidden={activeTab !== "stones"}>
-            <fieldset className={styles.stoneMenu}>
-              <legend>Agregar o quitar cuentas</legend>
-              <div className={styles.stoneMenuHeader}>
-                <div className={styles.stoneSelection}>
-                  <span>Cuenta seleccionada</span>
-                  <strong>
-                    {selectedStone?.kind === "stone" && selectedStoneIndex !== null
-                      ? `Pieza ${selectedStoneIndex + 1} · ${selectedStone.name}`
-                      : "Ninguna"}
-                  </strong>
-                </div>
-
-                <div
-                  className={styles.stonePosition}
-                  role="group"
-                  aria-labelledby="stone-insertion-position"
-                >
-                  <span id="stone-insertion-position">Posición de la cuenta nueva</span>
-                  <div className={styles.positionOptions}>
-                    {([
-                      ["end", "Al final", "Al final"],
-                      ["before", "Antes", "Antes de la seleccionada"],
-                      ["after", "Después", "Después de la seleccionada"],
-                    ] as const).map(([value, label, accessibleName]) => (
-                      <label key={value} className={styles.positionChoice}>
-                        <input
-                          type="radio"
-                          name="stone-insertion-position"
-                          value={value}
-                          aria-label={accessibleName}
-                          disabled={value !== "end" && selectedStone?.kind !== "stone"}
-                          checked={(selectedStone?.kind === "stone" ? insertionPosition : "end") === value}
-                          onChange={() => setInsertionPosition(value)}
-                        />
-                        <span>{label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.stoneAddActions} role="group" aria-label="Material para agregar">
-                {materials.map(({ stone, color }) => (
-                  <button
-                    key={stone.name}
-                    className={styles.stoneAdd}
-                    type="button"
-                    aria-label={`Agregar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
-                    onClick={() => addStone(stone, selectedStone?.kind === "stone" ? insertionPosition : "end")}
-                  >
-                    <span className={styles.stoneSwatch} style={demoStoneSwatch(stone.name, color)} aria-hidden="true" />
-                    <span className={styles.stoneMaterialLabel}>
-                      <strong>{stone.name}</strong>
-                      <small>{stone.diameterMm} mm</small>
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <div className={styles.stoneEditActions}>
-                <button
-                  type="button"
-                  disabled={selectedStone?.kind !== "stone"}
-                  aria-label="Quitar cuenta seleccionada"
-                  onClick={handleRemoveSelectedStone}
-                >
-                  <span aria-hidden="true">−</span> Quitar cuenta
-                </button>
-                <div className={styles.stoneHistory} role="group" aria-label="Historial del menú de cuentas">
-                  <button ref={undoButton} type="button" disabled={!canUndo} onClick={undo}>Deshacer</button>
-                  <button type="button" disabled={!canRedo} onClick={redo}>Rehacer</button>
-                </div>
-              </div>
-              <p className={styles.stoneStatus} role="status">
-                {stoneCountStatus === null ? "" : stoneCountMessages[stoneCountStatus]}
-              </p>
-            </fieldset>
-            <section aria-labelledby="bracelet-pieces">
-              <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
-              <p>Arrastra una cuenta sobre otra o usa las flechas con el botón Mover enfocado.</p>
-              <BraceletPieceList
-                pieces={pieces}
-                stoneColors={demoStoneColors}
-                selectedStoneIndex={selectedStoneIndex}
-                onSelectStone={selectStone}
-                onSwapStones={swapStones}
-              />
-              {selectedStoneIndex !== null && selectedStone?.kind === "stone" &&
-                supportsMatteFinish(selectedStone.name) && (
-                  <label className={styles.stoneFinish}>
-                    Acabado de la cuenta
-                    <select
-                      value={selectedStone.finish ?? "standard"}
-                      onChange={(event) => replaceStone(selectedStoneIndex, {
-                        ...selectedStone,
-                        finish: event.currentTarget.value === "matte" ? "matte" : undefined,
-                      })}
-                    >
-                      <option value="standard">Actual</option>
-                      <option value="matte">Mate</option>
-                    </select>
-                  </label>
-                )}
-              <p role="status">
-                {swapStatus === "swapped" && "Cuentas intercambiadas."}
-                {swapStatus === "different-diameter" && "Solo se pueden intercambiar cuentas del mismo diámetro."}
-              </p>
-            </section>
-          </div>
           <div
             role="tabpanel"
             id="editor-panel-catalog"
@@ -269,6 +117,15 @@ export function BraceletDemo({ braceletStore, sizing }: {
             hidden={activeTab !== "catalog"}
             tabIndex={selectedStone?.kind === "stone" ? undefined : 0}
           >
+            <section aria-labelledby="bracelet-pieces">
+              <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
+              <BraceletPieceList
+                pieces={pieces}
+                stoneColors={demoStoneColors}
+                selectedStoneIndex={selectedStoneIndex}
+                onSelectStone={selectStone}
+              />
+            </section>
             <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
               <legend>Catálogo de demostración</legend>
               {selectedStone?.kind !== "stone" && <p>Selecciona una cuenta para cambiar su material.</p>}
@@ -297,6 +154,22 @@ export function BraceletDemo({ braceletStore, sizing }: {
                 ))}
               </div>
             </fieldset>
+            {selectedStoneIndex !== null && selectedStone?.kind === "stone" &&
+              supportsMatteFinish(selectedStone.name) && (
+                <label className={styles.stoneFinish}>
+                  Acabado de la cuenta
+                  <select
+                    value={selectedStone.finish ?? "standard"}
+                    onChange={(event) => replaceStone(selectedStoneIndex, {
+                      ...selectedStone,
+                      finish: event.currentTarget.value === "matte" ? "matte" : undefined,
+                    })}
+                  >
+                    <option value="standard">Actual</option>
+                    <option value="matte">Mate</option>
+                  </select>
+                </label>
+              )}
             <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
           </div>
           <div role="tabpanel" id="editor-panel-sizing" aria-labelledby="editor-tab-sizing" hidden={activeTab !== "sizing"}>
@@ -317,23 +190,6 @@ export function BraceletDemo({ braceletStore, sizing }: {
               ))}
             </fieldset>
             <p role="status">{status === null ? "" : messages[status]}</p>
-          </div>
-          <div role="tabpanel" id="editor-panel-patterns" aria-labelledby="editor-tab-patterns" hidden={activeTab !== "patterns"}>
-            <fieldset>
-              <legend>Patrones de demostración</legend>
-              {materials.map(({ stone }) => (
-                <button key={stone.name} type="button" onClick={() => applyPattern([stone])}>
-                  Uniforme: {stone.name}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => applyPattern([demoStoneByName("Jade", stoneDiameterMm), demoStoneByName("Jaspe rojo", stoneDiameterMm)])}
-              >
-                Alternado: Jade y Jaspe rojo
-              </button>
-              <p role="status">{patternStatus === null ? "" : patternMessages[patternStatus]}</p>
-            </fieldset>
           </div>
           <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={activeTab !== "summary"} tabIndex={0}>
             <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />

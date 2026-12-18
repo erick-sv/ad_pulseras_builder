@@ -71,9 +71,9 @@ No existe todavía una fórmula aprobada ni una tabla de cantidades por talla. N
 | Chica, de forma más cuadrada | 9 mm | 7.25 mm | 5.25 mm |
 | Grande, de forma más rectangular | 17 mm | 7 mm | 6 mm |
 
-Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se reservan para fases futuras. El tipo de ajuste queda pendiente de confirmación. El builder solicita talla y diámetro al inicio y genera una pulsera editable con la cantidad y la placa de la combinación confirmada, con materiales visuales de demostración. Cambiar las medidas después de generar una pulsera requiere confirmar que el diseño se reemplazará. Las cantidades se limitan a sus respectivas combinaciones de muñeca, diámetro y placa.
+Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se reservan para fases futuras. El tipo de ajuste queda pendiente de confirmación. El builder solicita talla y diámetro al inicio y genera una pulsera editable con la cantidad y la placa de la combinación confirmada, con materiales visuales de demostración. Elegir otra combinación confirmada reemplaza automáticamente el diseño con las piedras iniciales de su referencia. Una combinación sin referencia conserva el diseño vigente y muestra un aviso. Las cantidades se limitan a sus respectivas combinaciones de muñeca, diámetro y placa.
 
-**Edición de cantidad en el demo.** El menú agrega cuentas con el diámetro de la configuración actual antes o después de una cuenta seleccionada, o al final. Sin selección, la cuenta se agrega al final. Se puede quitar la cuenta seleccionada y la placa se conserva. La cantidad resultante se compara con la muestra de la talla elegida. El ajuste sigue pendiente de verificación.
+**Edición de piedras.** Catálogo permite seleccionar una cuenta y cambiar su material o acabado. La cantidad, el diámetro y la posición se conservan durante la sustitución.
 
 ## 6. Diseño predeterminado
 

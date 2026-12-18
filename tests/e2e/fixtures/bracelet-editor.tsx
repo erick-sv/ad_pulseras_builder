@@ -6,18 +6,16 @@ import { logoPlates } from "../../../src/domain/replaceLogoPlate";
 import { wristSizesCm } from "../../../src/domain/wristSize";
 import { findWristSizeReference } from "../../../src/domain/wristSizeReferences";
 import { BraceletDemo } from "../../../src/presentation/BraceletDemo";
-import { StoneDiameterControl } from "../../../src/presentation/StoneDiameterControl";
 import styles from "../../../src/presentation/BraceletDemo.module.scss";
 
 const jade = demoStoneByName("Jade", 8);
 const store = createBraceletStore([jade, logoPlates.chica, jade]);
 
 function SampleControls() {
-  const { wristSizeCm, loadWristReference, setWristSize, stoneDiameterMm, setStoneDiameter } = useStore(store);
+  const { wristSizeCm, loadWristReference, setWristSize } = useStore(store);
   const wristReference = findWristSizeReference(wristSizeCm);
 
   return (
-    <>
       <section className={styles.sizing} aria-labelledby="wrist-size-heading">
         <h2 id="wrist-size-heading">Talla de muñeca</h2>
         <label htmlFor="wrist-size">Circunferencia de muñeca</label>
@@ -46,8 +44,6 @@ function SampleControls() {
           </button>
         )}
       </section>
-      <StoneDiameterControl diameter={stoneDiameterMm} onChange={setStoneDiameter} />
-    </>
   );
 }
 
