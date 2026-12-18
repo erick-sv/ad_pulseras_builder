@@ -22,7 +22,7 @@ test("renders nine textured demo stones and supports editing at both diameters",
   const loaded = [...newStones, ...stones].map(([, file]) => page.waitForResponse(
     (response) => response.url().endsWith(`/assets/textures/${file}.webp`) && response.ok(),
   ));
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await Promise.all(loaded);
   const canvas = page.locator("canvas");
   await expect(canvas).toHaveAttribute("data-camera-orientation", "28.000,65.000");
@@ -74,7 +74,7 @@ test("keeps the base-colored stone and working viewer if its texture fails", asy
   const texture = "**/assets/textures/amatista.webp";
   await page.route(texture, (route) => route.abort());
   const failed = page.waitForEvent("requestfailed", (request) => request.url().endsWith("/assets/textures/amatista.webp"));
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await failed;
   const canvas = page.locator("canvas");
   const add = page.getByRole("button", { name: "Agregar amatista · 8 mm", exact: true });

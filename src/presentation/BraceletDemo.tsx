@@ -1,16 +1,13 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { demoStoneByName, demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
-import { createBraceletStore } from "../application/braceletStore";
+import type { createBraceletStore } from "../application/braceletStore";
 import type { StoneInsertionPosition } from "../domain/editStoneCount";
 import { logoPlates } from "../domain/replaceLogoPlate";
 import { supportsMatteFinish } from "../domain/stoneFinish";
-import { wristSizesCm } from "../domain/wristSize";
-import { findWristSizeReference } from "../domain/wristSizeReferences";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletPieceList } from "./BraceletPieceList";
-import { StoneDiameterControl } from "./StoneDiameterControl";
 import { BraceletSummary } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
 
@@ -30,8 +27,6 @@ const incompatibleFinishMessage = "El acabado no está disponible para ese mater
 
 type EditorTab = (typeof editorTabs)[number][0];
 
-const defaultStone = demoStoneByName("Jade", 8);
-const braceletStore = createBraceletStore([defaultStone, logoPlates.chica, defaultStone]);
 
 const patternMessages = {
   "incompatible-finish": incompatibleFinishMessage,
@@ -66,16 +61,16 @@ const messages = {
   unchanged: "",
 };
 
-export function BraceletDemo() {
+export function BraceletDemo({ braceletStore, sizing }: {
+  readonly braceletStore: ReturnType<typeof createBraceletStore>;
+  readonly sizing: ReactNode;
+}) {
   const [insertionPosition, setInsertionPosition] = useState<StoneInsertionPosition>("end");
   const renderDialog = useRef<HTMLDialogElement>(null);
   const renderButton = useRef<HTMLButtonElement>(null);
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<EditorTab>("stones");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
-  const wristReference = findWristSizeReference(wristSizeCm);
-  const loadWristReference = useStore(braceletStore, (state) => state.loadWristReference);
-  const setWristSize = useStore(braceletStore, (state) => state.setWristSize);
   const selectedStoneIndex = useStore(braceletStore, (state) => state.selectedStoneIndex);
   const selectStone = useStore(braceletStore, (state) => state.selectStone);
   const applyPattern = useStore(braceletStore, (state) => state.applyPattern);
@@ -89,7 +84,6 @@ export function BraceletDemo() {
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
   const selectedStone = selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
   const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
-  const setStoneDiameter = useStore(braceletStore, (state) => state.setStoneDiameter);
   const addStone = useStore(braceletStore, (state) => state.addStone);
   const removeSelectedStone = useStore(braceletStore, (state) => state.removeSelectedStone);
   const undoButton = useRef<HTMLButtonElement>(null);
@@ -306,35 +300,7 @@ export function BraceletDemo() {
             <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
           </div>
           <div role="tabpanel" id="editor-panel-sizing" aria-labelledby="editor-tab-sizing" hidden={activeTab !== "sizing"}>
-            <section className={styles.sizing} aria-labelledby="wrist-size-heading">
-              <h2 id="wrist-size-heading">Talla de muñeca</h2>
-              <label htmlFor="wrist-size">Circunferencia de muñeca</label>
-              <select
-                id="wrist-size"
-                value={wristSizeCm ?? ""}
-                aria-describedby="wrist-fit-status"
-                onChange={(event) => setWristSize(Number(event.currentTarget.value))}
-              >
-                <option value="" disabled>Selecciona una medida</option>
-                {wristSizesCm.map((size) => <option key={size} value={size}>{size} cm</option>)}
-              </select>
-              <p id="wrist-fit-status">Ajuste de fabricación pendiente de verificación.</p>
-              <p role="status">
-                {wristReference && (
-                  <>Muestra física: {wristReference.stoneCount} cuentas de {wristReference.stoneDiameterMm} mm y una placa {wristReference.plate}.</>
-                )}
-                {!wristReference && wristSizeCm !== null && "Sin muestra física registrada para esta talla."}
-              </p>
-              {wristReference && (
-                <button
-                  type="button"
-                  onClick={() => loadWristReference(demoStoneByName("Jade", wristReference.stoneDiameterMm))}
-                >
-                  Cargar muestra
-                </button>
-              )}
-            </section>
-            <StoneDiameterControl diameter={stoneDiameterMm} onChange={setStoneDiameter} />
+            {sizing}
           </div>
           <div role="tabpanel" id="editor-panel-plate" aria-labelledby="editor-tab-plate" hidden={activeTab !== "plate"}>
             <fieldset>

@@ -3,7 +3,7 @@ import { editorTab } from "./fixtures/editor-tabs";
 
 test("edits only the selected Jade finish and reports it in the summary", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await editorTab(page, "Talla y diámetro").click();
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("15");
   await page.getByRole("button", { name: "Derecha", exact: true }).click();

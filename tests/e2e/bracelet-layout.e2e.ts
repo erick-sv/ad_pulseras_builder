@@ -4,7 +4,7 @@ import { editorTab } from "./fixtures/editor-tabs";
 const tabs = ["Cuentas", "Catálogo", "Talla y diámetro", "Placa", "Patrones", "Resumen"];
 
 test("shows one editor panel below the viewer at desktop, tablet and mobile widths", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   const viewer = page.locator("canvas");
   const tablist = page.getByRole("tablist", { name: "Edición de la pulsera" });
 
@@ -29,7 +29,7 @@ test("shows one editor panel below the viewer at desktop, tablet and mobile widt
 });
 
 test("includes the disabled catalog panel in the initial keyboard tab order", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   const accounts = editorTab(page, "Cuentas");
   const catalog = editorTab(page, "Catálogo");
   const panel = page.getByRole("tabpanel", { name: "Catálogo", exact: true });
@@ -48,7 +48,7 @@ test("includes the disabled catalog panel in the initial keyboard tab order", as
 
 test("navigates tabs by keyboard and retains selection, history and the camera", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   const accounts = editorTab(page, "Cuentas");
   const catalog = editorTab(page, "Catálogo");
   const summary = editorTab(page, "Resumen");

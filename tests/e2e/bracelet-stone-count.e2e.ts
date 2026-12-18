@@ -20,7 +20,7 @@ async function expectKeyboardFocus(page: Page, target: Locator, key = "Tab") {
 
 test("adds and removes a stone while keeping the plate, camera and reference comparison", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await editorTab(page, "Talla y diámetro").click();
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
   await page.getByRole("button", { name: "Cargar muestra" }).click();
@@ -69,7 +69,7 @@ test("adds and removes a stone while keeping the plate, camera and reference com
 
 test("shows no diameter discrepancy after removing all stones from the 20 cm sample", async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await editorTab(page, "Talla y diámetro").click();
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
   await page.getByRole("button", { name: "Cargar muestra" }).click();
@@ -97,7 +97,7 @@ test("shows no diameter discrepancy after removing all stones from the 20 cm sam
 });
 
 test("inserts stones before and after the selection or at the end", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
   const position = menu.getByRole("group", { name: "Posición de la cuenta nueva" });
   const add = menu.getByRole("button", { name: "Agregar jaspe rojo · 8 mm" });
@@ -129,7 +129,7 @@ test("inserts stones before and after the selection or at the end", async ({ pag
 });
 
 test("undoes and redoes stone edits without moving the camera", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
   const undo = menu.getByRole("button", { name: "Deshacer" });
   const redo = menu.getByRole("button", { name: "Rehacer" });
@@ -172,7 +172,7 @@ test("undoes and redoes stone edits without moving the camera", async ({ page })
 
 test("keeps the stone menu readable and operable on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await editorTab(page, "Cuentas").click();
 
   const menu = page.getByRole("group", { name: "Agregar o quitar cuentas" });
@@ -235,7 +235,7 @@ for (const width of [320, 390, 767]) {
   test(`fits the loaded sample editor and keeps stone controls usable at ${width}px`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
     for (const size of ["15", "20"]) {
       await editorTab(page, "Talla y diámetro").click();
       await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption(size);

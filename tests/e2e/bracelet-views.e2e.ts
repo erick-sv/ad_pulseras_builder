@@ -12,7 +12,7 @@ const views = [
 
 test("moves the camera for all six buttons and preserves it during plate replacement", async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto("/");
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
 
   const controls = page.getByRole("group", { name: "Ángulos de la pulsera" });
   const canvas = page.locator("canvas");
