@@ -28,4 +28,14 @@ describe("replaceStone", () => {
       status: "different-diameter",
     });
   });
+
+  it("rejects a matte finish on red jasper without changing the design (DT-007)", () => {
+    const jade: Stone = { ...stone, name: "Jade" };
+    const pieces = [jade, plate, jade] as const;
+    const matteJasper: Stone = { ...jade, name: "Jaspe rojo", finish: "matte" };
+
+    expect(replaceStone(pieces, 0, matteJasper)).toEqual({ status: "incompatible-finish" });
+    expect(pieces).toEqual([jade, plate, jade]);
+    expect(jade).not.toHaveProperty("finish");
+  });
 });

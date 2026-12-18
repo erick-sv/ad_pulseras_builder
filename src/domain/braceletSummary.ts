@@ -4,6 +4,7 @@ import type { BraceletPiece, LogoPlate, Stone } from "./replaceLogoPlate";
 interface MaterialCount {
   readonly name: string;
   readonly diameterMm: Stone["diameterMm"];
+  readonly finish?: Stone["finish"];
   readonly count: number;
 }
 
@@ -24,9 +25,12 @@ export function summarizeBracelet(pieces: readonly BraceletPiece[]): BraceletCom
       continue;
     }
 
-    const { name, diameterMm } = piece;
-    const key = `${diameterMm}:${name}`;
-    materials.set(key, { name, diameterMm, count: (materials.get(key)?.count ?? 0) + 1 });
+    const { name, diameterMm, finish } = piece;
+    const key = JSON.stringify([name, diameterMm, finish]);
+    materials.set(key, {
+      name, diameterMm, count: (materials.get(key)?.count ?? 0) + 1,
+      ...(finish && { finish }),
+    });
     stoneCount++;
   }
 

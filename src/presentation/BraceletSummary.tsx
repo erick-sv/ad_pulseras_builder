@@ -37,8 +37,10 @@ export function BraceletSummary({ pieces, wristSizeCm }: {
         <dd>
           {composition.materials.length === 0 ? "Sin cuentas." : (
             <ul>
-              {composition.materials.map(({ name, diameterMm, count }) => (
-                <li key={`${diameterMm}:${name}`}>{name} · {diameterMm} mm · {count}</li>
+              {composition.materials.map(({ name, diameterMm, finish, count }) => (
+                <li key={JSON.stringify([name, diameterMm, finish])}>
+                  {name} · {diameterMm} mm{finish === "matte" ? " · Mate" : ""} · {count}
+                </li>
               ))}
             </ul>
           )}
