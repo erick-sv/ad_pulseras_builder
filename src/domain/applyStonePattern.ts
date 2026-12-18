@@ -1,17 +1,19 @@
 import { hasExactlyOneLogoPlate } from "./hasExactlyOneLogoPlate";
 import type { BraceletPiece, Stone } from "./replaceLogoPlate";
+import { hasCompatibleFinish } from "./stoneFinish";
 
 export type StonePattern = readonly [Stone] | readonly [Stone, Stone];
 
 type PatternResult =
   | { readonly status: "applied"; readonly pieces: readonly BraceletPiece[] }
-  | { readonly status: "invalid-plate-count" | "no-stones" | "different-diameter" };
+  | { readonly status: "invalid-plate-count" | "no-stones" | "different-diameter" | "incompatible-finish" };
 
 export function applyStonePattern(
   pieces: readonly BraceletPiece[],
   pattern: StonePattern,
 ): PatternResult {
   if (!hasExactlyOneLogoPlate(pieces)) return { status: "invalid-plate-count" };
+  if (!pattern.every(hasCompatibleFinish)) return { status: "incompatible-finish" };
 
   const replacements = pattern[1] === undefined
     ? [pattern[0], pattern[0]] as const

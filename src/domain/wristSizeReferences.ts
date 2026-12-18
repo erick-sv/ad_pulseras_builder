@@ -1,6 +1,7 @@
 import type { BraceletComposition } from "./braceletSummary";
 import { logoPlates, type BraceletPiece, type LogoPlate, type Stone } from "./replaceLogoPlate";
 import type { WristSizeCm } from "./wristSize";
+import { hasCompatibleFinish } from "./stoneFinish";
 
 interface WristSizeReference {
   readonly wristCm: WristSizeCm;
@@ -37,7 +38,7 @@ export function buildWristSizeReference(
   stone: Stone,
 ): readonly BraceletPiece[] | undefined {
   const sample = findWristSizeReference(size);
-  if (!sample || stone.diameterMm !== sample.stoneDiameterMm) return undefined;
+  if (!sample || stone.diameterMm !== sample.stoneDiameterMm || !hasCompatibleFinish(stone)) return undefined;
 
   return [sample.platePiece, ...Array.from({ length: sample.stoneCount }, () => stone)];
 }

@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
-import { demoStoneByName, demoStoneColors, demoStoneHasFinishOptions, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
+import { demoStoneByName, demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import { createBraceletStore } from "../application/braceletStore";
 import type { StoneInsertionPosition } from "../domain/editStoneCount";
 import { logoPlates } from "../domain/replaceLogoPlate";
+import { supportsMatteFinish } from "../domain/stoneFinish";
 import { wristSizesCm } from "../domain/wristSize";
 import { findWristSizeReference } from "../domain/wristSizeReferences";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
@@ -25,12 +26,15 @@ const editorTabs = [
   ["summary", "Resumen"],
 ] as const;
 
+const incompatibleFinishMessage = "El acabado no está disponible para ese material.";
+
 type EditorTab = (typeof editorTabs)[number][0];
 
 const defaultStone = demoStoneByName("Jade", 8);
 const braceletStore = createBraceletStore([defaultStone, logoPlates.chica, defaultStone]);
 
 const patternMessages = {
+  "incompatible-finish": incompatibleFinishMessage,
   applied: "Patrón aplicado.",
   "invalid-plate-count": "El patrón requiere exactamente una placa con logotipo.",
   "no-stones": "Agrega cuentas antes de aplicar un patrón.",
@@ -38,6 +42,7 @@ const patternMessages = {
 };
 
 const stoneCountMessages = {
+  "incompatible-finish": incompatibleFinishMessage,
   added: "Cuenta agregada.",
   removed: "Cuenta quitada.",
   undone: "Cambio deshecho.",
@@ -48,7 +53,8 @@ const stoneCountMessages = {
 };
 
 const stoneMessages = {
-  replaced: "Material de la cuenta actualizado.",
+  replaced: "Cuenta actualizada.",
+  "incompatible-finish": incompatibleFinishMessage,
   "invalid-stone": "Selecciona una cuenta de la pulsera.",
   "different-diameter": "El material de demostración debe conservar el diámetro de la cuenta.",
 };
@@ -241,7 +247,7 @@ export function BraceletDemo() {
                 onSwapStones={swapStones}
               />
               {selectedStoneIndex !== null && selectedStone?.kind === "stone" &&
-                demoStoneHasFinishOptions(selectedStone) && (
+                supportsMatteFinish(selectedStone.name) && (
                   <label className={styles.stoneFinish}>
                     Acabado de la cuenta
                     <select

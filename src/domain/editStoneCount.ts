@@ -1,12 +1,13 @@
 import { hasExactlyOneLogoPlate } from "./hasExactlyOneLogoPlate";
 import type { BraceletPiece, Stone } from "./replaceLogoPlate";
+import { hasCompatibleFinish } from "./stoneFinish";
 
 export type StoneInsertionPosition = "before" | "after" | "end";
 
 type StoneCountResult =
   | { readonly status: "added"; readonly pieces: readonly BraceletPiece[]; readonly index: number }
   | { readonly status: "removed"; readonly pieces: readonly BraceletPiece[] }
-  | { readonly status: "invalid-plate-count" | "different-diameter" | "invalid-stone" };
+  | { readonly status: "invalid-plate-count" | "different-diameter" | "invalid-stone" | "incompatible-finish" };
 
 export function insertStone(
   pieces: readonly BraceletPiece[],
@@ -16,6 +17,7 @@ export function insertStone(
   selectedIndex: number | null,
 ): StoneCountResult {
   if (!hasExactlyOneLogoPlate(pieces)) return { status: "invalid-plate-count" };
+  if (!hasCompatibleFinish(stone)) return { status: "incompatible-finish" };
   if (stone.diameterMm !== diameterMm ||
       pieces.some((piece) => piece.kind === "stone" && piece.diameterMm !== diameterMm)) {
     return { status: "different-diameter" };

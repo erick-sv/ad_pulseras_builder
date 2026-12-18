@@ -46,5 +46,9 @@ test("edits only the selected Jade finish and reports it in the summary", async 
   await editorTab(page, "Catálogo").click();
   await page.getByRole("button", { name: "Usar jaspe rojo · 8 mm" }).click();
   await editorTab(page, "Cuentas").click();
+  await third.click();
+  const jasper = pieces.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 1", exact: true });
+  await jasper.click();
+  await expect(jasper).toHaveAttribute("aria-pressed", "true");
   await expect(finish).toHaveCount(0);
 });
