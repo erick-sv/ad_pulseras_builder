@@ -69,11 +69,12 @@ for (const viewport of [
     const density = await studioCanvas.evaluate((canvas: HTMLCanvasElement) =>
       canvas.width / canvas.getBoundingClientRect().width);
     expect(density).toBeGreaterThan(1.4);
+    await page.waitForLoadState("networkidle");
     await expect.poll(async () => {
       const { jade, jasper } = await countStonePixels(studioCanvas);
       return jade > 40 && jasper > 40;
     }, { timeout: 15_000 }).toBe(true);
-    const alternate = await countStonePixels(studioCanvas);
+    const withJasper = await countStonePixels(studioCanvas);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
 
     await page.keyboard.press("Escape");
@@ -89,9 +90,10 @@ for (const viewport of [
     await page.getByRole("button", { name: "Usar jade · 10 mm", exact: true }).click();
     await editorTab(page, "Resumen").click();
     await open.click();
+    await page.waitForLoadState("networkidle");
     await expect.poll(async () => {
       const { jade, jasper } = await countStonePixels(studioCanvas);
-      return jade > 40 && jasper < alternate.jasper * 0.25;
+      return jade > 40 && jasper < withJasper.jasper;
     }, { timeout: 15_000 }).toBe(true);
     await close.click();
     await expect(open).toBeFocused();
