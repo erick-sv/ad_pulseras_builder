@@ -231,11 +231,11 @@ test("keeps the stone menu readable and operable on a narrow screen", async ({ p
   await expect(remove).toBeDisabled();
 });
 
-test("fits the loaded sample editor and keeps all account touch targets usable", async ({ page }) => {
-  test.setTimeout(60_000);
-  await page.goto("/");
-  for (const width of [320, 390, 767]) {
+for (const width of [320, 390, 767]) {
+  test(`fits the loaded sample editor and keeps stone controls usable at ${width}px`, async ({ page }) => {
+    test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
     for (const size of ["15", "20"]) {
       await editorTab(page, "Talla y diámetro").click();
       await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption(size);
@@ -264,5 +264,5 @@ test("fits the loaded sample editor and keeps all account touch targets usable",
       await expect(stone).toHaveCSS("outline-width", "2px");
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }
-  }
-});
+  });
+}
