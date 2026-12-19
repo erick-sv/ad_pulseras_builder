@@ -24,6 +24,7 @@ const displayStandDepth = 0.26;
 const studioLinen = "studio-linen";
 const studioLinenUrl = import.meta.env.BASE_URL + "assets/studio/linen.webp";
 const displayBackground = "#ececea";
+const darkDisplayBackground = "#49515b";
 const verticalFov = 48;
 const minDistance = 4;
 const maxDistance = 13;
@@ -172,6 +173,7 @@ interface BraceletSceneProps extends BraceletDesign {
   readonly onSelectPiece?: (index: number) => void;
   readonly studio?: boolean;
   readonly preview?: boolean;
+  readonly background?: string;
 }
 
 const stoneReflections = (
@@ -188,6 +190,7 @@ const plateEngravings = [
 
 function BraceletScene({
   pieces, stoneColors, stoneSurfaces, selectedPieceIndex, onSelectPiece, studio = false, preview = false,
+  background = displayBackground,
 }: BraceletSceneProps) {
   const [textures, setTextures] = useState<Readonly<Record<string, Texture>>>({});
 
@@ -230,7 +233,7 @@ function BraceletScene({
       {stoneReflections}
       {studio ? <StudioSet surfaceZ={studioSurfaceZ} linen={textures[studioLinen] ?? null} /> : (
         <>
-          <color attach="background" args={[displayBackground]} />
+          <color attach="background" args={[background]} />
           <hemisphereLight args={["#f4f7ff", "#77706a", 0.85]} />
           {!preview && <>
             <directionalLight position={[-3, 4, 6]} intensity={2.15} />
@@ -383,6 +386,7 @@ export function BraceletStudio(props: BraceletDesign) {
 
 export function BraceletViewer({ preview = false, ...props }: BraceletViewerProps) {
   const [view, setView] = useState<PresetView>(initialView);
+  const [darkBackground, setDarkBackground] = useState(false);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false,
   );
@@ -395,23 +399,36 @@ export function BraceletViewer({ preview = false, ...props }: BraceletViewerProp
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
             <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop="demand" fallback={unavailable}>
-              <BraceletScene {...props} preview={preview} />
+              <BraceletScene {...props} preview={preview}
+                background={darkBackground ? darkDisplayBackground : displayBackground} />
               <ViewCamera view={view} preview={preview} rotating={preview && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
           </ViewerErrorBoundary>
         </div>
-        {!preview && <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
-          {views.map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              aria-pressed={view === preset}
-              onClick={() => setView(preset)}
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>}
+        {!preview && (
+          <div className={styles.controls}>
+            <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
+              {views.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  aria-pressed={view === preset}
+                  onClick={() => setView(preset)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+            <label className={styles.backgroundControl}>
+              Fondo
+              <select value={darkBackground ? "dark" : "light"}
+                onChange={(event) => setDarkBackground(event.currentTarget.value === "dark")}>
+                <option value="light">Claro</option>
+                <option value="dark">Oscuro</option>
+              </select>
+            </label>
+          </div>
+        )}
       </div>
     </section>
   );
