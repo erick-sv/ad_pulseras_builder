@@ -25,7 +25,7 @@ test("renders nine textured demo stones and supports editing at both diameters",
   await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await Promise.all(loaded);
   const canvas = page.locator("canvas");
-  await expect(canvas).toHaveAttribute("data-camera-orientation", "28.000,65.000", { timeout: 15_000 });
+  await expect(canvas).toHaveAttribute("data-camera-orientation", "16.000,65.000", { timeout: 15_000 });
 
   const catalog = page.getByRole("group", { name: "Catálogo de demostración" });
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
@@ -54,7 +54,7 @@ test("renders nine textured demo stones and supports editing at both diameters",
   await pieces.getByRole("button", { name: "Jade · 10 mm · Pieza 2", exact: true }).click();
   await page.getByRole("button", { name: "Usar amatista · 10 mm", exact: true }).click();
   await expect(pieces.getByRole("button", { name: "Amatista · 10 mm · Pieza 2", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(canvas).toHaveAttribute("data-camera-orientation", "28.000,65.000");
+  await expect(canvas).toHaveAttribute("data-camera-orientation", "16.000,65.000");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
@@ -70,7 +70,7 @@ test("keeps the base-colored stone and working viewer if its texture fails", asy
   await select.click();
   await amethyst.click();
   await expect(amethyst.locator('[aria-hidden="true"]')).toHaveCSS("background-color", "rgb(135, 88, 172)");
-  await expect(canvas).toHaveAttribute("data-camera-orientation", "28.000,65.000");
+  await expect(canvas).toHaveAttribute("data-camera-orientation", "16.000,65.000");
   const fallback = await canvas.screenshot();
 
   await page.unroute(texture);
@@ -79,7 +79,7 @@ test("keeps the base-colored stone and working viewer if its texture fails", asy
   await loaded;
   await select.click();
   await amethyst.click();
-  await expect(canvas).toHaveAttribute("data-camera-orientation", "28.000,65.000");
+  await expect(canvas).toHaveAttribute("data-camera-orientation", "16.000,65.000");
   await expect.poll(() => canvas.screenshot()).not.toEqual(fallback);
   await expect(page.getByRole("button", { name: "Amatista · 8 mm · Pieza 1", exact: true })).toHaveAttribute("aria-pressed", "true");
 });

@@ -43,12 +43,13 @@ function angledView(label: string, azimuth: number, polar: number) {
 }
 
 const views = [
-  angledView("Frente", 28, 65),
-  angledView("Atrás", 208, 65),
-  angledView("Izquierda", -62, 65),
-  angledView("Derecha", 118, 65),
-  angledView("Arriba", 28, 32),
-  angledView("Abajo", 28, 148),
+  // Keep all presets oblique to the bracelet's XY plane so the ring stays visible.
+  angledView("Frente", 16, 65),
+  angledView("Atrás", -164, 65),
+  angledView("Izquierda", -42, 65),
+  angledView("Derecha", 42, 65),
+  angledView("Arriba", 12, 38),
+  angledView("Abajo", 12, 142),
 ] as const;
 
 const initialView = views[0];
@@ -222,6 +223,7 @@ function BraceletScene({
           {!preview && <>
             <directionalLight position={[-3, 4, 6]} intensity={2.15} />
             <directionalLight position={[4, -2, 3]} intensity={0.65} />
+            <directionalLight position={[2, 3, -5]} intensity={1.05} />
           </>}
         </>
       )}
