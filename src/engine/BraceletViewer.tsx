@@ -184,10 +184,12 @@ const stoneReflections = (
 );
 
 const smallPlateBackMark = "small-plate-back";
-const plateEngravings = [
+const smallPlateSilver = "small-plate-silver";
+const plateTextures = [
   [logoPlates.chica.name, import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg"],
   [logoPlates.grande.name, import.meta.env.BASE_URL + "assets/brand/ad-monogram.svg"],
   [smallPlateBackMark, import.meta.env.BASE_URL + "assets/brand/small-plate-back.svg"],
+  [smallPlateSilver, import.meta.env.BASE_URL + "assets/brand/small-plate-silver.webp"],
 ] as const;
 
 function BraceletScene({
@@ -200,12 +202,12 @@ function BraceletScene({
     let active = true;
     const loader = new TextureLoader();
     const sources = Object.entries(stoneSurfaces).map(([name, surface]) => [name, surface.url] as const);
-    sources.push(...plateEngravings);
+    sources.push(...plateTextures);
     if (studio) sources.push([studioLinen, studioLinenUrl]);
     const allocated = sources.map(([name, url]) =>
       loader.load(url, (texture) => {
         if (!active) return;
-        texture.colorSpace = SRGBColorSpace;
+        if (name !== smallPlateSilver) texture.colorSpace = SRGBColorSpace;
         if (name in stoneSurfaces) texture.wrapS = RepeatWrapping;
         texture.anisotropy = 4;
         setTextures((previous) => ({ ...previous, [name]: texture }));
@@ -267,7 +269,8 @@ function BraceletScene({
           const markAspect = piece.name === logoPlates.grande.name ? 512 / 244 : 192 / 144;
           const isSmallPlate = piece.name === logoPlates.chica.name;
           const backEngraving = isSmallPlate ? textures[smallPlateBackMark] : undefined;
-          const markRotation = studio && isSmallPlate ? Math.PI : 0;
+          const silverGrain = isSmallPlate ? textures[smallPlateSilver] : undefined;
+          const markRotation = isSmallPlate ? Math.PI : 0;
           const markHeight = 0.43;
           const markWidth = markHeight * markAspect * (width / 8) / (length / 12);
           return (
@@ -278,11 +281,13 @@ function BraceletScene({
                 onSelectPiece(index);
               } : undefined}>
 
-              <RoundedBox args={[0.95, 0.58, 0.19]} radius={0.045} smoothness={2} castShadow={studio}>
-                <meshStandardMaterial color="#d4d8dc" metalness={0.86} roughness={0.3} />
+              <RoundedBox args={[0.95, isSmallPlate ? 0.66 : 0.58, 0.19]} radius={0.045} smoothness={2} castShadow={studio}>
+                <meshStandardMaterial key={silverGrain ? "grain" : "plain"}
+                  color="#d4d8dc" metalness={0.86} roughness={isSmallPlate ? 0.36 : 0.3}
+                  bumpMap={silverGrain} bumpScale={0.008} />
               </RoundedBox>
               {index === selectedPieceIndex && (
-                <RoundedBox args={[1.02, 0.65, 0.23]} radius={0.055} smoothness={2}>
+                <RoundedBox args={[1.02, isSmallPlate ? 0.73 : 0.65, 0.23]} radius={0.055} smoothness={2}>
                   <meshBasicMaterial color="#E3C48C" side={BackSide} toneMapped={false} />
                 </RoundedBox>
               )}
