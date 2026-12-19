@@ -24,6 +24,8 @@ export function BraceletCheckout({ subtotal, onBack }: {
           <dl className={styles.checkoutCode}>
             <dt>Código de compra de prueba</dt>
             <dd><code>{code}</code></dd>
+            <dt>Fecha de compra simulada</dt>
+            <dd><time dateTime="2027-01-15">15 de enero de 2027</time></dd>
           </dl>
           <dl className={styles.checkoutSubtotal}>
             <dt>Subtotal de demostración</dt>
@@ -34,6 +36,10 @@ export function BraceletCheckout({ subtotal, onBack }: {
             <p>Las pulseras AD cuentan con garantía de por vida en compras reales. Para solicitar ayuda con su compra, tenga a mano su código de pedido.</p>
           </section>
           <p>La simulación terminó. No se realizó ningún cargo ni se generó un pedido o envío real.</p>
+          <footer className={styles.checkoutBusiness}>
+            <strong>AD Jewelry Store</strong>
+            <span>Joyería artesanal · Desde 2017</span>
+          </footer>
           <button className={styles.renderButton} type="button" onClick={onBack}>Volver al builder</button>
         </>
       ) : (

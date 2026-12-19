@@ -91,6 +91,9 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(confirmation.getByText("$4,000 MXN", { exact: true })).toBeVisible();
   await expect(confirmation.getByRole("heading", { name: "Garantía de por vida" })).toBeVisible();
   await expect(confirmation.getByText(/No se realizó ningún cargo/)).toBeVisible();
+  await expect(confirmation.getByText("AD Jewelry Store", { exact: true })).toBeVisible();
+  await expect(confirmation.getByText("Fecha de compra simulada", { exact: true })).toBeVisible();
+  await expect(confirmation.locator("time")).toHaveAttribute("datetime", "2027-01-15");
   await confirmation.getByRole("button", { name: "Volver al builder" }).click();
   await expect(buy).toBeFocused();
   await expect(summary).toContainText("Placa grande");

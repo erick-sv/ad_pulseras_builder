@@ -5,7 +5,6 @@ import { demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwa
 import type { createBraceletStore } from "../application/braceletStore";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 import { findWristSizeEstimate } from "../domain/wristSizeEstimates";
-import { supportsMatteFinish } from "../domain/stoneFinish";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletCheckout } from "./BraceletCheckout";
 import { BraceletPieceList } from "./BraceletPieceList";
@@ -27,7 +26,7 @@ const incompatibleFinishMessage = "El acabado no está disponible para ese mater
 type EditorTab = (typeof editorTabs)[number][0];
 
 const stoneMessages = {
-  replaced: "Pieza actualizada.",
+  replaced: "",
   "incompatible-finish": incompatibleFinishMessage,
   "invalid-stone": "Selecciona una pieza.",
   "different-diameter": "El material de demostración debe conservar el diámetro de la pieza.",
@@ -229,22 +228,6 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
                   ))}
                 </div>
               </fieldset>
-              {selectedStoneIndex !== null && selectedStone?.kind === "stone" &&
-                supportsMatteFinish(selectedStone.name) && (
-                  <label className={styles.stoneFinish}>
-                    Acabado de la pieza
-                    <select
-                      value={selectedStone.finish ?? "standard"}
-                      onChange={(event) => replaceStone(selectedStoneIndex, {
-                        ...selectedStone,
-                        finish: event.currentTarget.value === "matte" ? "matte" : undefined,
-                      })}
-                    >
-                      <option value="standard">Actual</option>
-                      <option value="matte">Mate</option>
-                    </select>
-                  </label>
-                )}
               <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
             </>}
           </div>
