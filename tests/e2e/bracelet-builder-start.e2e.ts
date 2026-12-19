@@ -11,7 +11,7 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await expect(canvas).toBeVisible();
   await expect(wrist).toHaveValue("");
   await expect(diameter).toHaveValue("");
-  await expect(page.getByRole("tablist").getByRole("tab")).toHaveText(["Talla y diámetro", "Catálogo", "Placa", "Resumen"]);
+  await expect(page.getByRole("tablist").getByRole("tab")).toHaveText(["Talla y diámetro", "Catálogo", "Resumen"]);
   await expect(editorTab(page, "Talla y diámetro")).toHaveAttribute("aria-selected", "true");
   await expect(editorTab(page, "Catálogo")).toBeDisabled();
   const pause = page.getByRole("button", { name: "Pausar giro" });

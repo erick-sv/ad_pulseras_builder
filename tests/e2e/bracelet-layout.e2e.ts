@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
 
-const tabs = ["Talla y diámetro", "Catálogo", "Placa", "Resumen"];
+const tabs = ["Talla y diámetro", "Catálogo", "Resumen"];
 
 test("shows one editor panel below the viewer at desktop, tablet and mobile widths", async ({ page }) => {
   await page.goto("/tests/e2e/fixtures/bracelet-editor.html");

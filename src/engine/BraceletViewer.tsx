@@ -12,8 +12,8 @@ interface BraceletDesign {
 }
 
 interface BraceletViewerProps extends BraceletDesign {
-  readonly selectedStoneIndex: number | null;
-  readonly onSelectStone?: (index: number) => void;
+  readonly selectedPieceIndex: number | null;
+  readonly onSelectPiece?: (index: number) => void;
   readonly preview?: boolean;
 }
 
@@ -153,8 +153,8 @@ function ViewCamera({ view, preview, rotating, reducedMotion }: {
 }
 
 interface BraceletSceneProps extends BraceletDesign {
-  readonly selectedStoneIndex?: number | null;
-  readonly onSelectStone?: (index: number) => void;
+  readonly selectedPieceIndex?: number | null;
+  readonly onSelectPiece?: (index: number) => void;
   readonly studio?: boolean;
 }
 
@@ -171,7 +171,7 @@ const plateEngravings = [
 ] as const;
 
 function BraceletScene({
-  pieces, stoneColors, stoneSurfaces, selectedStoneIndex, onSelectStone, studio = false,
+  pieces, stoneColors, stoneSurfaces, selectedPieceIndex, onSelectPiece, studio = false,
 }: BraceletSceneProps) {
   const [textures, setTextures] = useState<Readonly<Record<string, Texture>>>({});
 
@@ -237,11 +237,20 @@ function BraceletScene({
           const markWidth = markHeight * markAspect * (width / 8) / (length / 12);
           return (
             <group key={index} position={position} rotation={[0, 0, angle + Math.PI / 2]}
-              scale={[sceneScale * length / 12, sceneScale * width / 8, sceneScale * height / 2]}>
+              scale={[sceneScale * length / 12, sceneScale * width / 8, sceneScale * height / 2]}
+              onClick={onSelectPiece ? (event) => {
+                event.stopPropagation();
+                onSelectPiece(index);
+              } : undefined}>
 
               <RoundedBox args={[0.95, 0.58, 0.19]} radius={0.045} smoothness={2} castShadow={studio}>
                 <meshStandardMaterial color="#d4d8dc" metalness={0.86} roughness={0.3} />
               </RoundedBox>
+              {index === selectedPieceIndex && (
+                <RoundedBox args={[1.02, 0.65, 0.23]} radius={0.055} smoothness={2}>
+                  <meshBasicMaterial color="#E3C48C" side={BackSide} toneMapped={false} />
+                </RoundedBox>
+              )}
               {engraving && (
                 <mesh position={[0, 0, 0.097]}>
                   <planeGeometry args={[markWidth, markHeight]} />
@@ -252,7 +261,7 @@ function BraceletScene({
           );
         }
 
-        const selected = index === selectedStoneIndex;
+        const selected = index === selectedPieceIndex;
         const map = textures[piece.name] ?? null;
         const matte = piece.finish === "matte";
         const roughness = stoneSurfaces[piece.name]?.roughness ?? 0.42;
@@ -260,9 +269,9 @@ function BraceletScene({
         return (
           <group key={index} position={position} scale={sceneScale * piece.diameterMm / 8}>
             <mesh castShadow={studio} rotation={map ? [index * 0.61, index * 2.39996, 0] : undefined}
-              onClick={onSelectStone ? (event) => {
+              onClick={onSelectPiece ? (event) => {
                 event.stopPropagation();
-                onSelectStone(index);
+                onSelectPiece(index);
               } : undefined}
             >
               <sphereGeometry args={[0.37, studio ? 48 : 32, studio ? 32 : 24]} />
@@ -345,7 +354,7 @@ export function BraceletViewer({ preview = false, ...props }: BraceletViewerProp
   return (
     <section aria-labelledby="bracelet-viewer">
       <h2 id="bracelet-viewer">Visor 3D</h2>
-      <p>{preview ? "Pulsera de ejemplo" : "Selecciona una cuenta en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
+      <p>{preview ? "Pulsera de ejemplo" : "Selecciona una cuenta o la placa en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
       <div className={styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>

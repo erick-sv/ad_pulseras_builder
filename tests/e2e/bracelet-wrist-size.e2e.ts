@@ -62,7 +62,7 @@ test("replaces either sample plate by keyboard without changing its stones or vi
   const canvas = page.locator("canvas");
   const orientation = "118.000,65.000";
 
-  await editorTab(page, "Placa").click();
+  await list.getByRole("button", { name: "Placa chica", exact: true }).click();
   await expect(small).toHaveAttribute("aria-pressed", "true");
   await expect(rows.nth(1)).toHaveText("Placa chica");
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
@@ -80,13 +80,14 @@ test("replaces either sample plate by keyboard without changing its stones or vi
     await selected.click();
     const before = await rows.allTextContents();
 
-    await editorTab(page, "Placa").click();
+    const currentPlate = list.getByRole("button", { name: wrist === "15" ? "Placa chica" : "Placa grande", exact: true });
+    await currentPlate.press("Enter");
     await expect(active).toHaveAttribute("aria-pressed", "true");
     await editorTab(page, "Resumen").click();
     await expect(summary.getByRole("status")).toContainText("Coincide con la muestra");
     await expect(matchedComfort).toBeVisible();
     await expect(notice).toHaveCount(0);
-    await editorTab(page, "Placa").click();
+    await editorTab(page, "Catálogo").click();
     await active.focus();
     await page.keyboard.press(wrist === "15" ? "Tab" : "Shift+Tab");
     await expect(alternate).toBeFocused();
@@ -96,7 +97,7 @@ test("replaces either sample plate by keyboard without changing its stones or vi
     await expect(alternate).toHaveAttribute("aria-pressed", "true");
     await expect(rows).toHaveText([plate, ...before.slice(1)]);
     await editorTab(page, "Catálogo").click();
-    await expect(selected).toHaveAttribute("aria-pressed", "true");
+    await expect(list.getByRole("button", { name: plate, exact: true })).toHaveAttribute("aria-pressed", "true");
     await editorTab(page, "Talla y diámetro").click();
     await expect(size).toHaveValue(wrist);
     await expect(canvas).toHaveAttribute("data-camera-orientation", orientation);

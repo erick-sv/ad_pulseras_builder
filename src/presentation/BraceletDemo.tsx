@@ -15,7 +15,6 @@ const brandMark = import.meta.env.BASE_URL + "assets/brand/ad-monogram.svg";
 const editorTabs = [
   ["sizing", "Talla y diámetro"],
   ["catalog", "Catálogo"],
-  ["plate", "Placa"],
   ["summary", "Resumen"],
 ] as const;
 
@@ -45,6 +44,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
   const renderDialog = useRef<HTMLDialogElement>(null);
   const renderButton = useRef<HTMLButtonElement>(null);
   const catalogTab = useRef<HTMLButtonElement>(null);
+  const [plateSelected, setPlateSelected] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<EditorTab>("catalog");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
@@ -55,10 +55,20 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
   const replacePlate = useStore(braceletStore, (state) => state.replacePlate);
   const replaceStone = useStore(braceletStore, (state) => state.replaceStone);
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
-  const selectedStone = selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
+  const selectedStone = plateSelected || selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
   const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
   const materials = demoStoneMaterialsFor(stoneDiameterMm);
-  const activePlate = pieces.find((piece) => piece.kind === "logo-plate");
+  const plateIndex = pieces.findIndex((piece) => piece.kind === "logo-plate");
+  const activePlate = pieces[plateIndex];
+  const selectedPieceIndex = plateSelected ? plateIndex : selectedStoneIndex;
+
+  function selectPiece(index: number) {
+    const piece = pieces[index];
+    if (!piece) return;
+    setPlateSelected(piece.kind === "logo-plate");
+    if (piece.kind === "stone") selectStone(index);
+    setActiveTab("catalog");
+  }
   const preview = wristSizeCm === null ? previewPieces : undefined;
   const visibleTab = preview ? "sizing" : activeTab;
 
@@ -82,12 +92,9 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
             pieces={preview ?? pieces}
             stoneSurfaces={demoStoneSurfaces}
             stoneColors={demoStoneColors}
-            selectedStoneIndex={selectedStoneIndex}
+            selectedPieceIndex={selectedPieceIndex}
             preview={preview !== undefined}
-            onSelectStone={preview ? undefined : (index) => {
-              selectStone(index);
-              setActiveTab("catalog");
-            }}
+            onSelectPiece={preview ? undefined : selectPiece}
           />
         </div>
         <section className={styles.editor} aria-label="Edición de la pulsera">
@@ -130,85 +137,88 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
             id="editor-panel-catalog"
             aria-labelledby="editor-tab-catalog"
             hidden={visibleTab !== "catalog"}
-            tabIndex={selectedStone?.kind === "stone" ? undefined : 0}
+            tabIndex={selectedPieceIndex === null ? 0 : undefined}
           >
             <section aria-labelledby="bracelet-pieces">
               <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
               <BraceletPieceList
                 pieces={pieces}
                 stoneColors={demoStoneColors}
-                selectedStoneIndex={selectedStoneIndex}
-                onSelectStone={selectStone}
+                selectedPieceIndex={selectedPieceIndex}
+                onSelectPiece={selectPiece}
               />
             </section>
-            <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
-              <legend>Catálogo de demostración</legend>
-              {selectedStone?.kind !== "stone" && <p>Selecciona una cuenta para cambiar su material.</p>}
-              <div className={styles.materials}>
-                {materials.map(({ stone, color }) => (
+            {plateSelected && <>
+              <fieldset>
+                <legend>Reemplazar placa con logotipo</legend>
+                {plates.map((plate) => (
                   <button
-                    key={stone.name}
-                    className={styles.material}
+                    key={plate.name}
                     type="button"
-                    aria-pressed={selectedStone?.kind === "stone" && selectedStone.name === stone.name}
-                    aria-label={`Usar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
-                    onClick={() => {
-                      if (selectedStoneIndex !== null && selectedStone?.name !== stone.name) {
-                        replaceStone(selectedStoneIndex, stone);
-                      }
-                    }}
+                    aria-pressed={activePlate === plate}
+                    onClick={() => replacePlate(plate)}
                   >
-                    <span
-                      className={styles.swatch}
-                      style={demoStoneSwatch(stone.name, color)}
-                      aria-hidden="true"
-                    />
-                    <span>{stone.name}</span>
-                    <span className={styles.diameter}>{stone.diameterMm} mm</span>
+                    Usar {plate.name.toLowerCase()}
                   </button>
                 ))}
-              </div>
-            </fieldset>
-            {selectedStoneIndex !== null && selectedStone?.kind === "stone" &&
-              supportsMatteFinish(selectedStone.name) && (
-                <label className={styles.stoneFinish}>
-                  Acabado de la cuenta
-                  <select
-                    value={selectedStone.finish ?? "standard"}
-                    onChange={(event) => replaceStone(selectedStoneIndex, {
-                      ...selectedStone,
-                      finish: event.currentTarget.value === "matte" ? "matte" : undefined,
-                    })}
-                  >
-                    <option value="standard">Actual</option>
-                    <option value="matte">Mate</option>
-                  </select>
-                </label>
-              )}
-            <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
+              </fieldset>
+              <p role="status">{status === null ? "" : messages[status]}</p>
+            </>}
+            {!plateSelected && <>
+              <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
+                <legend>Catálogo de demostración</legend>
+                {selectedStone?.kind !== "stone" && <p>Selecciona una cuenta o la placa para cambiarla.</p>}
+                <div className={styles.materials}>
+                  {materials.map(({ stone, color }) => (
+                    <button
+                      key={stone.name}
+                      className={styles.material}
+                      type="button"
+                      aria-pressed={selectedStone?.kind === "stone" && selectedStone.name === stone.name}
+                      aria-label={`Usar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
+                      onClick={() => {
+                        if (selectedStoneIndex !== null && selectedStone?.name !== stone.name) {
+                          replaceStone(selectedStoneIndex, stone);
+                        }
+                      }}
+                    >
+                      <span
+                        className={styles.swatch}
+                        style={demoStoneSwatch(stone.name, color)}
+                        aria-hidden="true"
+                      />
+                      <span>{stone.name}</span>
+                      <span className={styles.diameter}>{stone.diameterMm} mm</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              {selectedStoneIndex !== null && selectedStone?.kind === "stone" &&
+                supportsMatteFinish(selectedStone.name) && (
+                  <label className={styles.stoneFinish}>
+                    Acabado de la cuenta
+                    <select
+                      value={selectedStone.finish ?? "standard"}
+                      onChange={(event) => replaceStone(selectedStoneIndex, {
+                        ...selectedStone,
+                        finish: event.currentTarget.value === "matte" ? "matte" : undefined,
+                      })}
+                    >
+                      <option value="standard">Actual</option>
+                      <option value="matte">Mate</option>
+                    </select>
+                  </label>
+                )}
+              <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
+            </>}
           </div>
           <div role="tabpanel" id="editor-panel-sizing"
             aria-labelledby="editor-tab-sizing" hidden={visibleTab !== "sizing"}>
             {renderSizing(() => {
+              setPlateSelected(false);
               setActiveTab("catalog");
               requestAnimationFrame(() => catalogTab.current?.focus());
             })}
-          </div>
-          <div role="tabpanel" id="editor-panel-plate" aria-labelledby="editor-tab-plate" hidden={visibleTab !== "plate"}>
-            <fieldset>
-              <legend>Reemplazar placa con logotipo</legend>
-              {plates.map((plate) => (
-                <button
-                  key={plate.name}
-                  type="button"
-                  aria-pressed={activePlate === plate}
-                  onClick={() => replacePlate(plate)}
-                >
-                  Usar {plate.name.toLowerCase()}
-                </button>
-              ))}
-            </fieldset>
-            <p role="status">{status === null ? "" : messages[status]}</p>
           </div>
           <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={visibleTab !== "summary"} tabIndex={0}>
             <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />

@@ -105,6 +105,8 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
 
   await first.focus();
   await page.keyboard.press("Tab");
+  await expect(pieces.getByRole("button", { name: "Placa chica", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(third).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(third).toHaveAttribute("aria-pressed", "true");
@@ -117,10 +119,14 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
   await expect(third).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => isStoneHighlighted(page, canvas, 2, 118)).toBe(true);
 
-  await editorTab(page, "Placa").click();
+  const platePoint = await stoneProjection(canvas, 1, 118);
+  await canvas.click({ position: { x: platePoint.x, y: platePoint.y } });
+  await expect(pieces.getByRole("button", { name: "Placa chica", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Usar placa grande" }).click();
   await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa grande");
+  await expect(pieces.getByRole("button", { name: "Placa grande", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await third.click();
   await expect(third).toHaveAttribute("aria-pressed", "true");
   await expect(first).toHaveAttribute("aria-pressed", "false");
   await expect(canvas).toHaveAttribute(orientation, "118.000,65.000");

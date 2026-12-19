@@ -42,10 +42,10 @@ test("moves the camera for all six buttons and preserves it during plate replace
   }, orientationAttribute);
 
   const rightOrientation = views[3][1];
-  const rightImage = await canvas.screenshot();
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" }).getByRole("listitem");
 
-  await editorTab(page, "Placa").click();
+  await page.getByRole("button", { name: "Placa chica", exact: true }).click();
+  const rightImage = await canvas.screenshot();
   await page.getByRole("button", { name: "Usar placa grande" }).click();
   await editorTab(page, "Catálogo").click();
   await expect(pieces.nth(1)).toHaveText("Placa grande");
@@ -54,7 +54,6 @@ test("moves the camera for all six buttons and preserves it during plate replace
   await expect(canvas).toHaveAttribute("data-camera-moved", "false");
   await expect(controls.getByRole("button", { name: "Derecha", pressed: true })).toBeVisible();
 
-  await editorTab(page, "Placa").click();
   await page.getByRole("button", { name: "Usar placa chica" }).click();
   await editorTab(page, "Catálogo").click();
   await expect(pieces.nth(1)).toHaveText("Placa chica");
