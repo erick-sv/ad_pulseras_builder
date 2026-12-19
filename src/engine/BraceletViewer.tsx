@@ -1,7 +1,7 @@
 import { Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BackSide, MathUtils, PCFShadowMap, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type Texture } from "three";
+import { BackSide, MathUtils, PCFShadowMap, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type DirectionalLight, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 
@@ -93,6 +93,7 @@ function ViewCamera({ view, preview, rotating, reducedMotion }: {
   const spherical = useRef(new Spherical());
   const previousFit = useRef(initialDistance);
   const firstTransitionFrame = useRef(true);
+  const previewLight = useRef<DirectionalLight>(null);
   const invalidate = useThree((state) => state.invalidate);
 
   useLayoutEffect(() => {
@@ -134,6 +135,12 @@ function ViewCamera({ view, preview, rotating, reducedMotion }: {
 
     camera.position.setFromSpherical(current);
     camera.lookAt(0, 0, 0);
+    if (previewLight.current) {
+      previewLight.current.position
+        .set(-current.radius * 0.42, current.radius * 0.45, 0)
+        .applyQuaternion(camera.quaternion)
+        .add(camera.position);
+    }
 
     // Expose the applied camera direction independently of scene materials.
     const azimuth = MathUtils.euclideanModulo(MathUtils.radToDeg(current.theta) + 180, 360) - 180;
@@ -147,6 +154,8 @@ function ViewCamera({ view, preview, rotating, reducedMotion }: {
     }
   });
 
+  if (preview) return <directionalLight ref={previewLight} intensity={2.35} />;
+
   return (
     <OrbitControls enabled={!preview} enableRotate={false} enablePan={false} minDistance={minDistance} maxDistance={maxDistance} />
   );
@@ -156,6 +165,7 @@ interface BraceletSceneProps extends BraceletDesign {
   readonly selectedPieceIndex?: number | null;
   readonly onSelectPiece?: (index: number) => void;
   readonly studio?: boolean;
+  readonly preview?: boolean;
 }
 
 const stoneReflections = (
@@ -171,7 +181,7 @@ const plateEngravings = [
 ] as const;
 
 function BraceletScene({
-  pieces, stoneColors, stoneSurfaces, selectedPieceIndex, onSelectPiece, studio = false,
+  pieces, stoneColors, stoneSurfaces, selectedPieceIndex, onSelectPiece, studio = false, preview = false,
 }: BraceletSceneProps) {
   const [textures, setTextures] = useState<Readonly<Record<string, Texture>>>({});
 
@@ -209,8 +219,10 @@ function BraceletScene({
         <>
           <color attach="background" args={[displayBackground]} />
           <hemisphereLight args={["#f4f7ff", "#77706a", 0.85]} />
-          <directionalLight position={[-3, 4, 6]} intensity={2.15} />
-          <directionalLight position={[4, -2, 3]} intensity={0.65} />
+          {!preview && <>
+            <directionalLight position={[-3, 4, 6]} intensity={2.15} />
+            <directionalLight position={[4, -2, 3]} intensity={0.65} />
+          </>}
         </>
       )}
       <mesh castShadow={studio}>
@@ -359,7 +371,7 @@ export function BraceletViewer({ preview = false, ...props }: BraceletViewerProp
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
             <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop="demand" fallback={unavailable}>
-              <BraceletScene {...props} />
+              <BraceletScene {...props} preview={preview} />
               <ViewCamera view={view} preview={preview} rotating={preview && !paused && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
           </ViewerErrorBoundary>
