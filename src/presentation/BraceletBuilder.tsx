@@ -9,9 +9,10 @@ import { findWristSizeEstimate } from "../domain/wristSizeEstimates";
 import { BraceletDemo } from "./BraceletDemo";
 import styles from "./BraceletDemo.module.scss";
 
-function BraceletMeasurements({ store, onConfigured }: {
+function BraceletMeasurements({ store, onConfigured, verifiedFit }: {
   readonly store: ReturnType<typeof createBraceletStore>;
   readonly onConfigured: () => void;
+  readonly verifiedFit: boolean;
 }) {
   const wristSizeCm = useStore(store, (state) => state.wristSizeCm);
   const stoneDiameterMm = useStore(store, (state) => state.stoneDiameterMm);
@@ -59,8 +60,9 @@ function BraceletMeasurements({ store, onConfigured }: {
       </div>
       <p role="status">
         {estimate && (
-          `${estimate.stoneCount} piezas de ${diameter} mm. Placa chica incluida. ` +
-          (estimate.hasPhysicalSample ? "Medida probada con placa chica." : "Cantidad estimada. Ajuste pendiente de verificar.")
+          `Configuración inicial: ${estimate.stoneCount} piezas de ${diameter} mm y placa chica. ` +
+          (verifiedFit ? "El diseño actual coincide con una muestra física en cantidad, diámetro y placa."
+            : "Ajuste pendiente de verificar para esta configuración.")
         )}
       </p>
     </section>
@@ -82,6 +84,6 @@ export function BraceletBuilder() {
 
   return (
     <BraceletDemo braceletStore={store} previewPieces={previewPieces}
-      renderSizing={(onConfigured) => <BraceletMeasurements store={store} onConfigured={onConfigured} />} />
+      renderSizing={(onConfigured, verifiedFit) => <BraceletMeasurements store={store} onConfigured={onConfigured} verifiedFit={verifiedFit} />} />
   );
 }

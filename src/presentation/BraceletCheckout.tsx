@@ -33,7 +33,7 @@ export function BraceletCheckout({ subtotal, onBack }: {
           </dl>
           <section className={styles.checkoutWarranty} aria-labelledby="checkout-warranty">
             <h3 id="checkout-warranty">Garantía de por vida</h3>
-            <p>Las pulseras AD cuentan con garantía de por vida en compras reales. Para solicitar ayuda con su compra, tenga a mano su código de pedido.</p>
+            <p>La garantía de por vida forma parte de la información de AD. Las condiciones y el canal de atención se confirmarán al habilitar la compra real.</p>
           </section>
           <p>La simulación terminó. No se realizó ningún cargo ni se generó un pedido o envío real.</p>
           <footer className={styles.checkoutBusiness}>

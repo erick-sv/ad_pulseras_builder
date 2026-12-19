@@ -1,4 +1,4 @@
-import type { BraceletComposition } from "./braceletSummary";
+import { summarizeBracelet, type BraceletComposition } from "./braceletSummary";
 import { logoPlates, type BraceletPiece, type LogoPlate, type Stone } from "./replaceLogoPlate";
 import type { WristSizeCm } from "./wristSize";
 import { hasCompatibleFinish } from "./stoneFinish";
@@ -70,4 +70,14 @@ export function compareWristReference(
   }
 
   return differences;
+}
+
+export function matchesComfortableWristReference(
+  pieces: readonly BraceletPiece[],
+  size: WristSizeCm,
+  diameter: Stone["diameterMm"],
+): boolean {
+  const reference = findWristSizeReference(size, diameter);
+  return reference?.observedComfort === "comfortable" &&
+    compareWristReference(summarizeBracelet(pieces), reference).length === 0;
 }

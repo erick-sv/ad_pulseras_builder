@@ -31,7 +31,7 @@ Las reglas confirmadas son obligatorias. Las decisiones pendientes no constituye
 | DR-006 | Exactamente una placa con logotipo por pulsera. | Todo diseño válido contiene una sola placa; no permitir eliminarla sin reemplazo ni duplicarla. |
 | DR-007 | Separadores metálicos entre cualquier par de piedras o alrededor de la placa. | Validar las posiciones respecto a los componentes vecinos, considerando el cierre circular. |
 | DR-008 | Agregar, eliminar, sustituir y reordenar piedras respetando la medida. | Una modificación no puede producir un diseño declarado válido si incumple las restricciones dimensionales. |
-| DR-009 | Acabados mate y brillante según el material. | Ofrecer únicamente acabados disponibles para el material seleccionado. |
+| DR-009 | Acabado disponible según el material. | La demostración ofrece exclusivamente el acabado original de cada material, incluido Jade. Se rechazan acabados alternativos. |
 | DR-010 | Patrones uniforme, alternado de dos materiales, alternado de tres materiales, simétrico y aleatorio. | Cada patrón cumple su definición y las demás reglas del dominio. |
 | DR-011 | Diseño predeterminado basado en la fotografía de la pulsera real. | La configuración inicial reproduce la referencia una vez confirmados sus componentes y dimensiones. |
 
@@ -92,9 +92,9 @@ Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se r
 | 21 | 29 | 21 |
 | 22 | 30 | 22 |
 
-El propietario aprobó estas cantidades como punto de partida. Salvo la referencia de 15 cm con 8 mm y placa chica, son estimaciones pendientes de validar. La capacidad máxima y la fabricación requieren comprobación física. Elegir otra combinación de la tabla regenera el diseño con sus piedras iniciales y placa chica.
+El propietario aprobó estas cantidades como punto de partida. Salvo la referencia de 15 cm con 8 mm y placa chica, son estimaciones pendientes de validar. La capacidad máxima y la fabricación requieren comprobación física. Elegir otra combinación de la tabla regenera el diseño con sus piedras iniciales y placa chica. La indicación sobre la coincidencia con una muestra se calcula sobre el diseño actual, incluida la placa seleccionada, y se distingue de la composición inicial.
 
-**Edición de piedras.** Catálogo permite seleccionar una cuenta y cambiar su material o acabado. La cantidad, el diámetro y la posición se conservan durante la sustitución.
+**Edición de piedras.** Catálogo permite seleccionar una pieza y cambiar su material. Cada material conserva su único acabado disponible en la demostración. La cantidad, el diámetro y la posición se conservan durante la sustitución.
 
 ## 6. Diseño predeterminado
 

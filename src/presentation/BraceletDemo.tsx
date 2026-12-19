@@ -4,7 +4,7 @@ import { getBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
 import { demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import type { createBraceletStore } from "../application/braceletStore";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
-import { findWristSizeEstimate } from "../domain/wristSizeEstimates";
+import { matchesComfortableWristReference } from "../domain/wristSizeReferences";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletCheckout } from "./BraceletCheckout";
 import { BraceletPieceList } from "./BraceletPieceList";
@@ -42,7 +42,7 @@ const messages = {
 export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
   readonly braceletStore: ReturnType<typeof createBraceletStore>;
   readonly previewPieces?: readonly BraceletPiece[];
-  readonly renderSizing: (onConfigured: () => void) => ReactNode;
+  readonly renderSizing: (onConfigured: () => void, verifiedFit: boolean) => ReactNode;
 }) {
   const purchaseButton = useRef<HTMLButtonElement>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -75,9 +75,9 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
     setActiveTab("catalog");
   }
   const preview = wristSizeCm === null ? previewPieces : undefined;
-  const estimate = wristSizeCm === null ? undefined : findWristSizeEstimate(wristSizeCm, stoneDiameterMm);
-  const unverifiedFit = previewPieces && estimate &&
-    (!estimate.hasPhysicalSample || activePlate?.name !== logoPlates.chica.name);
+  const verifiedFit = wristSizeCm !== null &&
+    matchesComfortableWristReference(pieces, wristSizeCm, stoneDiameterMm);
+  const unverifiedFit = previewPieces && wristSizeCm !== null && !verifiedFit;
   const visibleTab = preview ? "sizing" : activeTab;
   const configuration = wristSizeCm === null ? undefined : {
     schemaVersion: 1,
@@ -237,7 +237,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
               setPlateSelected(false);
               setActiveTab("catalog");
               requestAnimationFrame(() => catalogTab.current?.focus());
-            })}
+            }, verifiedFit)}
           </div>
           <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={visibleTab !== "summary"} tabIndex={0}>
             <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />

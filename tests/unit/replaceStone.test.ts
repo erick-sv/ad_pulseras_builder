@@ -29,12 +29,12 @@ describe("replaceStone", () => {
     });
   });
 
-  it("rejects a matte finish on red jasper without changing the design (DT-007)", () => {
+  it.each(["Jade", "Jaspe rojo"])("rejects matte %s without changing the design (DT-007)", (name) => {
     const jade: Stone = { ...stone, name: "Jade" };
     const pieces = [jade, plate, jade] as const;
-    const matteJasper: Stone = { ...jade, name: "Jaspe rojo", finish: "matte" };
+    const matteStone: Stone = { ...jade, name, finish: "matte" };
 
-    expect(replaceStone(pieces, 0, matteJasper)).toEqual({ status: "incompatible-finish" });
+    expect(replaceStone(pieces, 0, matteStone)).toEqual({ status: "incompatible-finish" });
     expect(pieces).toEqual([jade, plate, jade]);
     expect(jade).not.toHaveProperty("finish");
   });
