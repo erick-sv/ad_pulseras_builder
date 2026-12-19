@@ -217,10 +217,12 @@ function BraceletScene({
     };
   }, [stoneSurfaces, studio]);
   const widths = pieces.map((piece) => piece.kind === "stone"
-    ? 0.74 * piece.diameterMm / 8
+    ? 2 * stoneRadius * piece.diameterMm / 8
     : 0.95 * piece.dimensionsMm[0] / 12);
   const totalWidth = widths.reduce((sum, width) => sum + width, 0);
-  const sceneScale = totalWidth > 0 ? Math.min(1, 0.92 * 2 * Math.PI * radius / totalWidth) : 1;
+  const isFullBracelet = pieces.length > 3;
+  // Fill the whole circumference so adjacent stones meet instead of leaving gaps.
+  const sceneScale = isFullBracelet ? 2 * Math.PI * radius / totalWidth : 1;
   const studioSurfaceZ = studio
     ? -Math.max(0.06, ...pieces.map((piece) => piece.kind === "stone"
       ? stoneRadius * sceneScale * piece.diameterMm / 8
@@ -248,8 +250,7 @@ function BraceletScene({
       </mesh>
       {pieces.map((piece, index) => {
         const width = widths[index];
-        // Use proportional arc spacing for loaded samples. Keep the original demo framing.
-        const fraction = pieces.length <= 3 ? index / pieces.length : (occupiedWidth + width / 2) / totalWidth;
+        const fraction = isFullBracelet ? (occupiedWidth + width / 2) / totalWidth : index / pieces.length;
         const angle = Math.PI / 2 - 2 * Math.PI * fraction;
         occupiedWidth += width;
         const position: [number, number, number] = [
