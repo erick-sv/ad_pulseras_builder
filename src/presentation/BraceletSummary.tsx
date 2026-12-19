@@ -1,6 +1,6 @@
 import { summarizeBracelet } from "../domain/braceletSummary";
-import { braceletBasePrice, largePlateSurcharge } from "../domain/braceletPrice";
-import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
+import { braceletBasePrice, getBraceletPrice } from "../domain/braceletPrice";
+import type { BraceletPiece } from "../domain/replaceLogoPlate";
 import type { WristSizeCm } from "../domain/wristSize";
 import styles from "./BraceletDemo.module.scss";
 
@@ -15,8 +15,7 @@ export function BraceletSummary({ pieces, wristSizeCm }: {
   readonly wristSizeCm: WristSizeCm | null;
 }) {
   const composition = summarizeBracelet(pieces);
-  const surcharge = composition.plates.some((plate) => plate.name === logoPlates.grande.name)
-    ? largePlateSurcharge : 0;
+  const { surcharge, subtotal } = getBraceletPrice(pieces);
 
   return (
     <section aria-labelledby="bracelet-summary">
@@ -61,7 +60,7 @@ export function BraceletSummary({ pieces, wristSizeCm }: {
             )}
             <div className={styles.summarySubtotal}>
               <dt>Subtotal</dt>
-              <dd>{formatPesos(braceletBasePrice + surcharge)} MXN</dd>
+              <dd>{formatPesos(subtotal)} MXN</dd>
             </div>
           </dl>
         </section>

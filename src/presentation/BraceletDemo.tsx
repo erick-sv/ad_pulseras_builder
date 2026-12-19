@@ -1,12 +1,13 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
-import { largePlateSurcharge } from "../domain/braceletPrice";
+import { getBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
 import { demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import type { createBraceletStore } from "../application/braceletStore";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 import { findWristSizeEstimate } from "../domain/wristSizeEstimates";
 import { supportsMatteFinish } from "../domain/stoneFinish";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
+import { BraceletCheckout } from "./BraceletCheckout";
 import { BraceletPieceList } from "./BraceletPieceList";
 import { BraceletSummary, formatPesos } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
@@ -44,6 +45,8 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
   readonly previewPieces?: readonly BraceletPiece[];
   readonly renderSizing: (onConfigured: () => void) => ReactNode;
 }) {
+  const purchaseButton = useRef<HTMLButtonElement>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const renderDialog = useRef<HTMLDialogElement>(null);
   const renderButton = useRef<HTMLButtonElement>(null);
   const catalogTab = useRef<HTMLButtonElement>(null);
@@ -111,7 +114,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
           </div>
         </div>
       </header>
-      <div className={styles.workspace}>
+      <div className={styles.workspace} hidden={checkoutOpen}>
         <div className={styles.viewer}>
           <BraceletViewer
             pieces={preview ?? pieces}
@@ -256,7 +259,10 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
           <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={visibleTab !== "summary"} tabIndex={0}>
             <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
             <div className={styles.summaryActions}>
-              <button className={styles.renderButton} type="button" disabled title="La compra aún no está disponible">Comprar</button>
+              <button className={styles.renderButton} ref={purchaseButton} type="button"
+                disabled={wristSizeCm === null || pieces.length === 0} onClick={() => setCheckoutOpen(true)}>
+                Comprar
+              </button>
               <button className={styles.renderButton} ref={renderButton} type="button" aria-haspopup="dialog" onClick={() => {
                 renderDialog.current?.showModal();
                 setStudioOpen(true);
@@ -283,6 +289,12 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
           </div>
         </section>
       </div>
+      {checkoutOpen && (
+        <BraceletCheckout subtotal={getBraceletPrice(pieces).subtotal} onBack={() => {
+          setCheckoutOpen(false);
+          requestAnimationFrame(() => purchaseButton.current?.focus());
+        }} />
+      )}
     </main>
   );
 }

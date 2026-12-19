@@ -74,4 +74,21 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await editorTab(page, "Resumen").click();
   await expect(summary.getByText("+$500 MXN", { exact: true })).toBeVisible();
   await expect(summary.getByText("$4,000 MXN", { exact: true })).toBeVisible();
+
+  const buy = page.getByRole("button", { name: "Comprar", exact: true });
+  await buy.click();
+  const checkout = page.getByRole("region", { name: "Compra de demostración" });
+  await expect(checkout.getByText("$4,000 MXN", { exact: true })).toBeVisible();
+  await expect(checkout.getByRole("textbox", { name: "Número de tarjeta" })).toBeDisabled();
+  await checkout.getByRole("button", { name: "Volver al resumen" }).click();
+  await expect(buy).toBeFocused();
+
+  await buy.click();
+  await checkout.getByRole("button", { name: "Confirmar compra de prueba" }).click();
+  const confirmation = page.getByRole("region", { name: "Gracias por su compra" });
+  await expect(confirmation.getByRole("heading")).toBeFocused();
+  await expect(confirmation.getByText(/^AD-DEMO-[0-9A-F]{8}$/)).toBeVisible();
+  await confirmation.getByRole("button", { name: "Volver al builder" }).click();
+  await expect(buy).toBeFocused();
+  await expect(summary).toContainText("Placa grande");
 });
