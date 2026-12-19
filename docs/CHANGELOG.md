@@ -1,0 +1,14 @@
+# Registro de cambios
+
+## 0.2.0
+
+- El configurador AD abre con una pulsera animada y genera un diseño al elegir una talla y un diámetro disponibles.
+- Catálogo permite sustituir las piedras y la placa desde la lista de piezas o el visor 3D.
+- El visor y el render de estudio incorporan texturas de piedra renovadas, fondo gris y placas de plata con los grabados de AD.
+- Resumen muestra un precio base de $3,500 MXN con placa chica y un cargo de $500 MXN al elegir la placa grande.
+
+- Se incluyen tallas estimadas de 13 a 22 cm, ángulos renovados, fondo alternable y un render sobre un exhibidor de lino.
+- El resumen permite descargar la configuración ordenada en JSON y probar un flujo de compra con código y confirmación simulados.
+- Jade se ofrece en un solo acabado en el catálogo del builder.
+
+Base del configurador integrada en el [PR #42](https://github.com/erick-sv/ad_pulseras_builder/pull/42).
