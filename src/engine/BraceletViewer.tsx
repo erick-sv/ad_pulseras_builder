@@ -18,6 +18,9 @@ interface BraceletViewerProps extends BraceletDesign {
 }
 
 const radius = 2.1;
+const stoneRadius = 0.37;
+const displayStandRadius = 2.9;
+const displayStandDepth = 0.26;
 const displayBackground = "#ececea";
 const verticalFov = 48;
 const minDistance = 4;
@@ -25,10 +28,10 @@ const maxDistance = 13;
 // A sphere enclosing the cord, the largest plate and the selection outline.
 const framingRadius = radius + 0.55;
 
-function framingDistance(aspect: number) {
+function framingDistance(aspect: number, subjectRadius = framingRadius) {
   const verticalHalfFov = MathUtils.degToRad(verticalFov / 2);
   const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * aspect);
-  return 1.06 * framingRadius / Math.sin(Math.min(verticalHalfFov, horizontalHalfFov));
+  return 1.06 * subjectRadius / Math.sin(Math.min(verticalHalfFov, horizontalHalfFov));
 }
 
 const initialDistance = framingDistance(1);
@@ -211,12 +214,17 @@ function BraceletScene({
     : 0.95 * piece.dimensionsMm[0] / 12);
   const totalWidth = widths.reduce((sum, width) => sum + width, 0);
   const sceneScale = totalWidth > 0 ? Math.min(1, 0.92 * 2 * Math.PI * radius / totalWidth) : 1;
+  const studioSurfaceZ = studio
+    ? -Math.max(0.06, ...pieces.map((piece) => piece.kind === "stone"
+      ? stoneRadius * sceneScale * piece.diameterMm / 8
+      : 0.095 * sceneScale * piece.dimensionsMm[2] / 2))
+    : 0;
   let occupiedWidth = 0;
 
   return (
     <>
       {stoneReflections}
-      {studio ? <StudioLighting /> : (
+      {studio ? <StudioSet surfaceZ={studioSurfaceZ} /> : (
         <>
           <color attach="background" args={[displayBackground]} />
           <hemisphereLight args={["#f4f7ff", "#77706a", 0.85]} />
@@ -288,7 +296,7 @@ function BraceletScene({
                 onSelectPiece(index);
               } : undefined}
             >
-              <sphereGeometry args={[0.37, studio ? 48 : 32, studio ? 32 : 24]} />
+              <sphereGeometry args={[stoneRadius, studio ? 48 : 32, studio ? 32 : 24]} />
               <meshPhysicalMaterial
                 key={map ? "textured" : "solid"}
                 map={map}
@@ -311,20 +319,25 @@ function BraceletScene({
   );
 }
 
-function StudioLighting() {
+function StudioSet({ surfaceZ }: { readonly surfaceZ: number }) {
   return (
     <>
-      <color attach="background" args={[displayBackground]} />
-      <hemisphereLight args={["#f5f7ff", "#887a69", 1.0]} />
+      <color attach="background" args={["#bdb8b1"]} />
+      <hemisphereLight args={["#fff9ef", "#7c7368", 1.0]} />
       <directionalLight position={[-3, 4, 7]} intensity={1.9} castShadow
         shadow-mapSize={[1024, 1024]} shadow-radius={4} shadow-intensity={0.65} shadow-normalBias={0.02}
         shadow-camera-left={-4} shadow-camera-right={4}
         shadow-camera-top={4} shadow-camera-bottom={-4}
       />
       <directionalLight position={[4, -2, 3]} intensity={0.55} color="#eef3ff" />
-      <mesh receiveShadow position={[0, 0, -0.48]}>
+      <mesh castShadow receiveShadow
+        position={[0, 0, surfaceZ - displayStandDepth / 2]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[displayStandRadius - 0.06, displayStandRadius, displayStandDepth, 96]} />
+        <meshStandardMaterial color="#c5b7a3" roughness={0.92} />
+      </mesh>
+      <mesh receiveShadow position={[0, 0, surfaceZ - displayStandDepth - 0.002]}>
         <planeGeometry args={[200, 200]} />
-        <shadowMaterial opacity={0.28} />
+        <meshStandardMaterial color="#8d8680" roughness={1} />
       </mesh>
     </>
   );
@@ -334,9 +347,9 @@ function StudioCamera() {
   const { camera, size, invalidate } = useThree();
   useLayoutEffect(() => {
     if (size.width <= 0 || size.height <= 0) return;
-    const distance = framingDistance(size.width / size.height);
-    camera.position.set(0.21, -0.62, 0.76).setLength(distance);
-    camera.lookAt(0, 0, 0);
+    const distance = framingDistance(size.width / size.height, displayStandRadius);
+    camera.position.set(0.18, -0.57, 0.81).setLength(distance);
+    camera.lookAt(0, 0, -0.3);
     invalidate();
   }, [camera, size.width, size.height, invalidate]);
   return null;
