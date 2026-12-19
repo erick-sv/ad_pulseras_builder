@@ -13,8 +13,8 @@ const plates = Object.values(logoPlates);
 const plateColors = { [logoPlates.chica.name]: "#C6A66B", [logoPlates.grande.name]: "#C6A66B" };
 
 const editorTabs = [
-  ["catalog", "Catálogo"],
   ["sizing", "Talla y diámetro"],
+  ["catalog", "Catálogo"],
   ["plate", "Placa"],
   ["summary", "Resumen"],
 ] as const;
@@ -60,6 +60,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
   const materials = demoStoneMaterialsFor(stoneDiameterMm);
   const activePlate = pieces.find((piece) => piece.kind === "logo-plate");
   const preview = wristSizeCm === null ? previewPieces : undefined;
+  const visibleTab = preview ? "sizing" : activeTab;
 
   return (
     <main className={styles.page}>
@@ -83,7 +84,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
           />
         </div>
         <section className={styles.editor} aria-label="Edición de la pulsera">
-          {!preview && <div className={styles.tabs} role="tablist" aria-label="Edición de la pulsera">
+          <div className={styles.tabs} role="tablist" aria-label="Edición de la pulsera">
             {editorTabs.map(([id, label], index) => (
               <button
                 key={id}
@@ -92,10 +93,12 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
                 role="tab"
                 id={`editor-tab-${id}`}
                 aria-controls={`editor-panel-${id}`}
-                aria-selected={activeTab === id}
-                tabIndex={activeTab === id ? 0 : -1}
+                aria-selected={visibleTab === id}
+                tabIndex={visibleTab === id ? 0 : -1}
+                disabled={Boolean(preview) && id !== "sizing"}
                 onClick={() => setActiveTab(id)}
                 onKeyDown={(event) => {
+                  if (preview) return;
                   const last = editorTabs.length - 1;
                   const positions: Record<string, number> = {
                     ArrowLeft: index === 0 ? last : index - 1,
@@ -114,12 +117,12 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
                 {label}
               </button>
             ))}
-          </div>}
+          </div>
           <div
             role="tabpanel"
             id="editor-panel-catalog"
             aria-labelledby="editor-tab-catalog"
-            hidden={Boolean(preview) || activeTab !== "catalog"}
+            hidden={visibleTab !== "catalog"}
             tabIndex={selectedStone?.kind === "stone" ? undefined : 0}
           >
             <section aria-labelledby="bracelet-pieces">
@@ -177,14 +180,14 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
               )}
             <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
           </div>
-          <div role={preview ? undefined : "tabpanel"} id="editor-panel-sizing"
-            aria-labelledby={preview ? undefined : "editor-tab-sizing"} hidden={!preview && activeTab !== "sizing"}>
+          <div role="tabpanel" id="editor-panel-sizing"
+            aria-labelledby="editor-tab-sizing" hidden={visibleTab !== "sizing"}>
             {renderSizing(() => {
               setActiveTab("catalog");
               requestAnimationFrame(() => catalogTab.current?.focus());
             })}
           </div>
-          <div role="tabpanel" id="editor-panel-plate" aria-labelledby="editor-tab-plate" hidden={activeTab !== "plate"}>
+          <div role="tabpanel" id="editor-panel-plate" aria-labelledby="editor-tab-plate" hidden={visibleTab !== "plate"}>
             <fieldset>
               <legend>Reemplazar placa con logotipo</legend>
               {plates.map((plate) => (
@@ -200,7 +203,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
             </fieldset>
             <p role="status">{status === null ? "" : messages[status]}</p>
           </div>
-          <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={activeTab !== "summary"} tabIndex={0}>
+          <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={visibleTab !== "summary"} tabIndex={0}>
             <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
             <button className={styles.renderButton} ref={renderButton} type="button" aria-haspopup="dialog" onClick={() => {
               renderDialog.current?.showModal();

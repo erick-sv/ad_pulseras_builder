@@ -11,7 +11,9 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await expect(canvas).toBeVisible();
   await expect(wrist).toHaveValue("");
   await expect(diameter).toHaveValue("");
-  await expect(page.getByRole("tablist")).toHaveCount(0);
+  await expect(page.getByRole("tablist").getByRole("tab")).toHaveText(["Talla y diámetro", "Catálogo", "Placa", "Resumen"]);
+  await expect(editorTab(page, "Talla y diámetro")).toHaveAttribute("aria-selected", "true");
+  await expect(editorTab(page, "Catálogo")).toBeDisabled();
   const pause = page.getByRole("button", { name: "Pausar giro" });
   await expect(canvas).toHaveAttribute("data-camera-orientation", /,/);
   const orientation = await canvas.getAttribute("data-camera-orientation");
@@ -32,7 +34,7 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   expect(await canvas.evaluate((node, initialCanvas) => node === initialCanvas, previewCanvas)).toBe(true);
   await expect(pause).toHaveCount(0);
   await expect(editorTab(page, "Catálogo")).toBeFocused();
-  await expect(page.getByRole("tablist").getByRole("tab")).toHaveText(["Catálogo", "Talla y diámetro", "Placa", "Resumen"]);
+  await expect(editorTab(page, "Catálogo")).toHaveAttribute("aria-selected", "true");
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const first = pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 2", exact: true });
   await expect(pieces.getByRole("listitem")).toHaveCount(22);

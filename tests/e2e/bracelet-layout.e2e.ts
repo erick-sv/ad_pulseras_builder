@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
 
-const tabs = ["Catálogo", "Talla y diámetro", "Placa", "Resumen"];
+const tabs = ["Talla y diámetro", "Catálogo", "Placa", "Resumen"];
 
 test("shows one editor panel below the viewer at desktop, tablet and mobile widths", async ({ page }) => {
   await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
@@ -40,6 +40,9 @@ test("navigates catalog and summary by keyboard", async ({ page }) => {
   await expect(page.getByRole("tabpanel", { name: "Resumen" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await summary.press("Home");
+  const sizing = editorTab(page, "Talla y diámetro");
+  await expect(sizing).toBeFocused();
+  await sizing.press("ArrowRight");
   await expect(catalog).toBeFocused();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
