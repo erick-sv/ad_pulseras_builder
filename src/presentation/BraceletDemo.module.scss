@@ -675,3 +675,19 @@
   font: inherit;
   cursor: pointer;
 }
+
+.checkoutWarranty {
+  margin-block: 1rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid #c6a66b;
+
+  h3 {
+    margin: 0 0 0.25rem;
+    color: #e3c48c;
+    font-size: 1rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}

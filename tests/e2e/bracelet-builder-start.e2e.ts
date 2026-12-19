@@ -88,6 +88,9 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   const confirmation = page.getByRole("region", { name: "Gracias por su compra" });
   await expect(confirmation.getByRole("heading")).toBeFocused();
   await expect(confirmation.getByText(/^AD-DEMO-[0-9A-F]{8}$/)).toBeVisible();
+  await expect(confirmation.getByText("$4,000 MXN", { exact: true })).toBeVisible();
+  await expect(confirmation.getByRole("heading", { name: "Garantía de por vida" })).toBeVisible();
+  await expect(confirmation.getByText(/No se realizó ningún cargo/)).toBeVisible();
   await confirmation.getByRole("button", { name: "Volver al builder" }).click();
   await expect(buy).toBeFocused();
   await expect(summary).toContainText("Placa grande");

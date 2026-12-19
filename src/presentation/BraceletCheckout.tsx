@@ -20,11 +20,20 @@ export function BraceletCheckout({ subtotal, onBack }: {
       </h2>
       {code ? (
         <>
-          <p>Completó la simulación de compra de su pulsera. No se realizó ningún cargo.</p>
+          <p>Gracias por elegir AD y personalizar su pulsera con nosotros.</p>
           <dl className={styles.checkoutCode}>
             <dt>Código de compra de prueba</dt>
             <dd><code>{code}</code></dd>
           </dl>
+          <dl className={styles.checkoutSubtotal}>
+            <dt>Subtotal de demostración</dt>
+            <dd>{formatPesos(subtotal)} MXN</dd>
+          </dl>
+          <section className={styles.checkoutWarranty} aria-labelledby="checkout-warranty">
+            <h3 id="checkout-warranty">Garantía de por vida</h3>
+            <p>Las pulseras AD cuentan con garantía de por vida en compras reales. Para solicitar ayuda con su compra, tenga a mano su código de pedido.</p>
+          </section>
+          <p>La simulación terminó. No se realizó ningún cargo ni se generó un pedido o envío real.</p>
           <button className={styles.renderButton} type="button" onClick={onBack}>Volver al builder</button>
         </>
       ) : (
