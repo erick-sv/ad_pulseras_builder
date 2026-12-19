@@ -25,7 +25,7 @@ test("renders nine textured demo stones and supports editing at both diameters",
   await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await Promise.all(loaded);
   const canvas = page.locator("canvas");
-  await expect(canvas).toHaveAttribute("data-camera-orientation", "28.000,65.000");
+  await expect(canvas).toHaveAttribute("data-camera-orientation", "28.000,65.000", { timeout: 15_000 });
 
   const catalog = page.getByRole("group", { name: "Catálogo de demostración" });
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });

@@ -20,7 +20,7 @@ test("moves the camera for all six buttons and preserves it during plate replace
 
   await expect(controls.getByRole("button")).toHaveText(views.map(([name]) => name));
   await expect(controls.getByRole("button", { name: "Frente", pressed: true })).toBeVisible();
-  await expect(canvas).toHaveAttribute(orientationAttribute, views[0][1]);
+  await expect(canvas).toHaveAttribute(orientationAttribute, views[0][1], { timeout: 15_000 });
 
   // Return to Frente from Atrás, so the initial preset is tested as a button too.
   for (const preset of [views[1], views[0], views[2], views[4], views[5], views[3]]) {

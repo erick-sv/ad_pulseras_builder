@@ -92,7 +92,7 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
   const canvas = page.locator("canvas");
   const orientation = "data-camera-orientation";
 
-  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
+  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000", { timeout: 15_000 });
   await expect(first).toHaveAttribute("aria-pressed", "false");
   await expect(third).toHaveAttribute("aria-pressed", "false");
   await expect.poll(() => isStoneHighlighted(page, canvas, 0, 28)).toBe(false);

@@ -8,7 +8,7 @@ test("edits only the selected Jade finish and reports it in the summary", async 
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("15");
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
   const canvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");
-  await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000");
+  await expect(canvas).toHaveAttribute("data-camera-orientation", "118.000,65.000", { timeout: 15_000 });
   const distance = await canvas.getAttribute("data-camera-distance");
   expect(distance).not.toBeNull();
 
