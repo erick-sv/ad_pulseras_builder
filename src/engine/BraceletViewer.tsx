@@ -1,6 +1,6 @@
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BackSide, MathUtils, PCFShadowMap, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
 import type { BraceletPiece } from "../domain/replaceLogoPlate";
@@ -14,7 +14,8 @@ interface BraceletDesign {
 
 interface BraceletViewerProps extends BraceletDesign {
   readonly selectedStoneIndex: number | null;
-  readonly onSelectStone: (index: number) => void;
+  readonly onSelectStone?: (index: number) => void;
+  readonly preview?: boolean;
 }
 
 const radius = 2.1;
@@ -76,14 +77,27 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode; fallback?: Re
   }
 }
 
-function ViewCamera({ view }: { readonly view: PresetView }) {
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(reducedMotionQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function ViewCamera({ view, preview, rotating, reducedMotion }: {
+  readonly view: PresetView;
+  readonly preview: boolean;
+  readonly rotating: boolean;
+  readonly reducedMotion: boolean;
+}) {
   const spherical = useRef(new Spherical());
   const previousFit = useRef(initialDistance);
   const invalidate = useThree((state) => state.invalidate);
 
   useLayoutEffect(() => {
     invalidate();
-  }, [invalidate, view]);
+  }, [invalidate, view, preview, rotating, reducedMotion]);
 
   useFrame(({ camera, gl, size }, delta) => {
     const current = spherical.current.setFromVector3(camera.position);
@@ -94,21 +108,29 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
         previousFit.current = fit;
       }
     }
-    const angle = view.theta - current.theta;
-    const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
-    const phiDelta = view.phi - current.phi;
-    const progress = 1 - Math.exp(-transitionSpeed * Math.min(delta, 0.08));
+    const frameTime = Math.min(delta, 0.08);
+    if (preview) {
+      if (rotating) {
+        current.theta += frameTime * 0.42;
+        invalidate();
+      }
+    } else {
+      const angle = view.theta - current.theta;
+      const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
+      const phiDelta = view.phi - current.phi;
+      const progress = 1 - Math.exp(-transitionSpeed * frameTime);
 
-    current.theta = Math.abs(thetaDelta) < 0.0001
-      ? view.theta
-      : current.theta + thetaDelta * progress;
-    current.phi = Math.abs(phiDelta) < 0.0001
-      ? view.phi
-      : current.phi + phiDelta * progress;
+      current.theta = reducedMotion || Math.abs(thetaDelta) < 0.0001
+        ? view.theta
+        : current.theta + thetaDelta * progress;
+      current.phi = reducedMotion || Math.abs(phiDelta) < 0.0001
+        ? view.phi
+        : current.phi + phiDelta * progress;
+      if (current.theta !== view.theta || current.phi !== view.phi) invalidate();
+    }
 
     camera.position.setFromSpherical(current);
     camera.lookAt(0, 0, 0);
-    if (current.theta !== view.theta || current.phi !== view.phi) invalidate();
 
     // Expose the applied camera direction independently of scene materials.
     const azimuth = MathUtils.euclideanModulo(MathUtils.radToDeg(current.theta) + 180, 360) - 180;
@@ -123,7 +145,7 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
   });
 
   return (
-    <OrbitControls enableRotate={false} enablePan={false} minDistance={minDistance} maxDistance={maxDistance} />
+    <OrbitControls enabled={!preview} enableRotate={false} enablePan={false} minDistance={minDistance} maxDistance={maxDistance} />
   );
 }
 
@@ -303,23 +325,33 @@ export function BraceletStudio(props: BraceletDesign) {
   );
 }
 
-export function BraceletViewer(props: BraceletViewerProps) {
+export function BraceletViewer({ preview = false, ...props }: BraceletViewerProps) {
   const [view, setView] = useState<PresetView>(initialView);
+  const [paused, setPaused] = useState(false);
+  const reducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false,
+  );
 
   return (
     <section aria-labelledby="bracelet-viewer">
       <h2 id="bracelet-viewer">Visor 3D</h2>
-      <p>Selecciona una cuenta en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar.</p>
+      <p>{preview ? "Pulsera de ejemplo" : "Selecciona una cuenta en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
       <div className={styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
             <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop="demand" fallback={unavailable}>
               <BraceletScene {...props} />
-              <ViewCamera view={view} />
+              <ViewCamera view={view} preview={preview} rotating={preview && !paused && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
           </ViewerErrorBoundary>
         </div>
-        <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
+        {preview ? (!reducedMotion &&
+          <div className={styles.views}>
+            <button type="button" onClick={() => setPaused(!paused)}>
+              {paused ? "Reanudar giro" : "Pausar giro"}
+            </button>
+          </div>
+        ) : <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
           {views.map((preset) => (
             <button
               key={preset.label}
@@ -330,7 +362,7 @@ export function BraceletViewer(props: BraceletViewerProps) {
               {preset.label}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
     </section>
   );

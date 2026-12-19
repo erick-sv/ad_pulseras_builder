@@ -7,15 +7,31 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   const wrist = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
   const diameter = page.getByRole("combobox", { name: "Tamaño de piedra" });
   const viewer = page.getByRole("region", { name: "Visor 3D" });
-  await expect(viewer).toHaveCount(0);
+  const canvas = viewer.locator("canvas");
+  await expect(canvas).toBeVisible();
+  await expect(wrist).toHaveValue("");
+  await expect(diameter).toHaveValue("");
+  await expect(page.getByRole("tablist")).toHaveCount(0);
+  const pause = page.getByRole("button", { name: "Pausar giro" });
+  await expect(canvas).toHaveAttribute("data-camera-orientation", /,/);
+  const orientation = await canvas.getAttribute("data-camera-orientation");
+  await expect(canvas).not.toHaveAttribute("data-camera-orientation", orientation!);
+  await pause.click();
+  await expect(page.getByRole("button", { name: "Reanudar giro" })).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.getByRole("button", { name: "Reanudar giro" })).toHaveCount(0);
   await wrist.selectOption("15");
-  await expect(viewer).toHaveCount(0);
+  await expect(canvas).toBeVisible();
   await diameter.selectOption("10");
   await expect(page.getByRole("status")).toHaveText("Esta combinación todavía no está disponible.");
-  await expect(viewer).toHaveCount(0);
+  await expect(canvas).toBeVisible();
 
+  const previewCanvas = await canvas.elementHandle();
   await diameter.selectOption("8");
-  await expect(viewer.locator("canvas")).toBeVisible();
+  await expect(canvas).toBeVisible();
+  expect(await canvas.evaluate((node, initialCanvas) => node === initialCanvas, previewCanvas)).toBe(true);
+  await expect(pause).toHaveCount(0);
+  await expect(editorTab(page, "Catálogo")).toBeFocused();
   await expect(page.getByRole("tablist").getByRole("tab")).toHaveText(["Catálogo", "Talla y diámetro", "Placa", "Resumen"]);
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const first = pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 2", exact: true });
@@ -36,6 +52,7 @@ test("prefills confirmed measurements and edits individual stones only in the ca
 
   await editorTab(page, "Talla y diámetro").click();
   await diameter.selectOption("10");
+  await expect(editorTab(page, "Catálogo")).toHaveAttribute("aria-selected", "true");
   await editorTab(page, "Resumen").click();
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   await expect(summary.getByText("20 cm", { exact: true })).toBeVisible();

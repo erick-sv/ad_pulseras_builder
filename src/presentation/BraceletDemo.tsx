@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import type { createBraceletStore } from "../application/braceletStore";
-import { logoPlates } from "../domain/replaceLogoPlate";
+import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 import { supportsMatteFinish } from "../domain/stoneFinish";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletPieceList } from "./BraceletPieceList";
@@ -37,12 +37,14 @@ const messages = {
   unchanged: "",
 };
 
-export function BraceletDemo({ braceletStore, sizing }: {
+export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
   readonly braceletStore: ReturnType<typeof createBraceletStore>;
-  readonly sizing: ReactNode;
+  readonly previewPieces?: readonly BraceletPiece[];
+  readonly renderSizing: (onConfigured: () => void) => ReactNode;
 }) {
   const renderDialog = useRef<HTMLDialogElement>(null);
   const renderButton = useRef<HTMLButtonElement>(null);
+  const catalogTab = useRef<HTMLButtonElement>(null);
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<EditorTab>("catalog");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
@@ -57,6 +59,7 @@ export function BraceletDemo({ braceletStore, sizing }: {
   const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
   const materials = demoStoneMaterialsFor(stoneDiameterMm);
   const activePlate = pieces.find((piece) => piece.kind === "logo-plate");
+  const preview = wristSizeCm === null ? previewPieces : undefined;
 
   return (
     <main className={styles.page}>
@@ -67,22 +70,24 @@ export function BraceletDemo({ braceletStore, sizing }: {
       <div className={styles.workspace}>
         <div className={styles.viewer}>
           <BraceletViewer
-            pieces={pieces}
+            pieces={preview ?? pieces}
             plateColors={plateColors}
             stoneSurfaces={demoStoneSurfaces}
             stoneColors={demoStoneColors}
             selectedStoneIndex={selectedStoneIndex}
-            onSelectStone={(index) => {
+            preview={preview !== undefined}
+            onSelectStone={preview ? undefined : (index) => {
               selectStone(index);
               setActiveTab("catalog");
             }}
           />
         </div>
         <section className={styles.editor} aria-label="Edición de la pulsera">
-          <div className={styles.tabs} role="tablist" aria-label="Edición de la pulsera">
+          {!preview && <div className={styles.tabs} role="tablist" aria-label="Edición de la pulsera">
             {editorTabs.map(([id, label], index) => (
               <button
                 key={id}
+                ref={id === "catalog" ? catalogTab : undefined}
                 type="button"
                 role="tab"
                 id={`editor-tab-${id}`}
@@ -109,12 +114,12 @@ export function BraceletDemo({ braceletStore, sizing }: {
                 {label}
               </button>
             ))}
-          </div>
+          </div>}
           <div
             role="tabpanel"
             id="editor-panel-catalog"
             aria-labelledby="editor-tab-catalog"
-            hidden={activeTab !== "catalog"}
+            hidden={Boolean(preview) || activeTab !== "catalog"}
             tabIndex={selectedStone?.kind === "stone" ? undefined : 0}
           >
             <section aria-labelledby="bracelet-pieces">
@@ -172,8 +177,12 @@ export function BraceletDemo({ braceletStore, sizing }: {
               )}
             <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
           </div>
-          <div role="tabpanel" id="editor-panel-sizing" aria-labelledby="editor-tab-sizing" hidden={activeTab !== "sizing"}>
-            {sizing}
+          <div role={preview ? undefined : "tabpanel"} id="editor-panel-sizing"
+            aria-labelledby={preview ? undefined : "editor-tab-sizing"} hidden={!preview && activeTab !== "sizing"}>
+            {renderSizing(() => {
+              setActiveTab("catalog");
+              requestAnimationFrame(() => catalogTab.current?.focus());
+            })}
           </div>
           <div role="tabpanel" id="editor-panel-plate" aria-labelledby="editor-tab-plate" hidden={activeTab !== "plate"}>
             <fieldset>

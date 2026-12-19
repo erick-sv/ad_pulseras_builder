@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
-import { demoStoneByName } from "../catalog/demoStoneCatalog";
+import { demoStoneByName, demoStoneMaterialsFor } from "../catalog/demoStoneCatalog";
 import type { Stone } from "../domain/replaceLogoPlate";
 import { isWristSizeCm, wristSizesCm, type WristSizeCm } from "../domain/wristSize";
-import { findWristSizeReference } from "../domain/wristSizeReferences";
+import { buildWristSizeReference, findWristSizeReference } from "../domain/wristSizeReferences";
 import { BraceletDemo } from "./BraceletDemo";
 import styles from "./BraceletDemo.module.scss";
 
-function BraceletMeasurements({ store }: {
+function BraceletMeasurements({ store, onConfigured }: {
   readonly store: ReturnType<typeof createBraceletStore>;
+  readonly onConfigured: () => void;
 }) {
   const wristSizeCm = useStore(store, (state) => state.wristSizeCm);
   const stoneDiameterMm = useStore(store, (state) => state.stoneDiameterMm);
@@ -24,7 +25,9 @@ function BraceletMeasurements({ store }: {
     setDiameter(nextDiameter);
     if (nextDiameter === null || (nextSize === wristSizeCm && nextDiameter === stoneDiameterMm)) return;
     const sample = findWristSizeReference(nextSize, nextDiameter);
-    if (sample) loadWristReference(demoStoneByName("Jade", sample.stoneDiameterMm), sample.wristCm);
+    if (!sample) return;
+    loadWristReference(demoStoneByName("Jade", sample.stoneDiameterMm), sample.wristCm);
+    onConfigured();
   }
 
   return (
@@ -61,17 +64,19 @@ function BraceletMeasurements({ store }: {
 
 export function BraceletBuilder() {
   const [store] = useState(() => createBraceletStore([]));
-  const wristSizeCm = useStore(store, (state) => state.wristSizeCm);
-  const sizing = <BraceletMeasurements store={store} />;
-
-  if (wristSizeCm !== null) return <BraceletDemo braceletStore={store} sizing={sizing} />;
+  const [previewPieces] = useState(() => {
+    const materials = [...demoStoneMaterialsFor(8)];
+    const palette = Array.from({ length: 3 }, () => {
+      const index = Math.floor(Math.random() * materials.length);
+      return materials.splice(index, 1)[0].stone;
+    });
+    const sample = buildWristSizeReference(15, palette[0]) ?? [];
+    let index = 0;
+    return sample.map((piece) => piece.kind === "stone" ? palette[index++ % palette.length] : piece);
+  });
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <h1>Configurador de pulseras</h1>
-      </header>
-      <section className={styles.editor}>{sizing}</section>
-    </main>
+    <BraceletDemo braceletStore={store} previewPieces={previewPieces}
+      renderSizing={(onConfigured) => <BraceletMeasurements store={store} onConfigured={onConfigured} />} />
   );
 }

@@ -49,4 +49,4 @@ function SampleControls() {
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing React root element");
-createRoot(root).render(<BraceletDemo braceletStore={store} sizing={<SampleControls />} />);
+createRoot(root).render(<BraceletDemo braceletStore={store} renderSizing={() => <SampleControls />} />);
