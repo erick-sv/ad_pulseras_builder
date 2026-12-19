@@ -10,7 +10,10 @@ test("shows one editor panel below the viewer at desktop, tablet and mobile widt
 
   for (const width of [1280, 900, 767, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(tablist.getByRole("tab")).toHaveText(tabs);
+    const menu = tablist.getByRole("tab");
+    await expect(menu).toHaveText(tabs);
+    const topPositions = await menu.evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().top));
+    expect(new Set(topPositions).size).toBe(1);
     const canvasBox = await viewer.boundingBox();
     const tablistBox = await tablist.boundingBox();
     expect(tablistBox!.y).toBeGreaterThanOrEqual(canvasBox!.y + canvasBox!.height);

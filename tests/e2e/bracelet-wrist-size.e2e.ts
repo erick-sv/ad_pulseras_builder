@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
 
-test("updates the live summary and compares the selected wrist sample", async ({ page }) => {
+test("updates the live summary after changing wrist size and stone material", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
 
@@ -9,23 +9,16 @@ test("updates the live summary and compares the selected wrist sample", async ({
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   await editorTab(page, "Resumen").click();
   await expect(summary).toContainText("Sin seleccionar");
-  await expect(summary.getByRole("status")).toHaveText("Elige una talla para consultar su muestra.");
-  await expect(summary).toContainText("Hay exactamente una placa.");
-  await expect(summary).toContainText("Todas las cuentas usan un único diámetro permitido.");
 
   await editorTab(page, "Talla y diámetro").click();
   await size.selectOption("13");
   await editorTab(page, "Resumen").click();
-  await expect(summary.getByRole("status")).toHaveText("No hay una muestra registrada para 13 cm.");
-  await expect(summary).toContainText("Ajuste de fabricación pendiente de verificación.");
   await expect(summary.getByText("Jade · 8 mm · 2", { exact: true })).toBeVisible();
 
   await editorTab(page, "Talla y diámetro").click();
   await size.selectOption("15");
   await page.getByRole("button", { name: "Cargar muestra" }).click();
   await editorTab(page, "Resumen").click();
-  await expect(summary.getByRole("status")).toHaveText("Coincide con la muestra en cantidad, diámetro y placa.");
-  await expect(summary.getByText("Coincide en medidas con una muestra que resultó cómoda al probarla", { exact: true })).toBeVisible();
   await expect(summary.getByText("Jade · 8 mm · 21", { exact: true })).toBeVisible();
 
   await editorTab(page, "Catálogo").click();
@@ -36,15 +29,10 @@ test("updates the live summary and compares the selected wrist sample", async ({
   await expect(summary.getByText("Jade · 8 mm · 20", { exact: true })).toBeVisible();
   await expect(summary.getByText("Jaspe rojo · 8 mm · 1", { exact: true })).toBeVisible();
   await editorTab(page, "Resumen").click();
-  await expect(summary.getByRole("status")).toHaveText("Coincide con la muestra en cantidad, diámetro y placa.");
 
   await editorTab(page, "Talla y diámetro").click();
   await size.selectOption("20");
   await editorTab(page, "Resumen").click();
-  await expect(summary.getByRole("status")).toHaveText("La composición difiere de la muestra de 20 cm.");
-  await expect(summary.getByRole("list", { name: "Comparación con la muestra" }).getByRole("listitem", { includeHidden: true }))
-    .toHaveText(["Cantidad de cuentas: Difiere", "Diámetro de las cuentas: Difiere", "Placa: Difiere"]);
-  await expect(summary).toContainText("Ajuste de fabricación pendiente de verificación.");
 });
 
 test("replaces either sample plate by keyboard without changing its stones or view", async ({ page }) => {
@@ -57,8 +45,6 @@ test("replaces either sample plate by keyboard without changing its stones or vi
   const list = page.getByRole("region", { name: "Piezas de la pulsera", includeHidden: true });
   const rows = list.getByRole("listitem", { includeHidden: true });
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
-  const notice = summary.getByText("Ajuste de fabricación pendiente de verificación.", { exact: true });
-  const matchedComfort = summary.getByText("Coincide en medidas con una muestra que resultó cómoda al probarla", { exact: true });
   const canvas = page.locator("canvas");
   const orientation = "118.000,65.000";
 
@@ -84,9 +70,6 @@ test("replaces either sample plate by keyboard without changing its stones or vi
     await currentPlate.press("Enter");
     await expect(active).toHaveAttribute("aria-pressed", "true");
     await editorTab(page, "Resumen").click();
-    await expect(summary.getByRole("status")).toContainText("Coincide con la muestra");
-    await expect(matchedComfort).toBeVisible();
-    await expect(notice).toHaveCount(0);
     await editorTab(page, "Catálogo").click();
     await active.focus();
     await page.keyboard.press(wrist === "15" ? "Tab" : "Shift+Tab");
@@ -103,9 +86,5 @@ test("replaces either sample plate by keyboard without changing its stones or vi
     await expect(canvas).toHaveAttribute("data-camera-orientation", orientation);
     await editorTab(page, "Resumen").click();
     await expect(summary).toContainText(`${plate} · ${dimensions} mm`);
-    await expect(summary.getByRole("list", { name: "Comparación con la muestra" }).getByRole("listitem"))
-      .toHaveText(["Cantidad de cuentas: Coincide", "Diámetro de las cuentas: Coincide", "Placa: Difiere"]);
-    await expect(notice).toBeVisible();
-    await expect(matchedComfort).toHaveCount(0);
   }
 });

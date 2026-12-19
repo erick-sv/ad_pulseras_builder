@@ -1,12 +1,13 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
+import { largePlateSurcharge } from "../domain/braceletPrice";
 import { demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import type { createBraceletStore } from "../application/braceletStore";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 import { supportsMatteFinish } from "../domain/stoneFinish";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletPieceList } from "./BraceletPieceList";
-import { BraceletSummary } from "./BraceletSummary";
+import { BraceletSummary, formatPesos } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
 
 const plates = Object.values(logoPlates);
@@ -151,7 +152,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
             {plateSelected && <>
               <fieldset>
                 <legend>Reemplazar placa con logotipo</legend>
-                <p id="plate-price-note">La placa chica está incluida. Cambiar a la grande aumenta el precio en $500 MXN.</p>
+                <p id="plate-price-note">La placa chica está incluida. Cambiar a la grande aumenta el precio en {formatPesos(largePlateSurcharge)} MXN.</p>
                 <div className={styles.plateOptions}>
                   {plates.map((plate) => {
                     const small = plate === logoPlates.chica;
@@ -163,7 +164,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
                           <img src={small ? import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg" : brandMark} alt="" />
                         </span>
                         <span>{plate.name}</span>
-                        <small>{small ? "Incluida" : "+$500 MXN"}</small>
+                        <small>{small ? "Incluida" : `+${formatPesos(largePlateSurcharge)} MXN`}</small>
                       </button>
                     );
                   })}
@@ -229,10 +230,13 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
           </div>
           <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={visibleTab !== "summary"} tabIndex={0}>
             <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
-            <button className={styles.renderButton} ref={renderButton} type="button" aria-haspopup="dialog" onClick={() => {
-              renderDialog.current?.showModal();
-              setStudioOpen(true);
-            }}>Ver render</button>
+            <div className={styles.summaryActions}>
+              <button className={styles.renderButton} type="button" disabled title="La compra aún no está disponible">Comprar</button>
+              <button className={styles.renderButton} ref={renderButton} type="button" aria-haspopup="dialog" onClick={() => {
+                renderDialog.current?.showModal();
+                setStudioOpen(true);
+              }}>Ver render</button>
+            </div>
             <dialog className={styles.renderDialog} ref={renderDialog} aria-labelledby="studio-heading" onClose={() => {
               setStudioOpen(false);
               renderButton.current?.focus();

@@ -19,7 +19,7 @@ Permitir que los clientes diseñen una pulsera personalizada mediante un configu
 
 El MVP será exclusivamente un simulador 3D integrado en el sitio React existente. Admitirá pulseras elásticas de piedras de 8 y 10 mm, con una pulsera generada a partir de las medidas confirmadas, sustitución individual de piedras desde Catálogo y placas con logotipo. Los separadores metálicos se reservan para fases futuras. La mezcla de diámetros depende de reglas de diseño aún pendientes.
 
-Quedan fuera del MVP los precios, persistencia de diseños, pedidos, pagos, carrito e integración comercial. No se prescribe un motor 3D ni otras dependencias.
+Quedan fuera del MVP el cobro, la persistencia de diseños, pedidos, pagos, carrito e integración comercial. No se prescribe un motor 3D ni otras dependencias.
 
 ## 4. Actores
 
@@ -42,10 +42,10 @@ El alcance indicado en la sección 3 está confirmado por el usuario. Los criter
 | RF-007 | Elegir el acabado. | Se muestran y aplican únicamente los acabados disponibles para el material seleccionado. | MVP |
 | RF-008 | Seleccionar el tamaño de muñeca. | El builder pide al inicio la circunferencia de muñeca de 13 a 22 cm y el tamaño de piedra. Solo las combinaciones confirmadas permiten generar la pulsera. Al elegir una combinación disponible distinta, el builder vuelve a generar la pulsera con sus piedras iniciales. Una combinación no disponible conserva el diseño actual y muestra un aviso. | MVP |
 | RF-009 | Consultar el orden de componentes. | Se muestra una secuencia que corresponde al diseño 3D. | MVP |
-| RF-010 | Validar la configuración. | En la demostración, Resumen comprueba que haya una placa y un solo diámetro permitido entre las cuentas. Compara cantidad, diámetro y placa con la muestra de 15 o 20 cm cuando exista. Identifica los casos sin talla, sin muestra o sin cuentas para comparar diámetro. El ajuste de fabricación sigue pendiente aunque coincida la muestra. | MVP |
+| RF-010 | Validar la configuración. | El dominio conserva sus comprobaciones de composición y referencia. Resumen muestra las medidas, las piezas y el desglose del precio. | MVP |
 | RF-011 | Obtener el resumen de fabricación. | El resumen identifica componentes, cantidades, orden, medidas y acabados aplicables. | Posterior / por confirmar |
 | RF-012 | Deshacer y rehacer inserciones y eliminaciones de cuentas durante la sesión. | Función retirada del alcance actual del builder. | Fuera de alcance |
-| RF-013 | Calcular el precio. | El total se actualiza conforme a las reglas de precios aprobadas. | Posterior |
+| RF-013 | Mostrar el precio de la pulsera. | Resumen muestra $3,500 MXN de precio base con placa chica y un cargo adicional de $500 MXN cuando se elige la placa grande. | Demostración |
 | RF-014 | Guardar y recuperar diseños. | Se recupera una configuración previamente guardada sin alterar su composición. | Posterior |
 | RF-015 | Compartir diseños. | El destinatario puede consultar la configuración compartida. | Posterior |
 | RF-016 | Integrar el diseño con el carrito. | El carrito conserva la configuración exacta de la pieza seleccionada. | Posterior |

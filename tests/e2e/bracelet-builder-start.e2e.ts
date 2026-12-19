@@ -58,7 +58,12 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await expect(summary.getByText("20 cm", { exact: true })).toBeVisible();
   await expect(summary.getByText("Jade · 10 mm · 19", { exact: true })).toBeVisible();
   await expect(summary).toContainText("Placa chica");
-  await expect(summary).toContainText("Ajuste de fabricación pendiente de verificación.");
+  await expect(summary.getByText("$3,500 MXN", { exact: true })).toHaveCount(2);
+  await expect(summary.getByText("Cargo por placa grande")).toHaveCount(0);
+  await expect(summary.getByRole("heading", { name: "Comprobaciones de composición" })).toHaveCount(0);
+  await expect(summary.getByRole("heading", { name: "Muestra de referencia" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Comprar", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ver render", exact: true })).toBeEnabled();
   await expect(summary).not.toContainText("Jaspe rojo");
   await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("button", { pressed: true })).toHaveCount(0);
@@ -69,4 +74,7 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await expect(plates.locator("img")).toHaveCount(2);
   await plates.getByRole("button", { name: "Usar placa grande" }).click();
   await expect(pieces.getByRole("button", { name: "Placa grande", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await editorTab(page, "Resumen").click();
+  await expect(summary.getByText("+$500 MXN", { exact: true })).toBeVisible();
+  await expect(summary.getByText("$4,000 MXN", { exact: true })).toBeVisible();
 });
