@@ -263,6 +263,7 @@ function BraceletScene({
           const [length, width, height] = piece.dimensionsMm;
           const engraving = textures[piece.name];
           const markAspect = piece.name === logoPlates.grande.name ? 512 / 244 : 192 / 144;
+          const markRotation = studio && piece.name === logoPlates.chica.name ? Math.PI : 0;
           const markHeight = 0.43;
           const markWidth = markHeight * markAspect * (width / 8) / (length / 12);
           return (
@@ -282,7 +283,7 @@ function BraceletScene({
                 </RoundedBox>
               )}
               {engraving && (
-                <mesh position={[0, 0, 0.097]}>
+                <mesh position={[0, 0, 0.097]} rotation={[0, 0, markRotation]}>
                   <planeGeometry args={[markWidth, markHeight]} />
                   <meshStandardMaterial map={engraving} transparent alphaTest={0.15} depthWrite={false} roughness={0.65} />
                 </mesh>
