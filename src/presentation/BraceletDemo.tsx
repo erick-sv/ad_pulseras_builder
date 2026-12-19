@@ -4,6 +4,7 @@ import { largePlateSurcharge } from "../domain/braceletPrice";
 import { demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import type { createBraceletStore } from "../application/braceletStore";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
+import { findWristSizeEstimate } from "../domain/wristSizeEstimates";
 import { supportsMatteFinish } from "../domain/stoneFinish";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletPieceList } from "./BraceletPieceList";
@@ -71,6 +72,9 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
     setActiveTab("catalog");
   }
   const preview = wristSizeCm === null ? previewPieces : undefined;
+  const estimate = wristSizeCm === null ? undefined : findWristSizeEstimate(wristSizeCm, stoneDiameterMm);
+  const unverifiedFit = previewPieces && estimate &&
+    (!estimate.hasPhysicalSample || activePlate?.name !== logoPlates.chica.name);
   const visibleTab = preview ? "sizing" : activeTab;
 
   return (
@@ -140,6 +144,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
             hidden={visibleTab !== "catalog"}
             tabIndex={selectedPieceIndex === null ? 0 : undefined}
           >
+            {unverifiedFit && <p>Ajuste pendiente de verificar para esta configuración.</p>}
             <section aria-labelledby="bracelet-pieces">
               <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
               <BraceletPieceList

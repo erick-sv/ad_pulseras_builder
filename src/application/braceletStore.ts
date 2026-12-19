@@ -6,6 +6,7 @@ import { swapStones } from "../domain/swapStones";
 import { applyStonePattern, type StonePattern } from "../domain/applyStonePattern";
 import { isWristSizeCm, type WristSizeCm } from "../domain/wristSize";
 import { buildWristSizeReference } from "../domain/wristSizeReferences";
+import { buildEstimatedBracelet } from "../domain/wristSizeEstimates";
 import { insertStone, removeStoneAt, type StoneInsertionPosition } from "../domain/editStoneCount";
 
 interface StoneSnapshot {
@@ -48,6 +49,7 @@ interface BraceletState {
   readonly wristSizeCm: WristSizeCm | null;
   setWristSize: (value: number) => void;
   loadWristReference: (stone: Stone, size?: WristSizeCm, initialPlate?: LogoPlate) => void;
+  loadEstimatedBracelet: (stone: Stone, size: WristSizeCm) => void;
   readonly selectedStoneIndex: number | null;
   readonly patternStatus: ReturnType<typeof applyStonePattern>["status"] | null;
   applyPattern: (pattern: StonePattern) => void;
@@ -58,6 +60,14 @@ interface BraceletState {
   readonly stoneReplacementStatus: ReturnType<typeof replaceStone>["status"] | null;
   replacePlate: (plate: LogoPlate) => void;
   replaceStone: (index: number, stone: Stone) => void;
+}
+
+function loadedDesign(pieces: readonly BraceletPiece[], wristSizeCm: WristSizeCm | null, stoneDiameterMm: Stone["diameterMm"]) {
+  return {
+    pieces, wristSizeCm, stoneDiameterMm, stoneCountStatus: null, stoneHistory: emptyHistory,
+    selectedStoneIndex: null, patternStatus: null, swapStatus: null,
+    replacementStatus: null, stoneReplacementStatus: null,
+  };
 }
 
 export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
@@ -124,11 +134,11 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
       const plate = initialPlate && replaceLogoPlate(samplePieces, initialPlate);
       const pieces = plate?.status === "replaced" ? plate.pieces : samplePieces;
 
-      return {
-        pieces, wristSizeCm, stoneDiameterMm: stone.diameterMm, stoneCountStatus: null, stoneHistory: emptyHistory,
-        selectedStoneIndex: null, patternStatus: null, swapStatus: null,
-        replacementStatus: null, stoneReplacementStatus: null,
-      };
+      return loadedDesign(pieces, wristSizeCm, stone.diameterMm);
+    }),
+    loadEstimatedBracelet: (stone, size) => set((state) => {
+      const pieces = buildEstimatedBracelet(size, stone);
+      return pieces ? loadedDesign(pieces, size, stone.diameterMm) : state;
     }),
     setWristSize: (value) => {
       if (isWristSizeCm(value)) set({ wristSizeCm: value });

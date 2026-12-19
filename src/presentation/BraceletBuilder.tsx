@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
 import { demoStoneByName, demoStoneMaterialsFor } from "../catalog/demoStoneCatalog";
-import { logoPlates, type Stone } from "../domain/replaceLogoPlate";
+import type { Stone } from "../domain/replaceLogoPlate";
 import { isWristSizeCm, wristSizesCm, type WristSizeCm } from "../domain/wristSize";
-import { buildWristSizeReference, findWristSizeReference } from "../domain/wristSizeReferences";
+import { buildWristSizeReference } from "../domain/wristSizeReferences";
+import { findWristSizeEstimate } from "../domain/wristSizeEstimates";
 import { BraceletDemo } from "./BraceletDemo";
 import styles from "./BraceletDemo.module.scss";
 
@@ -14,19 +15,18 @@ function BraceletMeasurements({ store, onConfigured }: {
 }) {
   const wristSizeCm = useStore(store, (state) => state.wristSizeCm);
   const stoneDiameterMm = useStore(store, (state) => state.stoneDiameterMm);
-  const loadWristReference = useStore(store, (state) => state.loadWristReference);
+  const loadEstimatedBracelet = useStore(store, (state) => state.loadEstimatedBracelet);
   const [size, setSize] = useState(wristSizeCm);
   const [diameter, setDiameter] = useState<Stone["diameterMm"] | null>(
     wristSizeCm === null ? null : stoneDiameterMm,
   );
-  const reference = diameter === null ? undefined : findWristSizeReference(size, diameter);
+  const estimate = size === null || diameter === null ? undefined : findWristSizeEstimate(size, diameter);
   function updateMeasurements(nextSize: WristSizeCm | null, nextDiameter: Stone["diameterMm"] | null) {
     setSize(nextSize);
     setDiameter(nextDiameter);
-    if (nextDiameter === null || (nextSize === wristSizeCm && nextDiameter === stoneDiameterMm)) return;
-    const sample = findWristSizeReference(nextSize, nextDiameter);
-    if (!sample) return;
-    loadWristReference(demoStoneByName("Jade", sample.stoneDiameterMm), sample.wristCm, logoPlates.chica);
+    if (nextSize === null || nextDiameter === null ||
+      (nextSize === wristSizeCm && nextDiameter === stoneDiameterMm)) return;
+    loadEstimatedBracelet(demoStoneByName("Jade", nextDiameter), nextSize);
     onConfigured();
   }
 
@@ -52,10 +52,9 @@ function BraceletMeasurements({ store, onConfigured }: {
         <option value="10">Piedra grande · 10 mm</option>
       </select>
       <p role="status">
-        {reference && `${reference.stoneCount} cuentas de ${reference.stoneDiameterMm} mm. Placa chica incluida.`}
-        {!reference && size !== null && diameter !== null && (
-          wristSizeCm === null ? "Esta combinación todavía no está disponible." :
-            `Esta combinación todavía no está disponible. Tu pulsera sigue en ${wristSizeCm} cm con piedras de ${stoneDiameterMm} mm.`
+        {estimate && (
+          `${estimate.stoneCount} cuentas de ${diameter} mm. Placa chica incluida. ` +
+          (estimate.hasPhysicalSample ? "Medida probada con placa chica." : "Cantidad estimada. Ajuste pendiente de verificar.")
         )}
       </p>
     </section>

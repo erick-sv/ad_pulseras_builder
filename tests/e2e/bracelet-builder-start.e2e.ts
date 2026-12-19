@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
 
-test("prefills confirmed measurements and edits individual stones only in the catalog", async ({ page }) => {
+test("prefills measured and estimated sizes and edits individual stones only in the catalog", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/");
   const wrist = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
@@ -22,10 +22,6 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await page.emulateMedia({ reducedMotion: "reduce" });
   await wrist.selectOption("15");
   await expect(canvas).toBeVisible();
-  await diameter.selectOption("10");
-  await expect(page.getByRole("status")).toHaveText("Esta combinación todavía no está disponible.");
-  await expect(canvas).toBeVisible();
-
   const previewCanvas = await canvas.elementHandle();
   await diameter.selectOption("8");
   await expect(canvas).toBeVisible();
@@ -46,9 +42,10 @@ test("prefills confirmed measurements and edits individual stones only in the ca
 
   await editorTab(page, "Talla y diámetro").click();
   await wrist.selectOption("20");
-  await expect(page.getByText(/Tu pulsera sigue en 15 cm con piedras de 8 mm/)).toBeVisible();
-  await editorTab(page, "Catálogo").click();
-  await expect(jasper).toHaveAttribute("aria-pressed", "true");
+  await expect(editorTab(page, "Catálogo")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Ajuste pendiente de verificar para esta configuración.")).toBeVisible();
+  await expect(pieces.getByRole("listitem")).toHaveCount(28);
+  await expect(jasper).toHaveCount(0);
 
   await editorTab(page, "Talla y diámetro").click();
   await diameter.selectOption("10");
@@ -56,7 +53,7 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await editorTab(page, "Resumen").click();
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   await expect(summary.getByText("20 cm", { exact: true })).toBeVisible();
-  await expect(summary.getByText("Jade · 10 mm · 19", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Jade · 10 mm · 20", { exact: true })).toBeVisible();
   await expect(summary).toContainText("Placa chica");
   await expect(summary.getByText("$3,500 MXN", { exact: true })).toHaveCount(2);
   await expect(summary.getByText("Cargo por placa grande")).toHaveCount(0);
@@ -67,7 +64,7 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await expect(summary).not.toContainText("Jaspe rojo");
   await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("button", { pressed: true })).toHaveCount(0);
-  await expect(pieces.getByRole("listitem")).toHaveCount(20);
+  await expect(pieces.getByRole("listitem")).toHaveCount(21);
   await pieces.getByRole("button", { name: "Placa chica", exact: true }).click();
   const plates = page.getByRole("group", { name: "Reemplazar placa con logotipo" });
   await expect(plates.getByText(/aumenta el precio en \$500 MXN/)).toBeVisible();

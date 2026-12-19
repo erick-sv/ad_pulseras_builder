@@ -75,9 +75,24 @@ El propietario confirmó la comodidad de ambas muestras físicas. La observació
 
 Las dos placas son de plata según la confirmación del propietario. La referencia de la placa chica lleva un grabado en V y la de la grande lleva el monograma AD.
 
-Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se reservan para fases futuras. El builder solicita talla y diámetro al inicio y usa la cantidad y el diámetro de la referencia correspondiente para generar el diseño editable de demostración. Ambos diseños iniciales llevan placa chica por decisión del propietario (RF-018). El diseño inicial de 20 cm, con 19 cuentas de 10 mm y placa chica, queda pendiente de verificación física. La muestra de 20 cm que se probó llevaba placa grande.
+Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se reservan para fases futuras. El builder solicita talla y diámetro al inicio. Cada diseño inicial usa placa chica y la cantidad inicial aprobada en la tabla siguiente. La muestra física de 20 cm con 19 cuentas de 10 mm se probó con placa grande. El diseño de 20 cm con 20 cuentas de 10 mm y placa chica sigue pendiente de prueba física.
 
-Elegir otra combinación confirmada regenera el diseño con sus piedras iniciales y placa chica. Una combinación sin referencia conserva el diseño vigente y muestra un aviso.
+### Cantidades iniciales de demostración con placa chica
+
+| Muñeca (cm) | Cuentas de 8 mm | Cuentas de 10 mm |
+|---|---:|---:|
+| 13 | 19 | 13 |
+| 14 | 20 | 14 |
+| 15 | 21 (muestra física) | 15 |
+| 16 | 22 | 16 |
+| 17 | 24 | 17 |
+| 18 | 25 | 18 |
+| 19 | 26 | 19 |
+| 20 | 27 | 20 |
+| 21 | 29 | 21 |
+| 22 | 30 | 22 |
+
+El propietario aprobó estas cantidades como punto de partida. Salvo la referencia de 15 cm con 8 mm y placa chica, son estimaciones pendientes de validar. La capacidad máxima y la fabricación requieren comprobación física. Elegir otra combinación de la tabla regenera el diseño con sus piedras iniciales y placa chica.
 
 **Edición de piedras.** Catálogo permite seleccionar una cuenta y cambiar su material o acabado. La cantidad, el diámetro y la posición se conservan durante la sustitución.
 
