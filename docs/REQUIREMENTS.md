@@ -29,7 +29,9 @@ Quedan fuera del MVP el cobro, la persistencia de diseños, pedidos, pagos, carr
 
 ## 5. Requerimientos funcionales
 
-El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-010, RF-018 y RF-019.
+El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-010, RF-013, RF-018 y RF-019.
+
+El propietario autorizó para la demo del PR #42 simplificar Resumen a medidas, piezas y precio (RF-010), mostrar $3,500 MXN de base y $500 MXN adicionales por la placa grande (RF-013), y usar placa chica en los diseños iniciales (RF-006 y RF-018).
 
 | ID | Requerimiento | Criterio de aceptación | Fase |
 |---|---|---|---|

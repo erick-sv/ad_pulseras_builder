@@ -7,7 +7,7 @@
 
 ## 1. Propósito y alcance
 
-Definir las reglas del dominio para personalizar pulseras elásticas de piedras fabricadas artesanalmente. El MVP es un simulador 3D integrado en un sitio React existente. No incluye precios, pedidos, pagos ni persistencia de diseños.
+Definir las reglas del dominio para personalizar pulseras elásticas de piedras fabricadas artesanalmente. El MVP es un simulador 3D integrado en un sitio React existente. La demostración muestra el precio aprobado en RF-013. Los pedidos, pagos y la persistencia de diseños quedan fuera del alcance.
 
 Las reglas confirmadas son obligatorias. Las decisiones pendientes no constituyen autorización para inventar restricciones o fórmulas de fabricación.
 
@@ -66,7 +66,7 @@ No existe todavía una fórmula aprobada ni una tabla de cantidades por talla. N
 | 15 cm | 21 cuentas de 8 mm | Chica | Cómoda |
 | 20 cm | 19 cuentas de 10 mm | Grande | Cómoda |
 
-El propietario confirmó la comodidad de ambas muestras físicas. Resumen informa esa observación cuando la talla elegida, la cantidad y el diámetro de las cuentas, y la placa coinciden con una de ellas. La observación se limita a la muestra física probada. Para las demás combinaciones, Resumen indica que el ajuste de fabricación está pendiente de verificación.
+El propietario confirmó la comodidad de ambas muestras físicas. La observación se limita a las piezas probadas. Por decisión del propietario, los resultados de estas comparaciones se conservan como datos del dominio y quedan fuera de Resumen, cuyo contenido se describe en RF-010.
 
 | Placa | Largo en la dirección del hilo | Ancho | Alto |
 |---|---|---|---|
@@ -75,7 +75,9 @@ El propietario confirmó la comodidad de ambas muestras físicas. Resumen inform
 
 Las dos placas son de plata según la confirmación del propietario. La referencia de la placa chica lleva un grabado en V y la de la grande lleva el monograma AD.
 
-Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se reservan para fases futuras. El tipo de ajuste queda pendiente de confirmación. El builder solicita talla y diámetro al inicio y genera una pulsera editable con la cantidad y la placa de la combinación confirmada, con materiales visuales de demostración. Elegir otra combinación confirmada reemplaza automáticamente el diseño con las piedras iniciales de su referencia. Una combinación sin referencia conserva el diseño vigente y muestra un aviso. Las cantidades se limitan a sus respectivas combinaciones de muñeca, diámetro y placa.
+Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se reservan para fases futuras. El builder solicita talla y diámetro al inicio y usa la cantidad y el diámetro de la referencia correspondiente para generar el diseño editable de demostración. Ambos diseños iniciales llevan placa chica por decisión del propietario (RF-018). El diseño inicial de 20 cm, con 19 cuentas de 10 mm y placa chica, queda pendiente de verificación física. La muestra de 20 cm que se probó llevaba placa grande.
+
+Elegir otra combinación confirmada regenera el diseño con sus piedras iniciales y placa chica. Una combinación sin referencia conserva el diseño vigente y muestra un aviso.
 
 **Edición de piedras.** Catálogo permite seleccionar una cuenta y cambiar su material o acabado. La cantidad, el diámetro y la posición se conservan durante la sustitución.
 
