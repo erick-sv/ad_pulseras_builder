@@ -9,6 +9,7 @@ interface WristSizeReference {
   readonly stoneDiameterMm: 8 | 10;
   readonly plate: "chica" | "grande";
   readonly platePiece: LogoPlate;
+  readonly observedComfort?: "comfortable";
 }
 
 // Observed builds documented in DOMAIN_RULES.md. These are reference samples.
@@ -19,6 +20,7 @@ const samples: readonly WristSizeReference[] = [
     stoneDiameterMm: 8,
     plate: "chica",
     platePiece: logoPlates.chica,
+    observedComfort: "comfortable",
   },
   {
     wristCm: 20,
@@ -26,6 +28,7 @@ const samples: readonly WristSizeReference[] = [
     stoneDiameterMm: 10,
     plate: "grande",
     platePiece: logoPlates.grande,
+    observedComfort: "comfortable",
   },
 ];
 

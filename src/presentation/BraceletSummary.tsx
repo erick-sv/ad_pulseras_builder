@@ -74,7 +74,11 @@ export function BraceletSummary({ pieces, wristSizeCm }: {
           </ul>
         )}
       </section>
-      <p>Ajuste de fabricación pendiente de verificación.</p>
+      <p>
+        {reference?.observedComfort === "comfortable" && differences.length === 0
+          ? "Coincide en medidas con una muestra que resultó cómoda al probarla"
+          : "Ajuste de fabricación pendiente de verificación."}
+      </p>
     </section>
   );
 }
