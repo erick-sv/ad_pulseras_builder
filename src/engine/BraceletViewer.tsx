@@ -21,6 +21,8 @@ const radius = 2.1;
 const stoneRadius = 0.37;
 const displayStandRadius = 2.9;
 const displayStandDepth = 0.26;
+const studioLinen = "studio-linen";
+const studioLinenUrl = import.meta.env.BASE_URL + "assets/studio/linen.webp";
 const displayBackground = "#ececea";
 const verticalFov = 48;
 const minDistance = 4;
@@ -193,7 +195,9 @@ function BraceletScene({
     let active = true;
     const loader = new TextureLoader();
     const sources = Object.entries(stoneSurfaces).map(([name, surface]) => [name, surface.url] as const);
-    const allocated = [...sources, ...plateEngravings].map(([name, url]) =>
+    sources.push(...plateEngravings);
+    if (studio) sources.push([studioLinen, studioLinenUrl]);
+    const allocated = sources.map(([name, url]) =>
       loader.load(url, (texture) => {
         if (!active) return;
         texture.colorSpace = SRGBColorSpace;
@@ -208,7 +212,7 @@ function BraceletScene({
       active = false;
       for (const texture of allocated) texture.dispose();
     };
-  }, [stoneSurfaces]);
+  }, [stoneSurfaces, studio]);
   const widths = pieces.map((piece) => piece.kind === "stone"
     ? 0.74 * piece.diameterMm / 8
     : 0.95 * piece.dimensionsMm[0] / 12);
@@ -224,7 +228,7 @@ function BraceletScene({
   return (
     <>
       {stoneReflections}
-      {studio ? <StudioSet surfaceZ={studioSurfaceZ} /> : (
+      {studio ? <StudioSet surfaceZ={studioSurfaceZ} linen={textures[studioLinen] ?? null} /> : (
         <>
           <color attach="background" args={[displayBackground]} />
           <hemisphereLight args={["#f4f7ff", "#77706a", 0.85]} />
@@ -319,25 +323,31 @@ function BraceletScene({
   );
 }
 
-function StudioSet({ surfaceZ }: { readonly surfaceZ: number }) {
+function StudioSet({ surfaceZ, linen }: { readonly surfaceZ: number; readonly linen: Texture | null }) {
   return (
     <>
       <color attach="background" args={["#bdb8b1"]} />
-      <hemisphereLight args={["#fff9ef", "#7c7368", 1.0]} />
-      <directionalLight position={[-3, 4, 7]} intensity={1.9} castShadow
-        shadow-mapSize={[1024, 1024]} shadow-radius={4} shadow-intensity={0.65} shadow-normalBias={0.02}
+      <hemisphereLight args={["#fff9ef", "#7c7368", 0.9]} />
+      <directionalLight position={[-3, 2, 8]} intensity={1.65} castShadow
+        shadow-mapSize={[1024, 1024]} shadow-radius={7} shadow-intensity={0.48} shadow-normalBias={0.02}
         shadow-camera-left={-4} shadow-camera-right={4}
         shadow-camera-top={4} shadow-camera-bottom={-4}
       />
       <directionalLight position={[4, -2, 3]} intensity={0.55} color="#eef3ff" />
+      <pointLight position={[-3, 4, 4]} intensity={26} color="#fff0dc" />
       <mesh castShadow receiveShadow
         position={[0, 0, surfaceZ - displayStandDepth / 2]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[displayStandRadius - 0.06, displayStandRadius, displayStandDepth, 96]} />
-        <meshStandardMaterial color="#c5b7a3" roughness={0.92} />
+        <meshStandardMaterial attach="material-0" color="#9b8c79" roughness={1} />
+        <meshStandardMaterial key={linen ? "textured" : "solid"} attach="material-1"
+          color={linen ? "#eee2cf" : "#c5b7a3"}
+          map={linen} roughness={1} />
+        <meshStandardMaterial attach="material-2" color="#9b8c79" roughness={1} />
       </mesh>
       <mesh receiveShadow position={[0, 0, surfaceZ - displayStandDepth - 0.002]}>
-        <planeGeometry args={[200, 200]} />
-        <meshStandardMaterial color="#8d8680" roughness={1} />
+        <planeGeometry args={[20, 20]} />
+        <meshStandardMaterial key={linen ? "textured" : "solid"}
+          color={linen ? "#a09b94" : "#8d8680"} map={linen} roughness={1} />
       </mesh>
     </>
   );
