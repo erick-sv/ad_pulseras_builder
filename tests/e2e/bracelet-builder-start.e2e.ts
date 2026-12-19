@@ -86,7 +86,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await buy.click();
   await checkout.getByRole("button", { name: "Confirmar compra de prueba" }).click();
   const confirmation = page.getByRole("region", { name: "Gracias por su compra" });
-  await expect(confirmation.getByRole("heading")).toBeFocused();
+  await expect(confirmation.getByRole("heading", { name: "Gracias por su compra" })).toBeFocused();
   await expect(confirmation.getByText(/^AD-DEMO-[0-9A-F]{8}$/)).toBeVisible();
   await expect(confirmation.getByText("$4,000 MXN", { exact: true })).toBeVisible();
   await expect(confirmation.getByRole("heading", { name: "Garantía de por vida" })).toBeVisible();
