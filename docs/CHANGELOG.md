@@ -10,5 +10,7 @@
 - Se incluyen tallas estimadas de 13 a 22 cm, ángulos renovados, fondo alternable y un render sobre un exhibidor de lino.
 - El resumen permite descargar la configuración ordenada en JSON y probar un flujo de compra con código y confirmación simulados.
 - Jade se ofrece en un solo acabado en el catálogo del builder.
+- La placa chica muestra la A al frente y la D al reverso, con grabados oscuros y una textura fina de plata. El modelo coloca las piedras juntas alrededor del aro.
+- Se documentan el nombre, el monograma y los archivos de marca en [Identidad de AD Jewelry Store](BRAND.md).
 
 Base del configurador integrada en el [PR #42](https://github.com/erick-sv/ad_pulseras_builder/pull/42).
