@@ -17,9 +17,9 @@ Permitir que los clientes diseñen una pulsera personalizada mediante un configu
 
 ## 3. Alcance y prioridades
 
-El MVP será exclusivamente un simulador 3D integrado en el sitio React existente. Admitirá pulseras elásticas de piedras de 8 y 10 mm, con una pulsera predeterminada como estado inicial, edición individual, patrones automáticos, arrastrar y soltar y placas con logotipo. Los separadores metálicos se reservan para fases futuras. La mezcla de diámetros depende de reglas de diseño aún pendientes.
+El MVP será exclusivamente un simulador 3D integrado en el sitio React existente. Admitirá pulseras elásticas de piedras de 8 y 10 mm, con una pulsera generada a partir de las medidas confirmadas, sustitución individual de piedras desde Catálogo y placas con logotipo. Los separadores metálicos se reservan para fases futuras. La mezcla de diámetros depende de reglas de diseño aún pendientes.
 
-Quedan fuera del MVP los precios, persistencia de diseños, pedidos, pagos, carrito e integración comercial. No se prescribe un motor 3D ni otras dependencias.
+Quedan fuera del MVP el cobro, la persistencia de diseños, pedidos, pagos, carrito e integración comercial. No se prescribe un motor 3D ni otras dependencias.
 
 ## 4. Actores
 
@@ -29,30 +29,32 @@ Quedan fuera del MVP los precios, persistencia de diseños, pedidos, pagos, carr
 
 ## 5. Requerimientos funcionales
 
-El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-010, RF-012 y RF-019.
+El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-010, RF-013, RF-018 y RF-019.
+
+El propietario autorizó para la demo del PR #42 simplificar Resumen a medidas, piezas y precio (RF-010), mostrar $3,500 MXN de base y $500 MXN adicionales por la placa grande (RF-013), y usar placa chica en los diseños iniciales (RF-006 y RF-018).
 
 | ID | Requerimiento | Criterio de aceptación | Fase |
 |---|---|---|---|
 | RF-001 | Visualizar una pulsera en 3D. | Se muestra una pulsera compuesta por piezas diferenciables. | MVP |
 | RF-002 | Inspeccionar la pulsera desde seis vistas diagonales predefinidas con zoom limitado. | Los botones Frente, Atrás, Izquierda, Derecha, Arriba y Abajo cambian el ángulo con una transición suave y pausada y marcan la vista activa. Los botones se muestran a la derecha del visor en escritorio y debajo en pantallas estrechas. El encuadre inicial muestra la pulsera completa en las seis vistas. La rueda o el pellizco permiten acercar dentro de sus límites y pueden recortar la pulsera para ver detalles. Cambiar de ángulo conserva el acercamiento. El visor desactiva el giro libre y el paneo. Cambiar de vista o de zoom conserva la configuración. Reemplazar la placa conserva el ángulo seleccionado. | MVP |
-| RF-003 | Consultar el catálogo de piedras. | Se muestran los materiales habilitados con nombre y representación visual. | MVP |
+| RF-003 | Consultar el catálogo de piedras. | Catálogo muestra las piezas del diseño y los materiales habilitados para sustituir la piedra seleccionada. La sustitución conserva la cantidad, el diámetro y la posición. | MVP |
 | RF-004 | Seleccionar una cuenta individual. | La cuenta seleccionada queda identificada visualmente. | MVP |
 | RF-005 | Sustituir una cuenta. | El material de la posición seleccionada cambia sin modificar las demás posiciones. | MVP |
-| RF-006 | Editar accesorios metálicos y piezas centrales. | La pulsera inicial usa la placa de su muestra física. Se puede cambiar entre placa chica y grande conservando el índice de la placa, las cuentas, la talla y la vista. Los separadores quedan para una fase futura. | MVP |
+| RF-006 | Editar accesorios metálicos y piezas centrales. | La pulsera inicial incluye la placa chica. En Catálogo se muestran vistas previas de ambas placas y el cargo de $500 MXN al elegir la grande. Al seleccionar la placa en el visor o en la lista de Catálogo, se puede cambiar entre placa chica y grande conservando el índice de la placa, las cuentas, la talla y la vista. Los separadores quedan para una fase futura. | MVP |
 | RF-007 | Elegir el acabado. | Se muestran y aplican únicamente los acabados disponibles para el material seleccionado. | MVP |
-| RF-008 | Seleccionar el tamaño de muñeca. | El builder pide al inicio la circunferencia de muñeca de 13 a 22 cm y el tamaño de piedra. Solo las combinaciones confirmadas permiten generar la pulsera. Al confirmar un cambio posterior de medidas se genera un diseño nuevo. Cancelar conserva el diseño. | MVP |
+| RF-008 | Seleccionar el tamaño de muñeca. | El builder pide al inicio la circunferencia de muñeca de 13 a 22 cm y el tamaño de piedra. Solo las combinaciones confirmadas permiten generar la pulsera. Al elegir una combinación disponible distinta, el builder vuelve a generar la pulsera con sus piedras iniciales. Una combinación no disponible conserva el diseño actual y muestra un aviso. | MVP |
 | RF-009 | Consultar el orden de componentes. | Se muestra una secuencia que corresponde al diseño 3D. | MVP |
-| RF-010 | Validar la configuración. | En la demostración, Resumen comprueba que haya una placa y un solo diámetro permitido entre las cuentas. Compara cantidad, diámetro y placa con la muestra de 15 o 20 cm cuando exista. Identifica los casos sin talla, sin muestra o sin cuentas para comparar diámetro. El ajuste de fabricación sigue pendiente aunque coincida la muestra. | MVP |
+| RF-010 | Validar la configuración. | El dominio conserva sus comprobaciones de composición y referencia. Resumen muestra las medidas, las piezas y el desglose del precio. | MVP |
 | RF-011 | Obtener el resumen de fabricación. | El resumen identifica componentes, cantidades, orden, medidas y acabados aplicables. | Posterior / por confirmar |
-| RF-012 | Deshacer y rehacer inserciones y eliminaciones de cuentas durante la sesión. | El menú recupera las piezas, su orden y la selección de esas operaciones. La cámara y la talla se conservan. Editar material, placa, orden o patrón reinicia este historial si cambia la configuración, al igual que cargar una muestra o confirmar un cambio efectivo de diámetro. Cancelar o confirmar el diámetro actual conserva el historial. El historial de otras operaciones se reserva para una fase posterior. | Demostración |
-| RF-013 | Calcular el precio. | El total se actualiza conforme a las reglas de precios aprobadas. | Posterior |
+| RF-012 | Deshacer y rehacer inserciones y eliminaciones de cuentas durante la sesión. | Función retirada del alcance actual del builder. | Fuera de alcance |
+| RF-013 | Mostrar el precio de la pulsera. | Resumen muestra $3,500 MXN de precio base con placa chica y un cargo adicional de $500 MXN cuando se elige la placa grande. | Demostración |
 | RF-014 | Guardar y recuperar diseños. | Se recupera una configuración previamente guardada sin alterar su composición. | Posterior |
 | RF-015 | Compartir diseños. | El destinatario puede consultar la configuración compartida. | Posterior |
 | RF-016 | Integrar el diseño con el carrito. | El carrito conserva la configuración exacta de la pieza seleccionada. | Posterior |
-| RF-017 | Reordenar componentes mediante drag and drop. | La secuencia y escena se actualizan conforme a las restricciones físicas. En la demostración, el menú permite insertar cuentas del diámetro actual antes o después de la seleccionada, o al final, y quitar la cuenta seleccionada. La lista, el visor y el resumen reflejan el cambio. El ajuste de fabricación queda pendiente. | MVP |
-| RF-018 | Generar la pulsera inicial según las medidas. | Las combinaciones confirmadas son 15 cm con 21 cuentas de 8 mm y placa chica, y 20 cm con 19 cuentas de 10 mm y placa grande. El visor y el editor se habilitan al generar la pulsera. | MVP |
-| RF-019 | Seleccionar piedras de 8 o 10 mm. | La selección de piedra pequeña de 8 mm o grande de 10 mm se combina con la talla para generar la pulsera desde una referencia física. La mezcla de diámetros requiere reglas aprobadas. | MVP |
-| RF-020 | Aplicar patrones automáticos. | El patrón seleccionado modifica la secuencia y la escena de forma consistente, sin infringir reglas aprobadas. Los patrones concretos están pendientes. | MVP |
+| RF-017 | Reordenar componentes mediante drag and drop. | Función retirada del alcance actual del builder. | Fuera de alcance |
+| RF-018 | Generar la pulsera inicial según las medidas. | El builder genera 21 cuentas de 8 mm para 15 cm y 19 cuentas de 10 mm para 20 cm. Ambos diseños iniciales usan placa chica. La muestra física de 20 cm lleva placa grande, por lo que con la placa chica su ajuste está pendiente de verificación. Antes de elegir medidas, el mismo visor muestra una pulsera de ejemplo de 15 cm y 8 mm con un patrón aleatorio y giro pausado. El giro se desactiva con la preferencia de movimiento reducido. Una combinación válida sustituye el ejemplo por la pulsera precargada, detiene el giro y abre Catálogo en la misma pantalla. | MVP |
+| RF-019 | Seleccionar piedras de 8 o 10 mm. | La selección de piedra pequeña de 8 mm o grande de 10 mm se combina con la talla. Al completar una combinación confirmada, la pulsera se genera automáticamente desde su referencia física. La mezcla de diámetros requiere reglas aprobadas. | MVP |
+| RF-020 | Aplicar patrones automáticos. | Función retirada del alcance actual del builder. | Fuera de alcance |
 | RF-021 | Integrar el simulador en el sitio React existente. | El configurador puede utilizarse dentro del sitio sin afectar sus funcionalidades existentes. | MVP |
 
 ## 6. Requerimientos no funcionales
@@ -83,7 +85,7 @@ Estos conceptos no constituyen un esquema de base de datos ni una decisión de a
 - DP-002: Diámetros confirmados: 8 y 10 mm. Catálogo real y acabados pendientes.
 - DP-003: Medidas de muñeca, holgura y reglas para determinar cantidad de cuentas.
 - DP-004: Resuelta parcialmente: inicio con pulsera predeterminada; composición exacta pendiente.
-- DP-005: Mezcla de diámetros condicionada al diseño; reglas exactas pendientes. Reordenamiento por drag and drop confirmado; agregar y retirar piezas pendiente.
+- DP-005: Mezcla de diámetros condicionada al diseño; reglas exactas pendientes. Catálogo permite sustituir piedras en sus posiciones fijas.
 - DP-006: Placas chica y grande confirmadas para la demostración. Las restricciones dimensionales de fabricación quedan pendientes y los separadores se reservan para fases futuras.
 - DP-007: Precios, inventario y disponibilidad comercial diferidos.
 - DP-008: React confirmado; detalles de integración técnica pendientes. Comercio electrónico fuera del MVP.

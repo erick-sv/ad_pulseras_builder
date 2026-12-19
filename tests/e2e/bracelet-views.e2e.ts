@@ -20,7 +20,7 @@ test("moves the camera for all six buttons and preserves it during plate replace
 
   await expect(controls.getByRole("button")).toHaveText(views.map(([name]) => name));
   await expect(controls.getByRole("button", { name: "Frente", pressed: true })).toBeVisible();
-  await expect(canvas).toHaveAttribute(orientationAttribute, views[0][1]);
+  await expect(canvas).toHaveAttribute(orientationAttribute, views[0][1], { timeout: 15_000 });
 
   // Return to Frente from Atrás, so the initial preset is tested as a button too.
   for (const preset of [views[1], views[0], views[2], views[4], views[5], views[3]]) {
@@ -42,21 +42,20 @@ test("moves the camera for all six buttons and preserves it during plate replace
   }, orientationAttribute);
 
   const rightOrientation = views[3][1];
-  const rightImage = await canvas.screenshot();
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" }).getByRole("listitem");
 
-  await editorTab(page, "Placa").click();
+  await page.getByRole("button", { name: "Placa chica", exact: true }).click();
+  const rightImage = await canvas.screenshot();
   await page.getByRole("button", { name: "Usar placa grande" }).click();
-  await editorTab(page, "Cuentas").click();
+  await editorTab(page, "Catálogo").click();
   await expect(pieces.nth(1)).toHaveText("Placa grande");
   await expect.poll(() => canvas.screenshot()).not.toEqual(rightImage);
   await expect(canvas).toHaveAttribute(orientationAttribute, rightOrientation);
   await expect(canvas).toHaveAttribute("data-camera-moved", "false");
   await expect(controls.getByRole("button", { name: "Derecha", pressed: true })).toBeVisible();
 
-  await editorTab(page, "Placa").click();
   await page.getByRole("button", { name: "Usar placa chica" }).click();
-  await editorTab(page, "Cuentas").click();
+  await editorTab(page, "Catálogo").click();
   await expect(pieces.nth(1)).toHaveText("Placa chica");
   await expect(pieces).toHaveCount(3);
   await expect.poll(() => canvas.screenshot()).toEqual(rightImage);

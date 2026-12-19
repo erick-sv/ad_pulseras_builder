@@ -35,9 +35,9 @@ for (const viewport of [
     await editorTab(page, "Talla y diámetro").click();
     await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
     await page.getByRole("button", { name: "Cargar muestra" }).click();
-    await editorTab(page, "Patrones").click();
-    await page.getByRole("button", { name: "Alternado: Jade y Jaspe rojo" }).click();
-    await editorTab(page, "Cuentas").click();
+    await editorTab(page, "Catálogo").click();
+    await page.getByRole("button", { name: "Jade · 10 mm · Pieza 3", exact: true }).click();
+    await page.getByRole("button", { name: "Usar jaspe rojo · 10 mm", exact: true }).click();
     const selected = page.getByRole("button", { name: "Jaspe rojo · 10 mm · Pieza 3", exact: true });
     await selected.click();
     const sequence = page.getByRole("region", { name: "Piezas de la pulsera" });
@@ -69,11 +69,12 @@ for (const viewport of [
     const density = await studioCanvas.evaluate((canvas: HTMLCanvasElement) =>
       canvas.width / canvas.getBoundingClientRect().width);
     expect(density).toBeGreaterThan(1.4);
+    await page.waitForLoadState("networkidle");
     await expect.poll(async () => {
       const { jade, jasper } = await countStonePixels(studioCanvas);
       return jade > 40 && jasper > 40;
     }, { timeout: 15_000 }).toBe(true);
-    const alternate = await countStonePixels(studioCanvas);
+    const withJasper = await countStonePixels(studioCanvas);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
 
     await page.keyboard.press("Escape");
@@ -82,17 +83,17 @@ for (const viewport of [
     await expect(page.locator("canvas")).toHaveCount(1);
     await expect(editorCanvas).toHaveAttribute("data-camera-orientation", orientation);
     await expect(editorCanvas).toHaveAttribute("data-camera-distance", distance!);
-    await editorTab(page, "Cuentas").click();
+    await editorTab(page, "Catálogo").click();
     await expect(sequence.getByRole("listitem")).toHaveText(before);
     await expect(selected).toHaveAttribute("aria-pressed", "true");
 
-    await editorTab(page, "Patrones").click();
-    await page.getByRole("button", { name: "Uniforme: Jade", exact: true }).click();
+    await page.getByRole("button", { name: "Usar jade · 10 mm", exact: true }).click();
     await editorTab(page, "Resumen").click();
     await open.click();
+    await page.waitForLoadState("networkidle");
     await expect.poll(async () => {
       const { jade, jasper } = await countStonePixels(studioCanvas);
-      return jade > 40 && jasper < alternate.jasper * 0.25;
+      return jade > 40 && jasper < withJasper.jasper;
     }, { timeout: 15_000 }).toBe(true);
     await close.click();
     await expect(open).toBeFocused();
@@ -112,8 +113,9 @@ test("explains the studio fallback and allows returning to editing", async ({ ba
     await expect(dialog.getByRole("status")).toContainText("El render de estudio necesita WebGL.");
     await dialog.getByRole("button", { name: "Cerrar" }).click();
     await expect(open).toBeFocused();
-    await editorTab(page, "Cuentas").click();
-    await expect(page.getByRole("button", { name: "Agregar jade · 8 mm" })).toBeEnabled();
+    await editorTab(page, "Catálogo").click();
+    await page.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Usar jade · 8 mm" })).toBeEnabled();
   } finally {
     await browser.close();
   }

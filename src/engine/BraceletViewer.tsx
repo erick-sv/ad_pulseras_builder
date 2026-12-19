@@ -1,23 +1,24 @@
-import { OrbitControls } from "@react-three/drei";
+import { Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { BackSide, MathUtils, PCFShadowMap, Spherical, SRGBColorSpace, TextureLoader, type Texture } from "three";
+import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { BackSide, MathUtils, PCFShadowMap, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type DirectionalLight, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
-import type { BraceletPiece } from "../domain/replaceLogoPlate";
+import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 
 interface BraceletDesign {
   readonly pieces: readonly BraceletPiece[];
-  readonly plateColors: Readonly<Record<string, string>>;
   readonly stoneSurfaces: Readonly<Record<string, { readonly url: string; readonly roughness: number }>>;
   readonly stoneColors: Readonly<Record<string, string>>;
 }
 
 interface BraceletViewerProps extends BraceletDesign {
-  readonly selectedStoneIndex: number | null;
-  readonly onSelectStone: (index: number) => void;
+  readonly selectedPieceIndex: number | null;
+  readonly onSelectPiece?: (index: number) => void;
+  readonly preview?: boolean;
 }
 
 const radius = 2.1;
+const displayBackground = "#ececea";
 const verticalFov = 48;
 const minDistance = 4;
 const maxDistance = 13;
@@ -75,9 +76,30 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode; fallback?: Re
   }
 }
 
-function ViewCamera({ view }: { readonly view: PresetView }) {
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(reducedMotionQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function ViewCamera({ view, preview, rotating, reducedMotion }: {
+  readonly view: PresetView;
+  readonly preview: boolean;
+  readonly rotating: boolean;
+  readonly reducedMotion: boolean;
+}) {
   const spherical = useRef(new Spherical());
   const previousFit = useRef(initialDistance);
+  const firstTransitionFrame = useRef(true);
+  const previewLight = useRef<DirectionalLight>(null);
+  const invalidate = useThree((state) => state.invalidate);
+
+  useLayoutEffect(() => {
+    firstTransitionFrame.current = true;
+    invalidate();
+  }, [invalidate, view, preview, rotating, reducedMotion]);
 
   useFrame(({ camera, gl, size }, delta) => {
     const current = spherical.current.setFromVector3(camera.position);
@@ -88,20 +110,37 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
         previousFit.current = fit;
       }
     }
-    const angle = view.theta - current.theta;
-    const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
-    const phiDelta = view.phi - current.phi;
-    const progress = 1 - Math.exp(-transitionSpeed * delta);
+    if (preview) {
+      if (rotating) {
+        current.theta += Math.min(delta, 0.08) * 0.42;
+        invalidate();
+      }
+    } else {
+      const angle = view.theta - current.theta;
+      const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
+      const phiDelta = view.phi - current.phi;
+      // The demand loop can report a long idle interval on its first frame.
+      const frameTime = firstTransitionFrame.current ? Math.min(delta, 0.08) : delta;
+      firstTransitionFrame.current = false;
+      const progress = 1 - Math.exp(-transitionSpeed * frameTime);
 
-    current.theta = Math.abs(thetaDelta) < 0.0001
-      ? view.theta
-      : current.theta + thetaDelta * progress;
-    current.phi = Math.abs(phiDelta) < 0.0001
-      ? view.phi
-      : current.phi + phiDelta * progress;
+      current.theta = reducedMotion || Math.abs(thetaDelta) < 0.0001
+        ? view.theta
+        : current.theta + thetaDelta * progress;
+      current.phi = reducedMotion || Math.abs(phiDelta) < 0.0001
+        ? view.phi
+        : current.phi + phiDelta * progress;
+      if (current.theta !== view.theta || current.phi !== view.phi) invalidate();
+    }
 
     camera.position.setFromSpherical(current);
     camera.lookAt(0, 0, 0);
+    if (previewLight.current) {
+      previewLight.current.position
+        .set(-current.radius * 0.42, current.radius * 0.45, 0)
+        .applyQuaternion(camera.quaternion)
+        .add(camera.position);
+    }
 
     // Expose the applied camera direction independently of scene materials.
     const azimuth = MathUtils.euclideanModulo(MathUtils.radToDeg(current.theta) + 180, 360) - 180;
@@ -115,29 +154,47 @@ function ViewCamera({ view }: { readonly view: PresetView }) {
     }
   });
 
+  if (preview) return <directionalLight ref={previewLight} intensity={2.35} />;
+
   return (
-    <OrbitControls enableRotate={false} enablePan={false} minDistance={minDistance} maxDistance={maxDistance} />
+    <OrbitControls enabled={!preview} enableRotate={false} enablePan={false} minDistance={minDistance} maxDistance={maxDistance} />
   );
 }
 
 interface BraceletSceneProps extends BraceletDesign {
-  readonly selectedStoneIndex?: number | null;
-  readonly onSelectStone?: (index: number) => void;
+  readonly selectedPieceIndex?: number | null;
+  readonly onSelectPiece?: (index: number) => void;
   readonly studio?: boolean;
+  readonly preview?: boolean;
 }
 
+const stoneReflections = (
+  <Environment resolution={64} environmentIntensity={0.65}>
+    <Lightformer position={[-3, 4, 5]} target={[0, 0, 0]} scale={[5, 2, 1]} intensity={3} />
+    <Lightformer position={[4, -1, 4]} target={[0, 0, 0]} scale={[2, 4, 1]} intensity={1.5} />
+  </Environment>
+);
+
+const plateEngravings = [
+  [logoPlates.chica.name, import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg"],
+  [logoPlates.grande.name, import.meta.env.BASE_URL + "assets/brand/ad-monogram.svg"],
+] as const;
+
 function BraceletScene({
-  pieces, plateColors, stoneColors, stoneSurfaces, selectedStoneIndex, onSelectStone, studio = false,
+  pieces, stoneColors, stoneSurfaces, selectedPieceIndex, onSelectPiece, studio = false, preview = false,
 }: BraceletSceneProps) {
   const [textures, setTextures] = useState<Readonly<Record<string, Texture>>>({});
 
   useEffect(() => {
     let active = true;
     const loader = new TextureLoader();
-    const allocated = Object.entries(stoneSurfaces).map(([name, surface]) =>
-      loader.load(surface.url, (texture) => {
+    const sources = Object.entries(stoneSurfaces).map(([name, surface]) => [name, surface.url] as const);
+    const allocated = [...sources, ...plateEngravings].map(([name, url]) =>
+      loader.load(url, (texture) => {
         if (!active) return;
         texture.colorSpace = SRGBColorSpace;
+        if (name in stoneSurfaces) texture.wrapS = RepeatWrapping;
+        texture.anisotropy = 4;
         setTextures((previous) => ({ ...previous, [name]: texture }));
       }, undefined, () => {
         // Keep rendering the base material when the asset cannot be decoded.
@@ -157,12 +214,15 @@ function BraceletScene({
 
   return (
     <>
+      {stoneReflections}
       {studio ? <StudioLighting /> : (
         <>
-          <color attach="background" args={["#101010"]} />
-          <ambientLight intensity={0.9} />
-          <directionalLight position={[2, 4, 6]} intensity={3} />
-          <directionalLight position={[-4, -2, 3]} intensity={1.4} />
+          <color attach="background" args={[displayBackground]} />
+          <hemisphereLight args={["#f4f7ff", "#77706a", 0.85]} />
+          {!preview && <>
+            <directionalLight position={[-3, 4, 6]} intensity={2.15} />
+            <directionalLight position={[4, -2, 3]} intensity={0.65} />
+          </>}
         </>
       )}
       <mesh castShadow={studio}>
@@ -183,50 +243,58 @@ function BraceletScene({
 
         if (piece.kind === "logo-plate") {
           const [length, width, height] = piece.dimensionsMm;
+          const engraving = textures[piece.name];
+          const markAspect = piece.name === logoPlates.grande.name ? 512 / 244 : 192 / 144;
+          const markHeight = 0.43;
+          const markWidth = markHeight * markAspect * (width / 8) / (length / 12);
           return (
             <group key={index} position={position} rotation={[0, 0, angle + Math.PI / 2]}
-              scale={[sceneScale * length / 12, sceneScale * width / 8, sceneScale * height / 2]}>
+              scale={[sceneScale * length / 12, sceneScale * width / 8, sceneScale * height / 2]}
+              onClick={onSelectPiece ? (event) => {
+                event.stopPropagation();
+                onSelectPiece(index);
+              } : undefined}>
 
-              <mesh castShadow={studio}>
-                <boxGeometry args={[0.95, 0.58, 0.19]} />
-                <meshStandardMaterial
-                  color={plateColors[piece.name] ?? "#C6A66B"}
-                  metalness={0.55}
-                  roughness={0.3}
-                />
-              </mesh>
-              <mesh position={[0, 0, 0.1]}>
-                <boxGeometry args={[0.47, 0.075, 0.014]} />
-                <meshStandardMaterial color="#292929" roughness={0.75} />
-              </mesh>
+              <RoundedBox args={[0.95, 0.58, 0.19]} radius={0.045} smoothness={2} castShadow={studio}>
+                <meshStandardMaterial color="#d4d8dc" metalness={0.86} roughness={0.3} />
+              </RoundedBox>
+              {index === selectedPieceIndex && (
+                <RoundedBox args={[1.02, 0.65, 0.23]} radius={0.055} smoothness={2}>
+                  <meshBasicMaterial color="#E3C48C" side={BackSide} toneMapped={false} />
+                </RoundedBox>
+              )}
+              {engraving && (
+                <mesh position={[0, 0, 0.097]}>
+                  <planeGeometry args={[markWidth, markHeight]} />
+                  <meshStandardMaterial map={engraving} transparent alphaTest={0.15} depthWrite={false} roughness={0.65} />
+                </mesh>
+              )}
             </group>
           );
         }
 
-        const selected = index === selectedStoneIndex;
+        const selected = index === selectedPieceIndex;
         const map = textures[piece.name] ?? null;
-        const refined = studio && (piece.name === "Jade" || piece.name === "Jaspe rojo");
         const matte = piece.finish === "matte";
-        const material = {
-          map,
-          color: map ? "#ffffff" : stoneColors[piece.name] ?? "#51635c",
-          roughness: matte ? 0.9 : stoneSurfaces[piece.name]?.roughness ?? 0.42,
-        };
+        const roughness = stoneSurfaces[piece.name]?.roughness ?? 0.42;
 
         return (
           <group key={index} position={position} scale={sceneScale * piece.diameterMm / 8}>
             <mesh castShadow={studio} rotation={map ? [index * 0.61, index * 2.39996, 0] : undefined}
-              onClick={onSelectStone ? (event) => {
+              onClick={onSelectPiece ? (event) => {
                 event.stopPropagation();
-                onSelectStone(index);
+                onSelectPiece(index);
               } : undefined}
             >
-              <sphereGeometry args={[0.37, studio ? 48 : 24, studio ? 32 : 16]} />
-              {refined && !matte ? (
-                <meshPhysicalMaterial key={map ? "textured" : "solid"} {...material}
-                  clearcoat={piece.name === "Jade" ? 0.55 : 0.36} clearcoatRoughness={0.22}
-                />
-              ) : <meshStandardMaterial key={map ? "textured" : "solid"} {...material} />}
+              <sphereGeometry args={[0.37, studio ? 48 : 32, studio ? 32 : 24]} />
+              <meshPhysicalMaterial
+                key={map ? "textured" : "solid"}
+                map={map}
+                color={map ? "#ffffff" : stoneColors[piece.name] ?? "#51635c"}
+                roughness={matte ? 0.85 : roughness}
+                clearcoat={matte ? 0 : 0.3}
+                clearcoatRoughness={roughness}
+              />
             </mesh>
             {selected && (
               <mesh>
@@ -244,17 +312,17 @@ function BraceletScene({
 function StudioLighting() {
   return (
     <>
-      <color attach="background" args={["#d8d1c6"]} />
-      <hemisphereLight args={["#f3f6ff", "#7d6955", 1.8]} />
-      <directionalLight position={[-3, 4, 7]} intensity={2.1} castShadow
+      <color attach="background" args={[displayBackground]} />
+      <hemisphereLight args={["#f5f7ff", "#887a69", 1.0]} />
+      <directionalLight position={[-3, 4, 7]} intensity={1.9} castShadow
         shadow-mapSize={[1024, 1024]} shadow-radius={4} shadow-intensity={0.65} shadow-normalBias={0.02}
         shadow-camera-left={-4} shadow-camera-right={4}
         shadow-camera-top={4} shadow-camera-bottom={-4}
       />
-      <directionalLight position={[4, -2, 3]} intensity={0.7} color="#e4edff" />
+      <directionalLight position={[4, -2, 3]} intensity={0.55} color="#eef3ff" />
       <mesh receiveShadow position={[0, 0, -0.48]}>
         <planeGeometry args={[200, 200]} />
-        <meshStandardMaterial color="#c9c0b1" roughness={1} />
+        <shadowMaterial opacity={0.28} />
       </mesh>
     </>
   );
@@ -288,23 +356,26 @@ export function BraceletStudio(props: BraceletDesign) {
   );
 }
 
-export function BraceletViewer(props: BraceletViewerProps) {
+export function BraceletViewer({ preview = false, ...props }: BraceletViewerProps) {
   const [view, setView] = useState<PresetView>(initialView);
+  const reducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false,
+  );
 
   return (
     <section aria-labelledby="bracelet-viewer">
       <h2 id="bracelet-viewer">Visor 3D</h2>
-      <p>Selecciona una cuenta en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar.</p>
-      <div className={styles.layout}>
+      <p>{preview ? "Pulsera de ejemplo" : "Selecciona una cuenta o la placa en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
+      <div className={preview ? styles.previewLayout : styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
-            <Canvas camera={cameraOptions} dpr={[1, 1.5]} fallback={unavailable}>
-              <BraceletScene {...props} />
-              <ViewCamera view={view} />
+            <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop="demand" fallback={unavailable}>
+              <BraceletScene {...props} preview={preview} />
+              <ViewCamera view={view} preview={preview} rotating={preview && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
           </ViewerErrorBoundary>
         </div>
-        <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
+        {!preview && <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
           {views.map((preset) => (
             <button
               key={preset.label}
@@ -315,7 +386,7 @@ export function BraceletViewer(props: BraceletViewerProps) {
               {preset.label}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
     </section>
   );

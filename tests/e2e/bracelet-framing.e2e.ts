@@ -21,17 +21,16 @@ async function renderedBounds(page: Page, canvas: Locator) {
     context.drawImage(image, 0, 0);
 
     const pixels = context.getImageData(0, 0, width, height).data;
+    const backdrop = (width + 1) * 4;
     let count = 0;
     let inset = Math.min(width, height);
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
+    // A fractional canvas edge can include a pixel of the surrounding panel.
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
         const offset = (y * width + x) * 4;
-        // A fractional canvas edge can include one pixel of the #1c1c1c panel.
-        // Treat both flat gray backgrounds as empty, including their blended edge.
-        const red = pixels[offset];
-        const green = pixels[offset + 1];
-        const blue = pixels[offset + 2];
-        if (red === green && green === blue && red >= 16 && red <= 28) continue;
+        if (pixels[offset] === pixels[backdrop] &&
+          pixels[offset + 1] === pixels[backdrop + 1] &&
+          pixels[offset + 2] === pixels[backdrop + 2]) continue;
         count++;
         inset = Math.min(inset, x, y, width - 1 - x, height - 1 - y);
       }
