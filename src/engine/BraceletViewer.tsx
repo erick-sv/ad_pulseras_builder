@@ -18,6 +18,7 @@ interface BraceletViewerProps extends BraceletDesign {
 }
 
 const radius = 2.1;
+const displayBackground = "#ececea";
 const verticalFov = 48;
 const minDistance = 4;
 const maxDistance = 13;
@@ -175,7 +176,7 @@ function BraceletScene({
       {stoneReflections}
       {studio ? <StudioLighting /> : (
         <>
-          <color attach="background" args={["#101010"]} />
+          <color attach="background" args={[displayBackground]} />
           <hemisphereLight args={["#f4f7ff", "#77706a", 0.85]} />
           <directionalLight position={[-3, 4, 6]} intensity={2.15} />
           <directionalLight position={[4, -2, 3]} intensity={0.65} />
@@ -258,7 +259,7 @@ function BraceletScene({
 function StudioLighting() {
   return (
     <>
-      <color attach="background" args={["#d8d1c6"]} />
+      <color attach="background" args={[displayBackground]} />
       <hemisphereLight args={["#f5f7ff", "#887a69", 1.0]} />
       <directionalLight position={[-3, 4, 7]} intensity={1.9} castShadow
         shadow-mapSize={[1024, 1024]} shadow-radius={4} shadow-intensity={0.65} shadow-normalBias={0.02}
@@ -268,7 +269,7 @@ function StudioLighting() {
       <directionalLight position={[4, -2, 3]} intensity={0.55} color="#eef3ff" />
       <mesh receiveShadow position={[0, 0, -0.48]}>
         <planeGeometry args={[200, 200]} />
-        <meshStandardMaterial color="#c9c0b1" roughness={1} />
+        <shadowMaterial opacity={0.28} />
       </mesh>
     </>
   );
