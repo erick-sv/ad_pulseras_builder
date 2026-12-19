@@ -345,6 +345,102 @@
   }
 }
 
+.summaryColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1rem;
+  align-items: start;
+  margin-block: 0.75rem 1rem;
+
+  @media (width < 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.summaryCard {
+  min-width: 0;
+  padding: clamp(0.875rem, 2vw, 1.25rem);
+  border: 1px solid #383838;
+  border-radius: 0.625rem;
+  background: #292929;
+
+  h3 {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+  }
+
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  dt {
+    color: #c4c4c4;
+  }
+}
+
+.summaryDetails {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 0.75rem 1rem;
+  overflow-wrap: anywhere;
+
+  ul {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width < 480px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+
+    dd + dt {
+      margin-block-start: 0.5rem;
+    }
+  }
+}
+
+.summaryPrice {
+  border-color: #65563c;
+}
+
+.summaryPrices {
+  display: grid;
+  gap: 0.75rem;
+  font-variant-numeric: tabular-nums;
+
+  dd {
+    text-align: end;
+    white-space: nowrap;
+  }
+}
+
+.summaryPriceRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+}
+
+.summarySubtotal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.375rem 0.75rem;
+  margin-block-start: 0.25rem;
+  padding-block-start: 0.875rem;
+  border-block-start: 1px solid #65563c;
+  font-weight: 600;
+
+  dd {
+    color: #e3c48c;
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+  }
+}
+
 .summaryActions {
   display: flex;
   flex-wrap: wrap;
