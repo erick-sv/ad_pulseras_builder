@@ -4,6 +4,11 @@
   gap: 0.75rem;
 }
 
+.previewLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .canvas {
   height: clamp(18rem, 50vw, 28rem);
   min-width: 0;

@@ -15,13 +15,11 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await expect(editorTab(page, "Talla y diámetro")).toHaveAttribute("aria-selected", "true");
   await expect(editorTab(page, "Catálogo")).toBeDisabled();
   const pause = page.getByRole("button", { name: "Pausar giro" });
+  await expect(pause).toHaveCount(0);
   await expect(canvas).toHaveAttribute("data-camera-orientation", /,/);
   const orientation = await canvas.getAttribute("data-camera-orientation");
   await expect(canvas).not.toHaveAttribute("data-camera-orientation", orientation!);
-  await pause.click();
-  await expect(page.getByRole("button", { name: "Reanudar giro" })).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.getByRole("button", { name: "Reanudar giro" })).toHaveCount(0);
   await wrist.selectOption("15");
   await expect(canvas).toBeVisible();
   await diameter.selectOption("10");

@@ -358,7 +358,6 @@ export function BraceletStudio(props: BraceletDesign) {
 
 export function BraceletViewer({ preview = false, ...props }: BraceletViewerProps) {
   const [view, setView] = useState<PresetView>(initialView);
-  const [paused, setPaused] = useState(false);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false,
   );
@@ -367,22 +366,16 @@ export function BraceletViewer({ preview = false, ...props }: BraceletViewerProp
     <section aria-labelledby="bracelet-viewer">
       <h2 id="bracelet-viewer">Visor 3D</h2>
       <p>{preview ? "Pulsera de ejemplo" : "Selecciona una cuenta o la placa en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
-      <div className={styles.layout}>
+      <div className={preview ? styles.previewLayout : styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
             <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop="demand" fallback={unavailable}>
               <BraceletScene {...props} preview={preview} />
-              <ViewCamera view={view} preview={preview} rotating={preview && !paused && !reducedMotion} reducedMotion={reducedMotion} />
+              <ViewCamera view={view} preview={preview} rotating={preview && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
           </ViewerErrorBoundary>
         </div>
-        {preview ? (!reducedMotion &&
-          <div className={styles.views}>
-            <button type="button" onClick={() => setPaused(!paused)}>
-              {paused ? "Reanudar giro" : "Pausar giro"}
-            </button>
-          </div>
-        ) : <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
+        {!preview && <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
           {views.map((preset) => (
             <button
               key={preset.label}
