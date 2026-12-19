@@ -53,7 +53,7 @@ function BraceletMeasurements({ store, onConfigured }: {
       </select>
       <p role="status">
         {estimate && (
-          `${estimate.stoneCount} cuentas de ${diameter} mm. Placa chica incluida. ` +
+          `${estimate.stoneCount} piezas de ${diameter} mm. Placa chica incluida. ` +
           (estimate.hasPhysicalSample ? "Medida probada con placa chica." : "Cantidad estimada. Ajuste pendiente de verificar.")
         )}
       </p>

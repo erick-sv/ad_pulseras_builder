@@ -14,7 +14,7 @@ test("edits only the selected Jade finish and reports it in the summary", async 
 
   await editorTab(page, "Catálogo").click();
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
-  const finish = page.getByRole("combobox", { name: "Acabado de la cuenta" });
+  const finish = page.getByRole("combobox", { name: "Acabado de la pieza" });
   const first = pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true });
   const third = pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 3", exact: true });
   const sequence = await pieces.getByRole("listitem").allTextContents();

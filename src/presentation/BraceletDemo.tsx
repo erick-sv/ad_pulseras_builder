@@ -25,10 +25,10 @@ const incompatibleFinishMessage = "El acabado no está disponible para ese mater
 type EditorTab = (typeof editorTabs)[number][0];
 
 const stoneMessages = {
-  replaced: "Cuenta actualizada.",
+  replaced: "Pieza actualizada.",
   "incompatible-finish": incompatibleFinishMessage,
-  "invalid-stone": "Selecciona una cuenta de la pulsera.",
-  "different-diameter": "El material de demostración debe conservar el diámetro de la cuenta.",
+  "invalid-stone": "Selecciona una pieza de piedra.",
+  "different-diameter": "El material de demostración debe conservar el diámetro de la pieza.",
 };
 
 const messages = {
@@ -180,7 +180,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
             {!plateSelected && <>
               <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
                 <legend>Catálogo de demostración</legend>
-                {selectedStone?.kind !== "stone" && <p>Selecciona una cuenta o la placa para cambiarla.</p>}
+                {selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
                 <div className={styles.materials}>
                   {materials.map(({ stone, color }) => (
                     <button
@@ -209,7 +209,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
               {selectedStoneIndex !== null && selectedStone?.kind === "stone" &&
                 supportsMatteFinish(selectedStone.name) && (
                   <label className={styles.stoneFinish}>
-                    Acabado de la cuenta
+                    Acabado de la pieza
                     <select
                       value={selectedStone.finish ?? "standard"}
                       onChange={(event) => replaceStone(selectedStoneIndex, {

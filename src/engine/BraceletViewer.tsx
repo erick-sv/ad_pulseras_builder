@@ -390,7 +390,7 @@ export function BraceletViewer({ preview = false, ...props }: BraceletViewerProp
   return (
     <section aria-labelledby="bracelet-viewer">
       <h2 id="bracelet-viewer">Visor 3D</h2>
-      <p>{preview ? "Pulsera de ejemplo" : "Selecciona una cuenta o la placa en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
+      <p>{preview ? "Pulsera de ejemplo" : "Selecciona una pieza en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
       <div className={preview ? styles.previewLayout : styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
