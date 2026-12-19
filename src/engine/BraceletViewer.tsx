@@ -92,9 +92,11 @@ function ViewCamera({ view, preview, rotating, reducedMotion }: {
 }) {
   const spherical = useRef(new Spherical());
   const previousFit = useRef(initialDistance);
+  const firstTransitionFrame = useRef(true);
   const invalidate = useThree((state) => state.invalidate);
 
   useLayoutEffect(() => {
+    firstTransitionFrame.current = true;
     invalidate();
   }, [invalidate, view, preview, rotating, reducedMotion]);
 
@@ -107,16 +109,18 @@ function ViewCamera({ view, preview, rotating, reducedMotion }: {
         previousFit.current = fit;
       }
     }
-    const frameTime = Math.min(delta, 0.08);
     if (preview) {
       if (rotating) {
-        current.theta += frameTime * 0.42;
+        current.theta += Math.min(delta, 0.08) * 0.42;
         invalidate();
       }
     } else {
       const angle = view.theta - current.theta;
       const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
       const phiDelta = view.phi - current.phi;
+      // The demand loop can report a long idle interval on its first frame.
+      const frameTime = firstTransitionFrame.current ? Math.min(delta, 0.08) : delta;
+      firstTransitionFrame.current = false;
       const progress = 1 - Math.exp(-transitionSpeed * frameTime);
 
       current.theta = reducedMotion || Math.abs(thetaDelta) < 0.0001
@@ -235,8 +239,8 @@ function BraceletScene({
             <group key={index} position={position} rotation={[0, 0, angle + Math.PI / 2]}
               scale={[sceneScale * length / 12, sceneScale * width / 8, sceneScale * height / 2]}>
 
-              <RoundedBox args={[0.95, 0.58, 0.19]} radius={0.045} smoothness={3} castShadow={studio}>
-                <meshPhysicalMaterial color="#d4d8dc" metalness={0.86} roughness={0.3} anisotropy={0.25} />
+              <RoundedBox args={[0.95, 0.58, 0.19]} radius={0.045} smoothness={2} castShadow={studio}>
+                <meshStandardMaterial color="#d4d8dc" metalness={0.86} roughness={0.3} />
               </RoundedBox>
               {engraving && (
                 <mesh position={[0, 0, 0.097]}>
