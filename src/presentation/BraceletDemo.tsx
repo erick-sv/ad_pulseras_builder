@@ -151,16 +151,23 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
             {plateSelected && <>
               <fieldset>
                 <legend>Reemplazar placa con logotipo</legend>
-                {plates.map((plate) => (
-                  <button
-                    key={plate.name}
-                    type="button"
-                    aria-pressed={activePlate === plate}
-                    onClick={() => replacePlate(plate)}
-                  >
-                    Usar {plate.name.toLowerCase()}
-                  </button>
-                ))}
+                <p id="plate-price-note">La placa chica está incluida. Cambiar a la grande aumenta el precio en $500 MXN.</p>
+                <div className={styles.plateOptions}>
+                  {plates.map((plate) => {
+                    const small = plate === logoPlates.chica;
+                    return (
+                      <button key={plate.name} type="button" aria-label={`Usar ${plate.name.toLowerCase()}`}
+                        aria-pressed={activePlate === plate} aria-describedby="plate-price-note"
+                        onClick={() => replacePlate(plate)}>
+                        <span className={small ? styles.smallPlatePreview : styles.largePlatePreview} aria-hidden="true">
+                          <img src={small ? import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg" : brandMark} alt="" />
+                        </span>
+                        <span>{plate.name}</span>
+                        <small>{small ? "Incluida" : "+$500 MXN"}</small>
+                      </button>
+                    );
+                  })}
+                </div>
               </fieldset>
               <p role="status">{status === null ? "" : messages[status]}</p>
             </>}

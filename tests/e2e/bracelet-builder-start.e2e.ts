@@ -57,9 +57,16 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   await expect(summary.getByText("20 cm", { exact: true })).toBeVisible();
   await expect(summary.getByText("Jade · 10 mm · 19", { exact: true })).toBeVisible();
-  await expect(summary).toContainText("Placa grande");
+  await expect(summary).toContainText("Placa chica");
+  await expect(summary).toContainText("Ajuste de fabricación pendiente de verificación.");
   await expect(summary).not.toContainText("Jaspe rojo");
   await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("button", { pressed: true })).toHaveCount(0);
   await expect(pieces.getByRole("listitem")).toHaveCount(20);
+  await pieces.getByRole("button", { name: "Placa chica", exact: true }).click();
+  const plates = page.getByRole("group", { name: "Reemplazar placa con logotipo" });
+  await expect(plates.getByText(/aumenta el precio en \$500 MXN/)).toBeVisible();
+  await expect(plates.locator("img")).toHaveCount(2);
+  await plates.getByRole("button", { name: "Usar placa grande" }).click();
+  await expect(pieces.getByRole("button", { name: "Placa grande", exact: true })).toHaveAttribute("aria-pressed", "true");
 });

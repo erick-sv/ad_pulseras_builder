@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
 import { demoStoneByName, demoStoneMaterialsFor } from "../catalog/demoStoneCatalog";
-import type { Stone } from "../domain/replaceLogoPlate";
+import { logoPlates, type Stone } from "../domain/replaceLogoPlate";
 import { isWristSizeCm, wristSizesCm, type WristSizeCm } from "../domain/wristSize";
 import { buildWristSizeReference, findWristSizeReference } from "../domain/wristSizeReferences";
 import { BraceletDemo } from "./BraceletDemo";
@@ -26,7 +26,7 @@ function BraceletMeasurements({ store, onConfigured }: {
     if (nextDiameter === null || (nextSize === wristSizeCm && nextDiameter === stoneDiameterMm)) return;
     const sample = findWristSizeReference(nextSize, nextDiameter);
     if (!sample) return;
-    loadWristReference(demoStoneByName("Jade", sample.stoneDiameterMm), sample.wristCm);
+    loadWristReference(demoStoneByName("Jade", sample.stoneDiameterMm), sample.wristCm, logoPlates.chica);
     onConfigured();
   }
 
@@ -52,7 +52,7 @@ function BraceletMeasurements({ store, onConfigured }: {
         <option value="10">Piedra grande · 10 mm</option>
       </select>
       <p role="status">
-        {reference && `${reference.stoneCount} cuentas de ${reference.stoneDiameterMm} mm y una placa ${reference.plate}.`}
+        {reference && `${reference.stoneCount} cuentas de ${reference.stoneDiameterMm} mm. Placa chica incluida.`}
         {!reference && size !== null && diameter !== null && (
           wristSizeCm === null ? "Esta combinación todavía no está disponible." :
             `Esta combinación todavía no está disponible. Tu pulsera sigue en ${wristSizeCm} cm con piedras de ${stoneDiameterMm} mm.`
