@@ -183,9 +183,11 @@ const stoneReflections = (
   </Environment>
 );
 
+const smallPlateBackMark = "small-plate-back";
 const plateEngravings = [
   [logoPlates.chica.name, import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg"],
   [logoPlates.grande.name, import.meta.env.BASE_URL + "assets/brand/ad-monogram.svg"],
+  [smallPlateBackMark, import.meta.env.BASE_URL + "assets/brand/small-plate-back.svg"],
 ] as const;
 
 function BraceletScene({
@@ -263,7 +265,9 @@ function BraceletScene({
           const [length, width, height] = piece.dimensionsMm;
           const engraving = textures[piece.name];
           const markAspect = piece.name === logoPlates.grande.name ? 512 / 244 : 192 / 144;
-          const markRotation = studio && piece.name === logoPlates.chica.name ? Math.PI : 0;
+          const isSmallPlate = piece.name === logoPlates.chica.name;
+          const backEngraving = isSmallPlate ? textures[smallPlateBackMark] : undefined;
+          const markRotation = studio && isSmallPlate ? Math.PI : 0;
           const markHeight = 0.43;
           const markWidth = markHeight * markAspect * (width / 8) / (length / 12);
           return (
@@ -286,6 +290,12 @@ function BraceletScene({
                 <mesh position={[0, 0, 0.097]} rotation={[0, 0, markRotation]}>
                   <planeGeometry args={[markWidth, markHeight]} />
                   <meshStandardMaterial map={engraving} transparent alphaTest={0.15} depthWrite={false} roughness={0.65} />
+                </mesh>
+              )}
+              {backEngraving && (
+                <mesh position={[0, 0, -0.097]} rotation={[Math.PI, 0, 0]}>
+                  <planeGeometry args={[markHeight * (280 / 228) * (width / 8) / (length / 12), markHeight]} />
+                  <meshStandardMaterial map={backEngraving} transparent alphaTest={0.15} depthWrite={false} roughness={0.65} />
                 </mesh>
               )}
             </group>
