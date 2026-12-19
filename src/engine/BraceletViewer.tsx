@@ -1,13 +1,12 @@
-import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
+import { Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BackSide, MathUtils, PCFShadowMap, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
-import type { BraceletPiece } from "../domain/replaceLogoPlate";
+import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 
 interface BraceletDesign {
   readonly pieces: readonly BraceletPiece[];
-  readonly plateColors: Readonly<Record<string, string>>;
   readonly stoneSurfaces: Readonly<Record<string, { readonly url: string; readonly roughness: number }>>;
   readonly stoneColors: Readonly<Record<string, string>>;
 }
@@ -162,19 +161,25 @@ const stoneReflections = (
   </Environment>
 );
 
+const plateEngravings = [
+  [logoPlates.chica.name, import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg"],
+  [logoPlates.grande.name, import.meta.env.BASE_URL + "assets/brand/ad-monogram.svg"],
+] as const;
+
 function BraceletScene({
-  pieces, plateColors, stoneColors, stoneSurfaces, selectedStoneIndex, onSelectStone, studio = false,
+  pieces, stoneColors, stoneSurfaces, selectedStoneIndex, onSelectStone, studio = false,
 }: BraceletSceneProps) {
   const [textures, setTextures] = useState<Readonly<Record<string, Texture>>>({});
 
   useEffect(() => {
     let active = true;
     const loader = new TextureLoader();
-    const allocated = Object.entries(stoneSurfaces).map(([name, surface]) =>
-      loader.load(surface.url, (texture) => {
+    const sources = Object.entries(stoneSurfaces).map(([name, surface]) => [name, surface.url] as const);
+    const allocated = [...sources, ...plateEngravings].map(([name, url]) =>
+      loader.load(url, (texture) => {
         if (!active) return;
         texture.colorSpace = SRGBColorSpace;
-        texture.wrapS = RepeatWrapping;
+        if (name in stoneSurfaces) texture.wrapS = RepeatWrapping;
         texture.anisotropy = 4;
         setTextures((previous) => ({ ...previous, [name]: texture }));
       }, undefined, () => {
@@ -222,22 +227,23 @@ function BraceletScene({
 
         if (piece.kind === "logo-plate") {
           const [length, width, height] = piece.dimensionsMm;
+          const engraving = textures[piece.name];
+          const markAspect = piece.name === logoPlates.grande.name ? 512 / 244 : 192 / 144;
+          const markHeight = 0.43;
+          const markWidth = markHeight * markAspect * (width / 8) / (length / 12);
           return (
             <group key={index} position={position} rotation={[0, 0, angle + Math.PI / 2]}
               scale={[sceneScale * length / 12, sceneScale * width / 8, sceneScale * height / 2]}>
 
-              <mesh castShadow={studio}>
-                <boxGeometry args={[0.95, 0.58, 0.19]} />
-                <meshStandardMaterial
-                  color={plateColors[piece.name] ?? "#C6A66B"}
-                  metalness={0.55}
-                  roughness={0.3}
-                />
-              </mesh>
-              <mesh position={[0, 0, 0.1]}>
-                <boxGeometry args={[0.47, 0.075, 0.014]} />
-                <meshStandardMaterial color="#292929" roughness={0.75} />
-              </mesh>
+              <RoundedBox args={[0.95, 0.58, 0.19]} radius={0.045} smoothness={3} castShadow={studio}>
+                <meshPhysicalMaterial color="#d4d8dc" metalness={0.86} roughness={0.3} anisotropy={0.25} />
+              </RoundedBox>
+              {engraving && (
+                <mesh position={[0, 0, 0.097]}>
+                  <planeGeometry args={[markWidth, markHeight]} />
+                  <meshStandardMaterial map={engraving} transparent alphaTest={0.15} depthWrite={false} roughness={0.65} />
+                </mesh>
+              )}
             </group>
           );
         }

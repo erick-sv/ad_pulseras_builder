@@ -98,9 +98,12 @@ Duración de animaciones de interfaz: 150–250 ms.
 
 Objetivo: WCAG 2.2 nivel AA.
 
+## Identidad de AD
+
+El monograma AD se reproduce a partir de la referencia visual del propietario. Aparece brevemente al abrir el builder y queda visible en el encabezado. La animación se omite con la preferencia de movimiento reducido.
+
 ## Decisiones pendientes
 
-- Identidad de marca y logotipo.
 - Dimensiones exactas de paneles, asignación específica de tokens y contratos de componentes.
 - Detalles de gestos e interacciones.
 - Presentación gráfica de piedras y accesorios.

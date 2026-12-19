@@ -10,7 +10,7 @@ import { BraceletSummary } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
 
 const plates = Object.values(logoPlates);
-const plateColors = { [logoPlates.chica.name]: "#C6A66B", [logoPlates.grande.name]: "#C6A66B" };
+const brandMark = import.meta.env.BASE_URL + "assets/brand/ad-monogram.svg";
 
 const editorTabs = [
   ["sizing", "Talla y diámetro"],
@@ -64,15 +64,22 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
 
   return (
     <main className={styles.page}>
+      {previewPieces && (
+        <div className={styles.brandIntro} aria-hidden="true">
+          <img src={brandMark} alt="" width="144" height="69" />
+        </div>
+      )}
       <header className={styles.header}>
-        <h1>Configurador de pulseras</h1>
+        <div className={styles.brandHeading}>
+          <img src={brandMark} alt="AD" width="56" height="27" />
+          <h1>Configurador de pulseras</h1>
+        </div>
         <p>Pulsera de demostración. Talla y viabilidad de fabricación sin verificar.</p>
       </header>
       <div className={styles.workspace}>
         <div className={styles.viewer}>
           <BraceletViewer
             pieces={preview ?? pieces}
-            plateColors={plateColors}
             stoneSurfaces={demoStoneSurfaces}
             stoneColors={demoStoneColors}
             selectedStoneIndex={selectedStoneIndex}
@@ -218,7 +225,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
                 <button type="button" onClick={() => renderDialog.current?.close()}>Cerrar</button>
               </header>
               {studioOpen && (
-                <BraceletStudio pieces={pieces} plateColors={plateColors}
+                <BraceletStudio pieces={pieces}
                   stoneColors={demoStoneColors} stoneSurfaces={demoStoneSurfaces} />
               )}
             </dialog>

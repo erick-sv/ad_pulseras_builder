@@ -73,6 +73,8 @@ El propietario confirmó la comodidad de ambas muestras físicas. Resumen inform
 | Chica, de forma más cuadrada | 9 mm | 7.25 mm | 5.25 mm |
 | Grande, de forma más rectangular | 17 mm | 7 mm | 6 mm |
 
+Las dos placas son de plata según la confirmación del propietario. La referencia de la placa chica lleva un grabado en V y la de la grande lleva el monograma AD.
+
 Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se reservan para fases futuras. El tipo de ajuste queda pendiente de confirmación. El builder solicita talla y diámetro al inicio y genera una pulsera editable con la cantidad y la placa de la combinación confirmada, con materiales visuales de demostración. Elegir otra combinación confirmada reemplaza automáticamente el diseño con las piedras iniciales de su referencia. Una combinación sin referencia conserva el diseño vigente y muestra un aviso. Las cantidades se limitan a sus respectivas combinaciones de muñeca, diámetro y placa.
 
 **Edición de piedras.** Catálogo permite seleccionar una cuenta y cambiar su material o acabado. La cantidad, el diámetro y la posición se conservan durante la sustitución.

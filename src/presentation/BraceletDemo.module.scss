@@ -141,6 +141,40 @@
   }
 }
 
+.brandHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  img {
+    flex: none;
+    filter: brightness(0) invert(1);
+  }
+}
+
+.brandIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: #ececea;
+  pointer-events: none;
+  animation: brand-intro 850ms ease-out both;
+}
+
+@keyframes brand-intro {
+  from { opacity: 1; }
+  55% { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brandIntro {
+    display: none;
+  }
+}
+
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
