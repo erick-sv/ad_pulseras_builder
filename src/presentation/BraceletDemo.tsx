@@ -12,6 +12,7 @@ import { BraceletSummary, formatPesos } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
 
 const plates = Object.values(logoPlates);
+const brandName = "AD Bracalet Builder";
 const brandMark = import.meta.env.BASE_URL + "assets/brand/ad-monogram.svg";
 
 const editorTabs = [
@@ -27,7 +28,7 @@ type EditorTab = (typeof editorTabs)[number][0];
 const stoneMessages = {
   replaced: "Pieza actualizada.",
   "incompatible-finish": incompatibleFinishMessage,
-  "invalid-stone": "Selecciona una pieza de piedra.",
+  "invalid-stone": "Selecciona una pieza.",
   "different-diameter": "El material de demostración debe conservar el diámetro de la pieza.",
 };
 
@@ -76,20 +77,39 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
   const unverifiedFit = previewPieces && estimate &&
     (!estimate.hasPhysicalSample || activePlate?.name !== logoPlates.chica.name);
   const visibleTab = preview ? "sizing" : activeTab;
+  const configuration = wristSizeCm === null ? undefined : {
+    schemaVersion: 1,
+    wristSizeCm,
+    pieces: pieces.map((piece, index) => piece.kind === "stone"
+      ? { position: index + 1, kind: piece.kind, material: piece.name, diameterMm: piece.diameterMm,
+        finish: piece.finish ?? "original" }
+      : { position: index + 1, kind: piece.kind, name: piece.name, material: "Plata",
+        dimensionsMm: piece.dimensionsMm }),
+  };
+  const configurationUrl = configuration && visibleTab === "summary"
+    ? `data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(configuration, null, 2) + "\n")}`
+    : undefined;
 
   return (
     <main className={styles.page}>
       {previewPieces && (
         <div className={styles.brandIntro} aria-hidden="true">
-          <img src={brandMark} alt="" width="144" height="69" />
+          <div className={styles.introBrand}>
+            <img src={brandMark} alt="" width="144" height="69" />
+            <span>{brandName}</span>
+          </div>
         </div>
       )}
       <header className={styles.header}>
         <div className={styles.brandHeading}>
-          <img src={brandMark} alt="AD" width="56" height="27" />
-          <h1>Configurador de pulseras</h1>
+          <div className={styles.headerMark}>
+            <img src={brandMark} alt="AD" width="56" height="27" />
+          </div>
+          <div>
+            <h1>Configurador de pulseras</h1>
+            <p>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
+          </div>
         </div>
-        <p>Pulsera de demostración. Talla y viabilidad de fabricación sin verificar.</p>
       </header>
       <div className={styles.workspace}>
         <div className={styles.viewer}>
@@ -241,6 +261,11 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
                 renderDialog.current?.showModal();
                 setStudioOpen(true);
               }}>Ver render</button>
+              {configurationUrl && (
+                <a className={styles.downloadConfiguration} href={configurationUrl} download="pulsera-ad.json">
+                  Descargar JSON
+                </a>
+              )}
             </div>
             <dialog className={styles.renderDialog} ref={renderDialog} aria-labelledby="studio-heading" onClose={() => {
               setStudioOpen(false);

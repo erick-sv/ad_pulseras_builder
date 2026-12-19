@@ -27,11 +27,11 @@ export function BraceletSummary({ pieces, wristSizeCm }: {
           <dl className={styles.summaryDetails}>
             <dt>Talla elegida</dt>
             <dd>{wristSizeCm === null ? "Sin seleccionar" : `${wristSizeCm} cm`}</dd>
-            <dt>Cantidad de piezas de piedra</dt>
+            <dt>Cantidad de piezas</dt>
             <dd>{composition.stoneCount}</dd>
             <dt>Materiales y diámetros</dt>
             <dd>
-              {composition.materials.length === 0 ? "Sin piezas de piedra." : (
+              {composition.materials.length === 0 ? "Sin piezas." : (
                 <ul>
                   {composition.materials.map(({ name, diameterMm, finish, count }) => (
                     <li key={JSON.stringify([name, diameterMm, finish])}>

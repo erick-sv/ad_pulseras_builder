@@ -386,7 +386,7 @@ export function BraceletStudio(props: BraceletDesign) {
 
 export function BraceletViewer({ preview = false, ...props }: BraceletViewerProps) {
   const [view, setView] = useState<PresetView>(initialView);
-  const [darkBackground, setDarkBackground] = useState(false);
+  const [darkBackground, setDarkBackground] = useState(true);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false,
   );
@@ -419,14 +419,11 @@ export function BraceletViewer({ preview = false, ...props }: BraceletViewerProp
                 </button>
               ))}
             </div>
-            <label className={styles.backgroundControl}>
-              Fondo
-              <select value={darkBackground ? "dark" : "light"}
-                onChange={(event) => setDarkBackground(event.currentTarget.value === "dark")}>
-                <option value="light">Claro</option>
-                <option value="dark">Oscuro</option>
-              </select>
-            </label>
+            <button className={styles.backgroundControl} type="button" role="switch"
+              aria-checked={darkBackground} onClick={() => setDarkBackground((current) => !current)}>
+              Fondo gris
+              <span className={styles.switchTrack} aria-hidden="true" />
+            </button>
           </div>
         )}
       </div>

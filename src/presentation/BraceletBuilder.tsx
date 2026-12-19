@@ -31,26 +31,32 @@ function BraceletMeasurements({ store, onConfigured }: {
   }
 
   return (
-    <section className={styles.sizing} aria-labelledby="builder-measurements">
+    <section className={`${styles.sizing} ${styles.measurements}`} aria-labelledby="builder-measurements">
       <h2 id="builder-measurements">Medidas de la pulsera</h2>
       {wristSizeCm !== null && <p>Elegir otra combinación disponible reinicia la pulsera con sus piedras iniciales.</p>}
-      <label htmlFor="builder-wrist-size">Circunferencia de muñeca</label>
-      <select id="builder-wrist-size" value={size ?? ""} onChange={(event) => {
-        const value = Number(event.currentTarget.value);
-        if (isWristSizeCm(value)) updateMeasurements(value, diameter);
-      }}>
-        <option value="" disabled>Selecciona una medida</option>
-        {wristSizesCm.map((value) => <option key={value} value={value}>{value} cm</option>)}
-      </select>
-      <label htmlFor="builder-stone-size">Tamaño de piedra</label>
-      <select id="builder-stone-size" value={diameter ?? ""} onChange={(event) => {
-        const value = Number(event.currentTarget.value);
-        if (value === 8 || value === 10) updateMeasurements(size, value);
-      }}>
-        <option value="" disabled>Selecciona un tamaño</option>
-        <option value="8">Piedra pequeña · 8 mm</option>
-        <option value="10">Piedra grande · 10 mm</option>
-      </select>
+      <div className={styles.measurementOptions}>
+        <div className={styles.summaryCard}>
+          <label htmlFor="builder-wrist-size">Circunferencia de muñeca</label>
+          <select id="builder-wrist-size" value={size ?? ""} onChange={(event) => {
+            const value = Number(event.currentTarget.value);
+            if (isWristSizeCm(value)) updateMeasurements(value, diameter);
+          }}>
+            <option value="" disabled>Selecciona una medida</option>
+            {wristSizesCm.map((value) => <option key={value} value={value}>{value} cm</option>)}
+          </select>
+        </div>
+        <div className={styles.summaryCard}>
+          <label htmlFor="builder-stone-size">Tamaño de piedra</label>
+          <select id="builder-stone-size" value={diameter ?? ""} onChange={(event) => {
+            const value = Number(event.currentTarget.value);
+            if (value === 8 || value === 10) updateMeasurements(size, value);
+          }}>
+            <option value="" disabled>Selecciona un tamaño</option>
+            <option value="8">Piedra pequeña · 8 mm</option>
+            <option value="10">Piedra grande · 10 mm</option>
+          </select>
+        </div>
+      </div>
       <p role="status">
         {estimate && (
           `${estimate.stoneCount} piezas de ${diameter} mm. Placa chica incluida. ` +

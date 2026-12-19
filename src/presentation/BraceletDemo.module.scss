@@ -165,27 +165,55 @@
 
 .header {
   margin-block-end: 1rem;
-  border-bottom: 1px solid #383838;
+  padding: clamp(0.875rem, 3vw, 1.5rem);
+  border: 1px solid #554a38;
+  border-radius: 0.75rem;
+  background: linear-gradient(115deg, #2a241a, #1c1c1c 65%);
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.25rem, 4vw, 2.125rem);
+    line-height: 1.15;
+  }
 
   p {
-    color: #a3a3a3;
+    margin: 0.375rem 0 0;
+    color: #c4c4c4;
+    font-size: 0.875rem;
   }
 }
 
 .brandHeading {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+}
 
-  h1 {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
+.headerMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(3.25rem, 8vw, 4.5rem);
+  aspect-ratio: 1;
+  border: 1px solid #65563c;
+  border-radius: 0.625rem;
+  background: #1c1c1c;
 
   img {
-    flex: none;
+    width: 76%;
+    height: auto;
     filter: brightness(0) invert(1);
   }
+}
+
+.introBrand {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  color: #303236;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
 }
 
 .brandIntro {
@@ -345,6 +373,36 @@
   }
 }
 
+.measurements {
+  margin-block-end: 0;
+  border: 0;
+
+  label {
+    font-weight: 600;
+  }
+
+  select {
+    margin: 0;
+    border-color: #65563c;
+    background: #1c1c1c;
+  }
+
+  [role="status"]:not(:empty) {
+    margin-block: 0.75rem 0;
+    color: #e3c48c;
+  }
+}
+
+.measurementOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+
+  @media (width < 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .summaryColumns {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -449,6 +507,23 @@
   button:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+}
+
+.downloadConfiguration {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding-inline: 0.875rem;
+  border: 1px solid #65563c;
+  border-radius: 0.375rem;
+  color: #e3c48c;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid #f5f5f5;
+    outline-offset: 2px;
   }
 }
 
