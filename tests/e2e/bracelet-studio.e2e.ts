@@ -66,10 +66,9 @@ for (const viewport of [
     const studioCanvas = dialog.locator("canvas");
     await expect(studioCanvas).toBeVisible();
     await expect(close).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => studioCanvas.evaluate((canvas: HTMLCanvasElement) =>
+      canvas.width / canvas.getBoundingClientRect().width), { timeout: 15_000 }).toBeGreaterThan(1.4);
     await expect(studioCanvas).toBeInViewport({ ratio: 1 });
-    const density = await studioCanvas.evaluate((canvas: HTMLCanvasElement) =>
-      canvas.width / canvas.getBoundingClientRect().width);
-    expect(density).toBeGreaterThan(1.4);
     await page.waitForLoadState("networkidle");
     await expect.poll(async () => {
       const { jade, jasper } = await countStonePixels(studioCanvas);

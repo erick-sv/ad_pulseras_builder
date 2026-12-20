@@ -159,6 +159,11 @@
   color: #161411;
 }
 
+.studioCanvas canvas {
+  max-width: 100%;
+  max-height: 100%;
+}
+
 .studioCanvas > p {
   align-self: center;
   margin: 1rem;
