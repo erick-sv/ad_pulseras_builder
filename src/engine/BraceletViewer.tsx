@@ -1,6 +1,6 @@
 import { Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BackSide, MathUtils, PCFShadowMap, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type DirectionalLight, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
@@ -204,9 +204,15 @@ function BraceletScene({
   pieces, stoneColors, stoneSurfaces, selectedPieceIndex, onSelectPiece, studio = false, preview = false,
   background = displayBackground,
 }: BraceletSceneProps) {
-  const [textures, setTextures] = useState<Readonly<Record<string, Texture>>>({});
+  const textureScope = useMemo(() => ({ stoneSurfaces, studio }), [stoneSurfaces, studio]);
+  const [loaded, setLoaded] = useState<{
+    readonly scope: typeof textureScope;
+    readonly textures: Readonly<Record<string, Texture>>;
+  }>();
+  const textures = loaded?.scope === textureScope ? loaded.textures : {};
 
   useEffect(() => {
+    const { stoneSurfaces, studio } = textureScope;
     let active = true;
     const loader = new TextureLoader();
     const sources = Object.entries(stoneSurfaces).map(([name, surface]) => [name, surface.url] as const);
@@ -222,7 +228,13 @@ function BraceletScene({
         if (name !== smallPlateSilver && !bumpKeys.has(name)) texture.colorSpace = SRGBColorSpace;
         if (name in stoneSurfaces || bumpKeys.has(name)) texture.wrapS = RepeatWrapping;
         texture.anisotropy = 4;
-        setTextures((previous) => ({ ...previous, [name]: texture }));
+        setLoaded((previous) => ({
+          scope: textureScope,
+          textures: {
+            ...(previous?.scope === textureScope ? previous.textures : {}),
+            [name]: texture,
+          },
+        }));
       }, undefined, () => {
         // Keep rendering the base material when the asset cannot be decoded.
       }),
@@ -231,7 +243,7 @@ function BraceletScene({
       active = false;
       for (const texture of allocated) texture.dispose();
     };
-  }, [stoneSurfaces, studio]);
+  }, [textureScope]);
   const widths = pieces.map((piece) => piece.kind === "stone"
     ? 2 * stoneRadius * piece.diameterMm / 8
     : 0.95 * piece.dimensionsMm[0] / 12);
