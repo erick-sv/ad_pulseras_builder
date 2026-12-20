@@ -3,7 +3,7 @@
 ## 0.2.1
 
 - Primera tanda del catálogo AD de 10 mm, con 23 variantes procedentes de las dos listas del propietario. Consulta [Materiales AD](MATERIALS.md).
-- El ágata negra de 10 mm se muestra en mate. Los colores de las nuevas variantes sirven como referencia visual.
+- El catálogo carga desde un archivo JSON editable y sustituye a los materiales de demostración. Las 23 variantes usan texturas WebP de referencia. El ágata negra de 10 mm se muestra en mate.
 
 ## 0.2.0
 

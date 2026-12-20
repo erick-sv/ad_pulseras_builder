@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../../../src/application/braceletStore";
-import { demoStoneByName } from "../../../src/catalog/demoStoneCatalog";
+import { demoStoneByName, testStoneCatalog } from "./demoStoneCatalog";
 import { logoPlates } from "../../../src/domain/replaceLogoPlate";
 import { wristSizesCm } from "../../../src/domain/wristSize";
 import { findWristSizeReference } from "../../../src/domain/wristSizeReferences";
@@ -49,4 +49,4 @@ function SampleControls() {
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing React root element");
-createRoot(root).render(<BraceletDemo braceletStore={store} renderSizing={() => <SampleControls />} />);
+createRoot(root).render(<BraceletDemo braceletStore={store} catalog={testStoneCatalog} catalogLabel="Catálogo de demostración" renderSizing={() => <SampleControls />} />);

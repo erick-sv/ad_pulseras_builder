@@ -1,6 +1,6 @@
 # Catálogo AD · primera tanda de 10 mm
 
-La lista procede de las dos fotografías enviadas por el propietario para la versión 0.2.1. Las variantes se ofrecen por separado en **Materiales AD · 10 mm**. Los colores de pantalla son ilustrativos y las texturas particulares quedan pendientes de referencias físicas.
+La lista procede de las dos fotografías enviadas por el propietario para la versión 0.2.1. Las variantes se ofrecen por separado en **Materiales AD · 10 mm**. Las 23 texturas WebP son recreaciones visuales generadas para este catálogo a partir de las descripciones. Sus vetas, colores y poros deben ajustarse con fotografías de las muestras físicas cuando estén disponibles.
 
 | Material | Variantes de 10 mm |
 | --- | --- |
@@ -14,4 +14,10 @@ La lista procede de las dos fotografías enviadas por el propietario para la ver
 | Aventurina | Verde oscuro, verde claro, azul marino y café/naranja |
 | Perlin Tourmaline | Transcripción provisional de la lista. Escritura comercial pendiente de confirmar |
 
-Las opciones de demostración siguen disponibles en su propio grupo. Queda pendiente confirmar qué materiales de AD se ofrecen en 8 mm.
+## Edición del catálogo
+
+El builder carga [materials.json](../public/catalog/materials.json) al abrirse. En un despliegue que permite sustituir archivos estáticos, se puede actualizar `catalog/materials.json` junto con las texturas en `assets/materials/` sin recompilar el JavaScript. En desarrollo se editan los mismos archivos dentro de `public/` y se recarga la página. Este archivo no representa existencias ni administra ventas.
+
+Cada entrada incluye `name`, `diameterMm` (8 o 10), `color` hexadecimal, `textureUrl` en WebP y `roughness` de 0 a 1. Las combinaciones de nombre y diámetro son únicas. El primer material de cada diámetro se usa para generar el diseño inicial. El ágata negra de 10 mm usa `finish: "matte"`, conforme a la lista confirmada.
+
+El catálogo del cliente usa las 23 variantes de 10 mm de las fotos. La opción de 8 mm se habilita cuando el archivo contiene materiales para ese diámetro; su lista de AD queda pendiente.
