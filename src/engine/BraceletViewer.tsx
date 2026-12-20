@@ -1,6 +1,6 @@
 import { Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
-import { Component, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
+import { Component, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from "react";
 import { BackSide, MathUtils, PCFShadowMap, PerspectiveCamera, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type DirectionalLight, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
@@ -215,6 +215,7 @@ interface BraceletSceneProps extends BraceletDesign {
   readonly studio?: boolean;
   readonly preview?: boolean;
   readonly background?: string;
+  readonly thumbnailReady?: RefObject<boolean>;
 }
 
 const stoneReflections = (
@@ -235,7 +236,7 @@ const plateTextures = [
 
 function BraceletScene({
   pieces, stoneColors, stoneSurfaces, selectedPieceIndex, onSelectPiece, studio = false, preview = false,
-  background = displayBackground,
+  background = displayBackground, thumbnailReady,
 }: BraceletSceneProps) {
   const textureScope = useMemo(() => ({ stoneSurfaces, studio }), [stoneSurfaces, studio]);
   const [loaded, setLoaded] = useState<{
@@ -277,6 +278,20 @@ function BraceletScene({
       for (const texture of allocated) texture.dispose();
     };
   }, [textureScope]);
+  useLayoutEffect(() => {
+    if (!thumbnailReady) return;
+    thumbnailReady.current = pieces.every((piece) => {
+      if (piece.kind === "logo-plate") {
+        return Boolean(textures[piece.name] && (piece.name !== logoPlates.chica.name ||
+          (textures[smallPlateBackMark] && textures[smallPlateSilver])));
+      }
+      const surface = stoneSurfaces[piece.name];
+      return !surface || Boolean(textures[piece.name] &&
+        (!surface.bumpUrl || textures[`bump:${piece.name}`]));
+    });
+    return () => { thumbnailReady.current = false; };
+  }, [pieces, stoneSurfaces, textures, thumbnailReady]);
+
   const widths = pieces.map((piece) => piece.kind === "stone"
     ? 2 * stoneRadius * piece.diameterMm / 8
     : 0.95 * piece.dimensionsMm[0] / 12);
@@ -465,8 +480,9 @@ export function BraceletStudio(props: BraceletDesign) {
 
 export function BraceletViewer({ preview = false, active = true, captureRef, ...props }: BraceletViewerProps) {
   const root = useRef<RootState | null>(null);
+  const thumbnailReady = useRef(false);
   useImperativeHandle(captureRef, () => () =>
-    active && root.current ? captureThumbnail(root.current) : undefined, [active]);
+    active && thumbnailReady.current && root.current ? captureThumbnail(root.current) : undefined, [active]);
   const [view, setView] = useState<PresetView>(initialView);
   const [viewsOpen, setViewsOpen] = useState(false);
   const viewsButton = useRef<HTMLButtonElement>(null);
@@ -489,7 +505,7 @@ export function BraceletViewer({ preview = false, active = true, captureRef, ...
           <ViewerErrorBoundary>
             <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop={active ? "demand" : "never"} fallback={unavailable}
               onCreated={(state) => { root.current = state; }}>
-              <BraceletScene {...props} preview={preview}
+              <BraceletScene {...props} preview={preview} thumbnailReady={thumbnailReady}
                 background={darkBackground ? darkDisplayBackground : displayBackground} />
               <ViewCamera view={view} preview={preview} rotating={active && preview && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
