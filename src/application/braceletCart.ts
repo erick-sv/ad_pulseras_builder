@@ -6,6 +6,7 @@ export interface CartItem {
   readonly pieces: readonly BraceletPiece[];
   readonly wristSizeCm: WristSizeCm;
   readonly quantity: number;
+  readonly thumbnail?: string;
 }
 
 const cartStorageKey = "ad-bracelet-cart-v1";
@@ -27,7 +28,9 @@ function isCartItem(value: unknown): value is CartItem {
     "wristSizeCm" in value && typeof value.wristSizeCm === "number" && isWristSizeCm(value.wristSizeCm) &&
     "quantity" in value && typeof value.quantity === "number" && Number.isSafeInteger(value.quantity) &&
     value.quantity > 0 && "pieces" in value && Array.isArray(value.pieces) &&
-    value.pieces.length > 0 && value.pieces.every(isPiece));
+    value.pieces.length > 0 && value.pieces.every(isPiece) &&
+    (!("thumbnail" in value) || (typeof value.thumbnail === "string" &&
+      /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value.thumbnail))));
 }
 
 export function readBraceletCart(): readonly CartItem[] {
@@ -50,12 +53,19 @@ export function saveBraceletCart(items: readonly CartItem[]): boolean {
 
 export function addBracelet(
   items: readonly CartItem[], wristSizeCm: WristSizeCm, pieces: readonly BraceletPiece[],
+  captureThumbnail: () => string | undefined,
 ): readonly CartItem[] {
   const id = JSON.stringify([wristSizeCm, pieces.map((piece) => piece.kind === "stone"
     ? [piece.kind, piece.name, piece.diameterMm, piece.finish ?? null]
     : [piece.kind, piece.name, ...piece.dimensionsMm])]);
   const existing = items.find((item) => item.id === id);
-  return existing ? changeBraceletQuantity(items, id, 1) : [...items, { id, wristSizeCm, pieces, quantity: 1 }];
+  if (existing?.thumbnail) return changeBraceletQuantity(items, id, 1);
+  const thumbnail = captureThumbnail();
+  if (existing) {
+    return changeBraceletQuantity(items, id, 1).map((item) =>
+      item.id === id && thumbnail ? { ...item, thumbnail } : item);
+  }
+  return [...items, { id, wristSizeCm, pieces, quantity: 1, ...(thumbnail && { thumbnail }) }];
 }
 
 export function changeBraceletQuantity(items: readonly CartItem[], id: string, change: -1 | 1) {

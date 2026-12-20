@@ -1,7 +1,7 @@
 import { Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BackSide, MathUtils, PCFShadowMap, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type DirectionalLight, type Texture } from "three";
+import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
+import { Component, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
+import { BackSide, MathUtils, PCFShadowMap, PerspectiveCamera, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type DirectionalLight, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 
@@ -23,6 +23,7 @@ interface BraceletViewerProps extends BraceletDesign {
   readonly selectedPieceIndex: number | null;
   readonly onSelectPiece?: (index: number) => void;
   readonly preview?: boolean;
+  readonly captureRef?: Ref<() => string | undefined>;
 }
 
 const radius = 2.1;
@@ -47,6 +48,7 @@ function framingDistance(aspect: number, subjectRadius = framingRadius) {
 
 const initialDistance = framingDistance(1);
 const transitionSpeed = 3.2;
+const selectionOutline = "bracelet-selection-outline";
 
 function angledView(label: string, azimuth: number, polar: number) {
   return {
@@ -75,6 +77,36 @@ const cameraOptions = {
   ] as [number, number, number],
   fov: verticalFov,
 };
+
+function captureThumbnail({ gl, scene, invalidate }: RootState): string | undefined {
+  const source = gl.domElement;
+  const crop = Math.min(source.width, source.height);
+  if (!crop || gl.getContext().isContextLost()) return undefined;
+
+  const thumbnail = document.createElement("canvas");
+  thumbnail.width = thumbnail.height = 224;
+  const context = thumbnail.getContext("2d");
+  if (!context) return undefined;
+
+  const aspect = source.width / source.height;
+  const camera = new PerspectiveCamera(verticalFov, aspect, 0.1, 100);
+  camera.position.set(...cameraOptions.position).setLength(framingDistance(Math.min(1, aspect)));
+  camera.lookAt(0, 0, 0);
+  const outline = scene.getObjectByName(selectionOutline);
+  const outlineVisible = outline?.visible;
+  if (outline) outline.visible = false;
+  try {
+    gl.render(scene, camera);
+    context.drawImage(source, (source.width - crop) / 2, (source.height - crop) / 2,
+      crop, crop, 0, 0, thumbnail.width, thumbnail.height);
+    return thumbnail.toDataURL("image/jpeg", 0.84);
+  } catch {
+    return undefined;
+  } finally {
+    if (outline && outlineVisible !== undefined) outline.visible = outlineVisible;
+    invalidate();
+  }
+}
 
 type PresetView = (typeof views)[number];
 const unavailable = <p>El visor 3D necesita WebGL. Puedes seguir editando la lista de piezas.</p>;
@@ -311,7 +343,7 @@ function BraceletScene({
                   bumpMap={silverGrain} bumpScale={0.008} />
               </RoundedBox>
               {index === selectedPieceIndex && (
-                <RoundedBox args={[1.02, isSmallPlate ? 0.73 : 0.65, 0.23]} radius={0.055} smoothness={2}>
+                <RoundedBox name={selectionOutline} args={[1.02, isSmallPlate ? 0.73 : 0.65, 0.23]} radius={0.055} smoothness={2}>
                   <meshBasicMaterial color="#E3C48C" side={BackSide} toneMapped={false} />
                 </RoundedBox>
               )}
@@ -360,7 +392,7 @@ function BraceletScene({
               />
             </mesh>
             {selected && (
-              <mesh>
+              <mesh name={selectionOutline}>
                 <sphereGeometry args={[0.43, 24, 16]} />
                 <meshBasicMaterial color="#E3C48C" side={BackSide} toneMapped={false} />
               </mesh>
@@ -430,7 +462,9 @@ export function BraceletStudio(props: BraceletDesign) {
   );
 }
 
-export function BraceletViewer({ preview = false, ...props }: BraceletViewerProps) {
+export function BraceletViewer({ preview = false, captureRef, ...props }: BraceletViewerProps) {
+  const root = useRef<RootState | null>(null);
+  useImperativeHandle(captureRef, () => () => root.current ? captureThumbnail(root.current) : undefined, []);
   const [view, setView] = useState<PresetView>(initialView);
   const [darkBackground, setDarkBackground] = useState(true);
   const reducedMotion = useSyncExternalStore(
@@ -440,11 +474,12 @@ export function BraceletViewer({ preview = false, ...props }: BraceletViewerProp
   return (
     <section aria-labelledby="bracelet-viewer">
       <h2 id="bracelet-viewer">Visor 3D</h2>
-      <p>{preview ? "Pulsera de ejemplo" : "Selecciona una pieza en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
+      <p>{preview ? `Pulsera de ejemplo · ${props.pieces.filter((piece) => piece.kind === "stone").length} piezas y placa` : "Selecciona una pieza en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
       <div className={preview ? styles.previewLayout : styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
-            <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop="demand" fallback={unavailable}>
+            <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop="demand" fallback={unavailable}
+              onCreated={(state) => { root.current = state; }}>
               <BraceletScene {...props} preview={preview}
                 background={darkBackground ? darkDisplayBackground : displayBackground} />
               <ViewCamera view={view} preview={preview} rotating={preview && !reducedMotion} reducedMotion={reducedMotion} />

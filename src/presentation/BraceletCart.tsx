@@ -28,15 +28,23 @@ export function BraceletCart({ items, subtotal, onBack, onCheckout, onChangeQuan
             const title = `Pulsera ${index + 1}`;
             return (
               <li className={styles.summaryCard} key={item.id}>
-                <h3>{title}</h3>
-                <p>{item.wristSizeCm} cm · {composition.stoneCount} piezas · {composition.plates.map((plate) => plate.name).join(", ")}</p>
-                <ul className={styles.cartMaterials}>
-                  {composition.materials.map(({ name, diameterMm, finish, count }) => (
-                    <li key={JSON.stringify([name, diameterMm, finish])}>
-                      {name} · {diameterMm} mm{finish === "matte" ? " · Mate" : ""} · {count}
-                    </li>
-                  ))}
-                </ul>
+                <div className={styles.cartProduct}>
+                  {item.thumbnail ? (
+                    <img className={styles.cartThumbnail} src={item.thumbnail} width="112" height="112"
+                      alt={`Vista previa de ${title}`} />
+                  ) : <span className={styles.cartThumbnail}>Vista previa no disponible</span>}
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{item.wristSizeCm} cm · {composition.stoneCount} piezas · {composition.plates.map((plate) => plate.name).join(", ")}</p>
+                    <ul className={styles.cartMaterials}>
+                      {composition.materials.map(({ name, diameterMm, finish, count }) => (
+                        <li key={JSON.stringify([name, diameterMm, finish])}>
+                          {name} · {diameterMm} mm{finish === "matte" ? " · Mate" : ""} · {count}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
                 <div className={styles.cartLine}>
                   <div className={styles.cartQuantity} role="group" aria-label={`Cantidad de ${title}`}>
                     <button type="button" aria-label={`Reducir cantidad de ${title}`} disabled={item.quantity === 1}

@@ -48,6 +48,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   readonly previewPieces?: readonly BraceletPiece[];
   readonly renderSizing: (onConfigured: () => void, verifiedFit: boolean) => ReactNode;
 }) {
+  const captureThumbnail = useRef<(() => string | undefined) | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const cartButton = useRef<HTMLButtonElement>(null);
   const [items, setItems] = useState(readBraceletCart);
@@ -165,6 +166,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
       <div className={styles.workspace} hidden={screen !== "builder"}>
         <div className={styles.viewer}>
           <BraceletViewer
+            captureRef={captureThumbnail}
             pieces={preview ?? pieces}
             stoneSurfaces={stoneSurfaces}
             stoneColors={stoneColors}
@@ -294,7 +296,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             <div className={styles.summaryActions}>
               <button className={styles.renderButton} ref={addButton} type="button"
                 disabled={wristSizeCm === null || pieces.length === 0} onClick={() => {
-                  if (wristSizeCm !== null) updateCart(addBracelet(items, wristSizeCm, pieces), "Pulsera agregada al carrito.");
+                  if (wristSizeCm !== null) updateCart(addBracelet(items, wristSizeCm, pieces, () => captureThumbnail.current?.()), "Pulsera agregada al carrito.");
                 }}>
                 Agregar al carrito
               </button>

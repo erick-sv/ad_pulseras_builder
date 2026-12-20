@@ -5,6 +5,8 @@ test("persists distinct cart designs across reloads and allows removal", async (
   await page.setViewportSize({ width: 390, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await expect(page.getByRole("region", { name: "Visor 3D" }))
+    .toContainText("Pulsera de ejemplo · 20 piezas y placa");
   const wrist = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
   await wrist.selectOption("15");
   await page.getByRole("combobox", { name: "Tamaño de piedra" }).selectOption("10");
@@ -23,6 +25,11 @@ test("persists distinct cart designs across reloads and allows removal", async (
   await expect(cart.getByText(/15 cm · 15 piezas/)).toBeVisible();
   await expect(cart.getByText(/16 cm · 16 piezas/)).toBeVisible();
   await expect(cart.getByText("$7,000 MXN", { exact: true })).toBeVisible();
+  const firstThumbnail = cart.getByRole("img", { name: "Vista previa de Pulsera 1" });
+  const secondThumbnail = cart.getByRole("img", { name: "Vista previa de Pulsera 2" });
+  await expect(firstThumbnail).toHaveJSProperty("naturalWidth", 224);
+  await expect(secondThumbnail).toHaveJSProperty("naturalWidth", 224);
+  expect(await firstThumbnail.getAttribute("src")).not.toEqual(await secondThumbnail.getAttribute("src"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await cart.getByRole("button", { name: "Eliminar Pulsera 1", exact: true }).click();
   await expect(cart.getByText(/15 cm · 15 piezas/)).toHaveCount(0);
