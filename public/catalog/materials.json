@@ -82,7 +82,8 @@
     "diameterMm": 10,
     "color": "#ae4726",
     "textureUrl": "assets/materials/cornalina.webp",
-    "roughness": 0.3
+    "roughness": 0.23,
+    "clearcoat": 0.42
   },
   {
     "name": "Rodonita",
@@ -96,35 +97,44 @@
     "diameterMm": 10,
     "color": "#777982",
     "textureUrl": "assets/materials/hematita-gris-plateada.webp",
-    "roughness": 0.2
+    "roughness": 0.23,
+    "metalness": 0.72,
+    "clearcoat": 0.1
   },
   {
     "name": "Hematita azul",
     "diameterMm": 10,
     "color": "#34497f",
     "textureUrl": "assets/materials/hematita-azul.webp",
-    "roughness": 0.2
+    "roughness": 0.23,
+    "metalness": 0.72,
+    "clearcoat": 0.1
   },
   {
     "name": "Hematita púrpura",
     "diameterMm": 10,
     "color": "#624779",
     "textureUrl": "assets/materials/hematita-purpura.webp",
-    "roughness": 0.2
+    "roughness": 0.23,
+    "metalness": 0.72,
+    "clearcoat": 0.1
   },
   {
     "name": "Obsidiana",
     "diameterMm": 10,
     "color": "#24252b",
     "textureUrl": "assets/materials/obsidiana.webp",
-    "roughness": 0.2
+    "roughness": 0.17,
+    "clearcoat": 0.55
   },
   {
     "name": "Piedra volcánica",
     "diameterMm": 10,
     "color": "#393735",
     "textureUrl": "assets/materials/piedra-volcanica.webp",
-    "roughness": 0.72
+    "roughness": 0.88,
+    "bumpUrl": "assets/materials/piedra-volcanica-relieve.webp",
+    "clearcoat": 0
   },
   {
     "name": "Aventurina verde oscuro",
@@ -159,6 +169,7 @@
     "diameterMm": 10,
     "color": "#775654",
     "textureUrl": "assets/materials/perlin-tourmaline.webp",
-    "roughness": 0.3
+    "roughness": 0.23,
+    "clearcoat": 0.42
   }
 ]

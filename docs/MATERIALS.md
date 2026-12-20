@@ -24,6 +24,6 @@ La textura del visor es una recreación multicolor. Las otras presentaciones ind
 
 El builder carga [materials.json](../public/catalog/materials.json) al abrirse. En un despliegue que permite sustituir archivos estáticos, se puede actualizar `catalog/materials.json` junto con las texturas en `assets/materials/` sin recompilar el JavaScript. En desarrollo se editan los mismos archivos dentro de `public/` y se recarga la página. Este archivo no representa existencias ni administra ventas.
 
-Cada entrada incluye `name`, `diameterMm` (8 o 10), `color` hexadecimal, `textureUrl` en WebP y `roughness` de 0 a 1. Las combinaciones de nombre y diámetro son únicas. El primer material de cada diámetro se usa para generar el diseño inicial. El ágata negra de 10 mm usa `finish: "matte"`, conforme a la lista confirmada.
+Cada entrada incluye `name`, `diameterMm` (8 o 10), `color` hexadecimal, `textureUrl` en WebP y `roughness` de 0 a 1. Los campos opcionales `metalness` y `clearcoat` van de 0 a 1 y ajustan los reflejos. `bumpUrl` apunta a un WebP en escala de grises para simular relieve, como los poros de la piedra volcánica. Las combinaciones de nombre y diámetro son únicas. El primer material de cada diámetro se usa para generar el diseño inicial. El ágata negra de 10 mm usa `finish: "matte"`, conforme a la lista confirmada.
 
 El catálogo del cliente usa las 23 variantes de 10 mm de las fotos. La opción de 8 mm se habilita cuando el archivo contiene materiales para ese diámetro; su lista de AD queda pendiente.

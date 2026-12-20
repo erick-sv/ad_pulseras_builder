@@ -82,7 +82,11 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const stoneColors = Object.fromEntries(displayedMaterials.map(({ stone, color }) => [stone.name, color]));
   const stoneSurfaces = useMemo(() => Object.fromEntries(
     catalog.filter(({ stone }) => stone.diameterMm === (previewStone?.diameterMm ?? stoneDiameterMm))
-      .map(({ stone, textureUrl, roughness }) => [stone.name, { url: import.meta.env.BASE_URL + textureUrl, roughness }]),
+      .map(({ stone, textureUrl, roughness, metalness, clearcoat, bumpUrl }) => [stone.name, {
+        url: import.meta.env.BASE_URL + textureUrl,
+        roughness, metalness, clearcoat,
+        bumpUrl: bumpUrl && import.meta.env.BASE_URL + bumpUrl,
+      }]),
   ), [catalog, previewStone?.diameterMm, stoneDiameterMm]);
   const verifiedFit = wristSizeCm !== null &&
     matchesComfortableWristReference(pieces, wristSizeCm, stoneDiameterMm);

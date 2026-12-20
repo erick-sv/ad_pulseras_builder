@@ -6,7 +6,20 @@ export interface StoneMaterial {
   readonly color: string;
   readonly textureUrl: string;
   readonly roughness: number;
+  readonly metalness?: number;
+  readonly clearcoat?: number;
+  readonly bumpUrl?: string;
 }
+
+function optionalNormalizedNumber(value: unknown): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "number" || !(value >= 0 && value <= 1)) {
+    throw new Error("Propiedad de superficie inválida");
+  }
+  return value;
+}
+
+const texturePath = /^assets\/materials\/[a-z0-9-]+\.webp$/;
 
 function parseMaterial(value: unknown): StoneMaterial {
   if (!value || typeof value !== "object" || !("name" in value) ||
@@ -14,7 +27,7 @@ function parseMaterial(value: unknown): StoneMaterial {
       !("diameterMm" in value) || (value.diameterMm !== 8 && value.diameterMm !== 10) ||
       !("color" in value) || typeof value.color !== "string" || !/^#[0-9a-f]{6}$/i.test(value.color) ||
       !("textureUrl" in value) || typeof value.textureUrl !== "string" ||
-      !/^assets\/materials\/[a-z0-9-]+\.webp$/.test(value.textureUrl) ||
+      !texturePath.test(value.textureUrl) ||
       !("roughness" in value) || typeof value.roughness !== "number" ||
       !(value.roughness >= 0 && value.roughness <= 1)) {
     throw new Error("Entrada de catálogo inválida");
@@ -24,7 +37,15 @@ function parseMaterial(value: unknown): StoneMaterial {
   if (finish !== undefined && finish !== "matte") throw new Error("Acabado inválido");
   const stone: Stone = { kind: "stone", name: value.name.trim(), diameterMm: value.diameterMm, finish };
   if (!hasCompatibleFinish(stone)) throw new Error("Acabado incompatible");
-  return { stone, color: value.color, textureUrl: value.textureUrl, roughness: value.roughness };
+  const bumpUrl = "bumpUrl" in value ? value.bumpUrl : undefined;
+  if (bumpUrl !== undefined && (typeof bumpUrl !== "string" || !texturePath.test(bumpUrl))) {
+    throw new Error("Mapa de relieve inválido");
+  }
+  return {
+    stone, color: value.color, textureUrl: value.textureUrl, roughness: value.roughness, bumpUrl,
+    metalness: optionalNormalizedNumber("metalness" in value ? value.metalness : undefined),
+    clearcoat: optionalNormalizedNumber("clearcoat" in value ? value.clearcoat : undefined),
+  };
 }
 
 export async function loadStoneCatalog(signal: AbortSignal): Promise<readonly StoneMaterial[]> {
