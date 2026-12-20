@@ -185,6 +185,8 @@
 
 .brandHeading {
   display: flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: clamp(0.75rem, 2vw, 1.25rem);
 }
