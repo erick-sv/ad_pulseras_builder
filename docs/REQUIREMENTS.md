@@ -19,7 +19,7 @@ Permitir que los clientes diseñen una pulsera personalizada mediante un configu
 
 El MVP será exclusivamente un simulador 3D integrado en el sitio React existente. Admitirá pulseras elásticas de piedras de 8 y 10 mm, con una pulsera generada a partir de las medidas confirmadas, sustitución individual de piedras desde Catálogo y placas con logotipo. Los separadores metálicos se reservan para fases futuras. La mezcla de diámetros depende de reglas de diseño aún pendientes.
 
-Quedan fuera del MVP el cobro, la persistencia de diseños, pedidos, pagos, carrito e integración comercial. No se prescribe un motor 3D ni otras dependencias.
+Quedan fuera del MVP el cobro real, la persistencia remota de diseños, los pedidos y la integración comercial. La demostración incorpora el carrito local y el cobro simulado descritos en RF-016. No se prescribe un motor 3D ni otras dependencias.
 
 ## 4. Actores
 
@@ -50,7 +50,7 @@ El propietario autorizó para la demo del PR #42 simplificar Resumen a medidas, 
 | RF-013 | Mostrar el precio de la pulsera. | Resumen muestra $3,500 MXN de precio base con placa chica y un cargo adicional de $500 MXN cuando se elige la placa grande. | Demostración |
 | RF-014 | Guardar y recuperar diseños. | Se recupera una configuración previamente guardada sin alterar su composición. | Posterior |
 | RF-015 | Compartir diseños. | El destinatario puede consultar la configuración compartida. | Posterior |
-| RF-016 | Integrar el diseño con el carrito. | El carrito conserva la configuración exacta de la pieza seleccionada. | Posterior |
+| RF-016 | Agregar diseños al carrito de demostración. | El carrito guarda talla, piezas en orden, acabados y placa en el mismo navegador. Agrupa configuraciones idénticas, permite ajustar cantidades o quitar artículos y muestra el total de unidades en el encabezado. Comprar abre el cobro simulado con el subtotal del carrito. Al confirmar se muestra el código de prueba y se vacía el carrito. | Demostración |
 | RF-017 | Reordenar componentes mediante drag and drop. | Función retirada del alcance actual del builder. | Fuera de alcance |
 | RF-018 | Generar la pulsera inicial según las medidas. | El builder usa la tabla aprobada de DOMAIN_RULES.md y comienza con placa chica. Identifica como estimadas las combinaciones pendientes de prueba física. Mientras se eligen las medidas, el visor muestra una pulsera de ejemplo de 15 cm y 8 mm que gira salvo con movimiento reducido. Al elegir talla y diámetro, el builder carga la pulsera y abre Catálogo en la misma pantalla. | MVP |
 | RF-019 | Seleccionar piedras de 8 o 10 mm. | La selección de piedra pequeña de 8 mm o grande de 10 mm se combina con la talla. Al completar una combinación confirmada, la pulsera se genera automáticamente a partir de la tabla de cantidades iniciales de demostración. La mezcla de diámetros requiere reglas aprobadas. | MVP |

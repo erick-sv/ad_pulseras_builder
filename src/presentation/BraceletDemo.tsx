@@ -2,10 +2,12 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { getBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
 import type { StoneMaterial } from "../catalog/stoneCatalog";
+import { addBracelet, changeBraceletQuantity, readBraceletCart, saveBraceletCart, type CartItem } from "../application/braceletCart";
 import type { createBraceletStore } from "../application/braceletStore";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 import { matchesComfortableWristReference } from "../domain/wristSizeReferences";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
+import { BraceletCart } from "./BraceletCart";
 import { BraceletCheckout } from "./BraceletCheckout";
 import { BraceletPieceList } from "./BraceletPieceList";
 import { BraceletSummary, formatPesos } from "./BraceletSummary";
@@ -46,8 +48,28 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   readonly previewPieces?: readonly BraceletPiece[];
   readonly renderSizing: (onConfigured: () => void, verifiedFit: boolean) => ReactNode;
 }) {
-  const purchaseButton = useRef<HTMLButtonElement>(null);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const cartButton = useRef<HTMLButtonElement>(null);
+  const [items, setItems] = useState(readBraceletCart);
+  const [screen, setScreen] = useState<"builder" | "cart" | "checkout">("builder");
+  const [checkoutSubtotal, setCheckoutSubtotal] = useState(0);
+  const [cartMessage, setCartMessage] = useState("");
+  const cartQuantity = items.reduce((total, item) => total + item.quantity, 0);
+  const cartSubtotal = items.reduce((total, item) => total + item.quantity * getBraceletPrice(item.pieces).subtotal, 0);
+
+  function updateCart(nextItems: readonly CartItem[], message = "") {
+    setItems(nextItems);
+    setCartMessage(saveBraceletCart(nextItems) ? message : "El carrito se actualizó en esta página, pero el navegador no pudo guardarlo.");
+  }
+
+  function returnToBuilder() {
+    setScreen("builder");
+    requestAnimationFrame(() => {
+      const target = addButton.current;
+      if (target && !target.disabled && target.getClientRects().length) target.focus();
+      else cartButton.current?.focus();
+    });
+  }
   const renderDialog = useRef<HTMLDialogElement>(null);
   const renderButton = useRef<HTMLButtonElement>(null);
   const catalogTab = useRef<HTMLButtonElement>(null);
@@ -127,8 +149,20 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             <p>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
           </div>
         </div>
+        <button className={styles.cartToggle} type="button" ref={cartButton}
+          aria-label={`Carrito, ${cartQuantity} ${cartQuantity === 1 ? "artículo" : "artículos"}`}
+          aria-current={screen === "cart" ? "page" : undefined} onClick={() => setScreen("cart")}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
+            strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 3h3l2.6 12h11.8l2.1-8.5H6" />
+            <circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" />
+          </svg>
+          <span>Carrito</span>
+          <span className={styles.cartBadge} aria-hidden="true">{cartQuantity}</span>
+        </button>
       </header>
-      <div className={styles.workspace} hidden={checkoutOpen}>
+      <p className={styles.cartStatus} role="status">{cartMessage}</p>
+      <div className={styles.workspace} hidden={screen !== "builder"}>
         <div className={styles.viewer}>
           <BraceletViewer
             pieces={preview ?? pieces}
@@ -258,9 +292,11 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={visibleTab !== "summary"} tabIndex={0}>
             <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
             <div className={styles.summaryActions}>
-              <button className={styles.renderButton} ref={purchaseButton} type="button"
-                disabled={wristSizeCm === null || pieces.length === 0} onClick={() => setCheckoutOpen(true)}>
-                Comprar
+              <button className={styles.renderButton} ref={addButton} type="button"
+                disabled={wristSizeCm === null || pieces.length === 0} onClick={() => {
+                  if (wristSizeCm !== null) updateCart(addBracelet(items, wristSizeCm, pieces), "Pulsera agregada al carrito.");
+                }}>
+                Agregar al carrito
               </button>
               <button className={styles.renderButton} ref={renderButton} type="button" aria-haspopup="dialog" onClick={() => {
                 renderDialog.current?.showModal();
@@ -288,11 +324,20 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           </div>
         </section>
       </div>
-      {checkoutOpen && (
-        <BraceletCheckout subtotal={getBraceletPrice(pieces).subtotal} onBack={() => {
-          setCheckoutOpen(false);
-          requestAnimationFrame(() => purchaseButton.current?.focus());
-        }} />
+      {screen === "cart" && (
+        <BraceletCart items={items} subtotal={cartSubtotal} onBack={returnToBuilder}
+          onCheckout={() => {
+            if (items.length === 0) return;
+            setCheckoutSubtotal(cartSubtotal);
+            setCartMessage("");
+            setScreen("checkout");
+          }}
+          onChangeQuantity={(id, change) => updateCart(changeBraceletQuantity(items, id, change))}
+          onRemove={(id) => updateCart(items.filter((item) => item.id !== id), "Pulsera eliminada del carrito.")} />
+      )}
+      {screen === "checkout" && (
+        <BraceletCheckout subtotal={checkoutSubtotal} onBack={() => setScreen("cart")}
+          onReturnToBuilder={returnToBuilder} onComplete={() => updateCart([])} />
       )}
     </main>
   );

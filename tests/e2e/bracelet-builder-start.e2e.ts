@@ -97,7 +97,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(summary.getByText("Cargo por placa grande")).toHaveCount(0);
   await expect(summary.getByRole("heading", { name: "Comprobaciones de composición" })).toHaveCount(0);
   await expect(summary.getByRole("heading", { name: "Muestra de referencia" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Comprar", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Agregar al carrito", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Ver render", exact: true })).toBeEnabled();
   await expect(summary).not.toContainText("Jaspe rojo");
   await editorTab(page, "Catálogo").click();
@@ -113,20 +113,38 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(summary.getByText("+$500 MXN", { exact: true })).toBeVisible();
   await expect(summary.getByText("$4,000 MXN", { exact: true })).toBeVisible();
 
-  const buy = page.getByRole("button", { name: "Comprar", exact: true });
+  const add = page.getByRole("button", { name: "Agregar al carrito", exact: true });
+  await add.click();
+  await add.click();
+  const cartToggle = page.getByRole("button", { name: /^Carrito,/ });
+  await expect(cartToggle).toHaveAccessibleName("Carrito, 2 artículos");
+  await cartToggle.click();
+  const cart = page.getByRole("region", { name: "Carrito", exact: true });
+  await expect(cart.getByRole("heading", { name: /^Pulsera / })).toHaveCount(1);
+  await expect(cart.getByText("Placa grande", { exact: false })).toBeVisible();
+  await expect(cart.getByText("$8,000 MXN", { exact: true })).toHaveCount(2);
+  await cart.getByRole("button", { name: "Reducir cantidad de Pulsera 1" }).click();
+  await expect(cartToggle).toHaveAccessibleName("Carrito, 1 artículo");
+  await cart.getByRole("button", { name: "Aumentar cantidad de Pulsera 1" }).click();
+  await cart.getByRole("button", { name: "Regresar al builder" }).click();
+  await expect(add).toBeFocused();
+  await expect(summary).toContainText("Placa grande");
+  await cartToggle.click();
+
+  const buy = cart.getByRole("button", { name: "Comprar", exact: true });
   await buy.click();
   const checkout = page.getByRole("region", { name: "Compra de demostración" });
-  await expect(checkout.getByText("$4,000 MXN", { exact: true })).toBeVisible();
+  await expect(checkout.getByText("$8,000 MXN", { exact: true })).toBeVisible();
   await expect(checkout.getByRole("textbox", { name: "Número de tarjeta" })).toBeDisabled();
-  await checkout.getByRole("button", { name: "Volver al resumen" }).click();
-  await expect(buy).toBeFocused();
+  await checkout.getByRole("button", { name: "Volver al carrito" }).click();
+  await expect(cart.getByRole("heading", { name: "Carrito" })).toBeFocused();
 
   await buy.click();
   await checkout.getByRole("button", { name: "Confirmar compra de prueba" }).click();
   const confirmation = page.getByRole("region", { name: "Gracias por su compra" });
   await expect(confirmation.getByRole("heading", { name: "Gracias por su compra" })).toBeFocused();
   await expect(confirmation.getByText(/^AD-DEMO-[0-9A-F]{8}$/)).toBeVisible();
-  await expect(confirmation.getByText("$4,000 MXN", { exact: true })).toBeVisible();
+  await expect(confirmation.getByText("$8,000 MXN", { exact: true })).toBeVisible();
   await expect(confirmation.getByRole("heading", { name: "Garantía de por vida" })).toBeVisible();
   await expect(confirmation.getByText(/Las condiciones y el canal de atención se confirmarán/)).toBeVisible();
   await expect(confirmation.getByText(/No se realizó ningún cargo/)).toBeVisible();
@@ -134,7 +152,8 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(confirmation.getByText("Fecha de compra simulada", { exact: true })).toBeVisible();
   await expect(confirmation.locator("time")).toHaveAttribute("datetime", "2027-01-15");
   await confirmation.getByRole("button", { name: "Volver al builder" }).click();
-  await expect(buy).toBeFocused();
+  await expect(add).toBeFocused();
+  await expect(cartToggle).toHaveAccessibleName("Carrito, 0 artículos");
   await expect(summary).toContainText("Placa grande");
 });
 
