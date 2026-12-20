@@ -41,6 +41,10 @@ const messages = {
   unchanged: "",
 };
 
+function countCartUnits(items: readonly CartItem[]) {
+  return items.reduce((total, item) => total + item.quantity, 0);
+}
+
 export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPieces, renderSizing }: {
   readonly braceletStore: ReturnType<typeof createBraceletStore>;
   readonly catalog: readonly StoneMaterial[];
@@ -56,10 +60,13 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const [checkoutSubtotal, setCheckoutSubtotal] = useState(0);
   const [cartMessage, setCartMessage] = useState("");
   const [cartAdditions, setCartAdditions] = useState(0);
-  const cartQuantity = items.reduce((total, item) => total + item.quantity, 0);
+  const cartQuantity = countCartUnits(items);
   const cartSubtotal = items.reduce((total, item) => total + item.quantity * getBraceletPrice(item.pieces).subtotal, 0);
 
   function updateCart(nextItems: readonly CartItem[], message = "") {
+    if (countCartUnits(nextItems) > cartQuantity) {
+      setCartAdditions((count) => count + 1);
+    }
     setItems(nextItems);
     setCartMessage(saveBraceletCart(nextItems) ? message : "El carrito se actualizó en esta página, pero el navegador no pudo guardarlo.");
   }
@@ -305,7 +312,6 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 disabled={wristSizeCm === null || pieces.length === 0} onClick={() => {
                   if (wristSizeCm === null) return;
                   updateCart(addBracelet(items, wristSizeCm, pieces, () => captureThumbnail.current?.()), "Pulsera agregada al carrito.");
-                  setCartAdditions((count) => count + 1);
                 }}>
                 Agregar al carrito
               </button>

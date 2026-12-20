@@ -74,11 +74,21 @@ test("keeps the cart visible and animates each addition with motion enabled", as
   await expect(cart).toHaveAccessibleName("Carrito, 2 artículos");
   await expect(cart).toHaveAttribute("data-animation-starts", "2");
 
+  await cart.click();
+  const cartPage = page.getByRole("region", { name: "Carrito", exact: true });
+  await expect(cartPage.getByRole("heading", { name: /^Pulsera / })).toHaveCount(1);
+
+  const increase = cartPage.getByRole("button", { name: "Aumentar cantidad de Pulsera 1" });
+  await increase.click();
+  await expect(cart).toHaveAccessibleName("Carrito, 3 artículos");
+  await expect(cart).toHaveAttribute("data-animation-starts", "3");
+
+  await cartPage.getByRole("button", { name: "Reducir cantidad de Pulsera 1" }).click();
+  await expect(cart).toHaveAccessibleName("Carrito, 2 artículos");
+  await expect(cart).toHaveAttribute("data-animation-starts", "3");
+
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await add.click();
+  await increase.click();
   await expect(cart).toHaveAccessibleName("Carrito, 3 artículos");
   await expect(cart.getByText("3", { exact: true })).toHaveCSS("animation-name", "none");
-  await cart.click();
-  await expect(page.getByRole("region", { name: "Carrito", exact: true })
-    .getByRole("heading", { name: /^Pulsera / })).toHaveCount(1);
 });
