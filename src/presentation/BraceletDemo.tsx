@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { getBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
-import { demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
+import type { StoneMaterial } from "../catalog/stoneCatalog";
 import type { createBraceletStore } from "../application/braceletStore";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 import { matchesComfortableWristReference } from "../domain/wristSizeReferences";
@@ -39,8 +39,10 @@ const messages = {
   unchanged: "",
 };
 
-export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
+export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPieces, renderSizing }: {
   readonly braceletStore: ReturnType<typeof createBraceletStore>;
+  readonly catalog: readonly StoneMaterial[];
+  readonly catalogLabel: string;
   readonly previewPieces?: readonly BraceletPiece[];
   readonly renderSizing: (onConfigured: () => void, verifiedFit: boolean) => ReactNode;
 }) {
@@ -62,7 +64,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
   const selectedStone = plateSelected || selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
   const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
-  const materials = demoStoneMaterialsFor(stoneDiameterMm);
+  const materials = catalog.filter(({ stone }) => stone.diameterMm === stoneDiameterMm);
   const plateIndex = pieces.findIndex((piece) => piece.kind === "logo-plate");
   const activePlate = pieces[plateIndex];
   const selectedPieceIndex = plateSelected ? plateIndex : selectedStoneIndex;
@@ -75,6 +77,19 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
     setActiveTab("catalog");
   }
   const preview = wristSizeCm === null ? previewPieces : undefined;
+  const previewStone = preview?.find((piece) => piece.kind === "stone");
+  const displayedDiameter = previewStone?.diameterMm ?? stoneDiameterMm;
+  const displayedMaterials = displayedDiameter === stoneDiameterMm
+    ? materials : catalog.filter(({ stone }) => stone.diameterMm === displayedDiameter);
+  const stoneColors = Object.fromEntries(displayedMaterials.map(({ stone, color }) => [stone.name, color]));
+  const stoneSurfaces = useMemo(() => Object.fromEntries(
+    catalog.filter(({ stone }) => stone.diameterMm === displayedDiameter)
+      .map(({ stone, textureUrl, roughness, metalness, clearcoat, bumpUrl }) => [stone.name, {
+        url: import.meta.env.BASE_URL + textureUrl,
+        roughness, metalness, clearcoat,
+        bumpUrl: bumpUrl && import.meta.env.BASE_URL + bumpUrl,
+      }]),
+  ), [catalog, displayedDiameter]);
   const verifiedFit = wristSizeCm !== null &&
     matchesComfortableWristReference(pieces, wristSizeCm, stoneDiameterMm);
   const unverifiedFit = previewPieces && wristSizeCm !== null && !verifiedFit;
@@ -117,8 +132,8 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
         <div className={styles.viewer}>
           <BraceletViewer
             pieces={preview ?? pieces}
-            stoneSurfaces={demoStoneSurfaces}
-            stoneColors={demoStoneColors}
+            stoneSurfaces={stoneSurfaces}
+            stoneColors={stoneColors}
             selectedPieceIndex={selectedPieceIndex}
             preview={preview !== undefined}
             onSelectPiece={preview ? undefined : selectPiece}
@@ -171,7 +186,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
               <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
               <BraceletPieceList
                 pieces={pieces}
-                stoneColors={demoStoneColors}
+                stoneColors={stoneColors}
                 selectedPieceIndex={selectedPieceIndex}
                 onSelectPiece={selectPiece}
               />
@@ -200,17 +215,18 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
               <p role="status">{status === null ? "" : messages[status]}</p>
             </>}
             {!plateSelected && <>
+              {selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
               <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
-                <legend>Catálogo de demostración</legend>
-                {selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
+                <legend>{catalogLabel}</legend>
+                {previewPieces && <p>Apariencia de referencia.</p>}
                 <div className={styles.materials}>
-                  {materials.map(({ stone, color }) => (
+                  {materials.map(({ stone, color, textureUrl }) => (
                     <button
                       key={stone.name}
                       className={styles.material}
                       type="button"
                       aria-pressed={selectedStone?.kind === "stone" && selectedStone.name === stone.name}
-                      aria-label={`Usar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
+                      aria-label={`Usar ${stone.name.toLowerCase()}${stone.finish === "matte" ? " mate" : ""} · ${stone.diameterMm} mm`}
                       onClick={() => {
                         if (selectedStoneIndex !== null && selectedStone?.name !== stone.name) {
                           replaceStone(selectedStoneIndex, stone);
@@ -219,10 +235,10 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
                     >
                       <span
                         className={styles.swatch}
-                        style={demoStoneSwatch(stone.name, color)}
+                        style={{ backgroundColor: color, backgroundImage: `url("${import.meta.env.BASE_URL + textureUrl}")` }}
                         aria-hidden="true"
                       />
-                      <span>{stone.name}</span>
+                      <span>{stone.name}{stone.finish === "matte" ? " mate" : ""}</span>
                       <span className={styles.diameter}>{stone.diameterMm} mm</span>
                     </button>
                   ))}
@@ -266,7 +282,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
               </header>
               {studioOpen && (
                 <BraceletStudio pieces={pieces}
-                  stoneColors={demoStoneColors} stoneSurfaces={demoStoneSurfaces} />
+                  stoneColors={stoneColors} stoneSurfaces={stoneSurfaces} />
               )}
             </dialog>
           </div>

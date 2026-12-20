@@ -31,7 +31,7 @@ Las reglas confirmadas son obligatorias. Las decisiones pendientes no constituye
 | DR-006 | Exactamente una placa con logotipo por pulsera. | Todo diseño válido contiene una sola placa; no permitir eliminarla sin reemplazo ni duplicarla. |
 | DR-007 | Separadores metálicos entre cualquier par de piedras o alrededor de la placa. | Validar las posiciones respecto a los componentes vecinos, considerando el cierre circular. |
 | DR-008 | Agregar, eliminar, sustituir y reordenar piedras respetando la medida. | Una modificación no puede producir un diseño declarado válido si incumple las restricciones dimensionales. |
-| DR-009 | Acabado disponible según el material. | La demostración ofrece exclusivamente el acabado original de cada material, incluido Jade. Se rechazan acabados alternativos. |
+| DR-009 | Acabado disponible según el material. | Cada variante se ofrece con un solo acabado. Jade conserva su acabado original y el ágata negra de 10 mm se ofrece en mate. Se rechazan acabados alternativos. |
 | DR-010 | Patrones uniforme, alternado de dos materiales, alternado de tres materiales, simétrico y aleatorio. | Cada patrón cumple su definición y las demás reglas del dominio. |
 | DR-011 | Diseño predeterminado basado en la fotografía de la pulsera real. | La configuración inicial reproduce la referencia una vez confirmados sus componentes y dimensiones. |
 

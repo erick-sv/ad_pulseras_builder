@@ -1,16 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
-import { demoStoneByName, demoStoneMaterialsFor } from "../catalog/demoStoneCatalog";
+import { loadStoneCatalog, type StoneMaterial } from "../catalog/stoneCatalog";
 import type { Stone } from "../domain/replaceLogoPlate";
 import { isWristSizeCm, wristSizesCm, type WristSizeCm } from "../domain/wristSize";
-import { buildWristSizeReference } from "../domain/wristSizeReferences";
-import { findWristSizeEstimate } from "../domain/wristSizeEstimates";
+
+import { buildEstimatedBracelet, findWristSizeEstimate } from "../domain/wristSizeEstimates";
 import { BraceletDemo } from "./BraceletDemo";
 import styles from "./BraceletDemo.module.scss";
 
-function BraceletMeasurements({ store, onConfigured, verifiedFit }: {
+function BraceletMeasurements({ store, catalog, onConfigured, verifiedFit }: {
   readonly store: ReturnType<typeof createBraceletStore>;
+  readonly catalog: readonly StoneMaterial[];
   readonly onConfigured: () => void;
   readonly verifiedFit: boolean;
 }) {
@@ -27,7 +28,9 @@ function BraceletMeasurements({ store, onConfigured, verifiedFit }: {
     setDiameter(nextDiameter);
     if (nextSize === null || nextDiameter === null ||
       (nextSize === wristSizeCm && nextDiameter === stoneDiameterMm)) return;
-    loadEstimatedBracelet(demoStoneByName("Jade", nextDiameter), nextSize);
+    const initial = catalog.find(({ stone }) => stone.diameterMm === nextDiameter);
+    if (!initial) return;
+    loadEstimatedBracelet(initial.stone, nextSize);
     onConfigured();
   }
 
@@ -53,8 +56,8 @@ function BraceletMeasurements({ store, onConfigured, verifiedFit }: {
             if (value === 8 || value === 10) updateMeasurements(size, value);
           }}>
             <option value="" disabled>Selecciona un tamaño</option>
-            <option value="8">Piedra pequeña · 8 mm</option>
-            <option value="10">Piedra grande · 10 mm</option>
+            <option value="8" disabled={!catalog.some(({ stone }) => stone.diameterMm === 8)}>Piedra pequeña · 8 mm</option>
+            <option value="10" disabled={!catalog.some(({ stone }) => stone.diameterMm === 10)}>Piedra grande · 10 mm</option>
           </select>
         </div>
       </div>
@@ -69,21 +72,50 @@ function BraceletMeasurements({ store, onConfigured, verifiedFit }: {
   );
 }
 
-export function BraceletBuilder() {
+function ConfiguredBuilder({ catalog }: { readonly catalog: readonly StoneMaterial[] }) {
   const [store] = useState(() => createBraceletStore([]));
   const [previewPieces] = useState(() => {
-    const materials = [...demoStoneMaterialsFor(8)];
-    const palette = Array.from({ length: 3 }, () => {
+    const initial = catalog[0].stone;
+    const materials = catalog.filter(({ stone }) => stone.diameterMm === initial.diameterMm);
+    const palette = Array.from({ length: Math.min(3, materials.length) }, () => {
       const index = Math.floor(Math.random() * materials.length);
       return materials.splice(index, 1)[0].stone;
     });
-    const sample = buildWristSizeReference(15, palette[0]) ?? [];
+    const sample = buildEstimatedBracelet(15, initial) ?? [];
     let index = 0;
     return sample.map((piece) => piece.kind === "stone" ? palette[index++ % palette.length] : piece);
   });
 
   return (
-    <BraceletDemo braceletStore={store} previewPieces={previewPieces}
-      renderSizing={(onConfigured, verifiedFit) => <BraceletMeasurements store={store} onConfigured={onConfigured} verifiedFit={verifiedFit} />} />
+    <BraceletDemo braceletStore={store} catalog={catalog} catalogLabel="Materiales AD" previewPieces={previewPieces}
+      renderSizing={(onConfigured, verifiedFit) => <BraceletMeasurements store={store} catalog={catalog} onConfigured={onConfigured} verifiedFit={verifiedFit} />} />
+  );
+}
+
+export function BraceletBuilder() {
+  const [catalog, setCatalog] = useState<readonly StoneMaterial[]>();
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadStoneCatalog(controller.signal).then((materials) => {
+      if (!controller.signal.aborted) setCatalog(materials);
+    }).catch(() => {
+      if (!controller.signal.aborted) setError(true);
+    });
+    return () => controller.abort();
+  }, [attempt]);
+
+  if (catalog) return <ConfiguredBuilder catalog={catalog} />;
+  return (
+    <main className={styles.page}>
+      <h1>Configurador de pulseras</h1>
+      <p role="status">{error ? "No se pudo cargar el catálogo de materiales." : "Cargando materiales de AD…"}</p>
+      {error && <button type="button" className={styles.renderButton} onClick={() => {
+        setError(false);
+        setAttempt((current) => current + 1);
+      }}>Reintentar</button>}
+    </main>
   );
 }

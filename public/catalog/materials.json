@@ -1,0 +1,175 @@
+[
+  {
+    "name": "Ágata negra",
+    "diameterMm": 10,
+    "color": "#27262a",
+    "textureUrl": "assets/materials/agata-negra.webp",
+    "roughness": 0.85,
+    "finish": "matte"
+  },
+  {
+    "name": "Ágata amarilla",
+    "diameterMm": 10,
+    "color": "#d6b43c",
+    "textureUrl": "assets/materials/agata-amarilla.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Ágata azul",
+    "diameterMm": 10,
+    "color": "#3c63ab",
+    "textureUrl": "assets/materials/agata-azul.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Ágata blanca (Dragon Vein)",
+    "diameterMm": 10,
+    "color": "#e3ded6",
+    "textureUrl": "assets/materials/agata-blanca-dragon-vein.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Ágata rosa",
+    "diameterMm": 10,
+    "color": "#cd7a99",
+    "textureUrl": "assets/materials/agata-rosa.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Ágata verde",
+    "diameterMm": 10,
+    "color": "#4b8a5b",
+    "textureUrl": "assets/materials/agata-verde.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Ágata naranja (Dragon Vein)",
+    "diameterMm": 10,
+    "color": "#c86c34",
+    "textureUrl": "assets/materials/agata-naranja-dragon-vein.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Ágata amarillo miel",
+    "diameterMm": 10,
+    "color": "#b88829",
+    "textureUrl": "assets/materials/agata-amarillo-miel.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Ágata Mixed",
+    "diameterMm": 10,
+    "color": "#986c72",
+    "textureUrl": "assets/materials/agata-mixed.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Ágata café (Dragon Vein)",
+    "diameterMm": 10,
+    "color": "#785142",
+    "textureUrl": "assets/materials/agata-cafe-dragon-vein.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Jaspe dálmata",
+    "diameterMm": 10,
+    "color": "#c1aa8a",
+    "textureUrl": "assets/materials/jaspe-dalmata.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Cornalina",
+    "diameterMm": 10,
+    "color": "#ae4726",
+    "textureUrl": "assets/materials/cornalina.webp",
+    "roughness": 0.23,
+    "clearcoat": 0.42
+  },
+  {
+    "name": "Rodonita",
+    "diameterMm": 10,
+    "color": "#a95e73",
+    "textureUrl": "assets/materials/rodonita.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Hematita gris plateada",
+    "diameterMm": 10,
+    "color": "#777982",
+    "textureUrl": "assets/materials/hematita-gris-plateada.webp",
+    "roughness": 0.23,
+    "metalness": 0.72,
+    "clearcoat": 0.1
+  },
+  {
+    "name": "Hematita azul",
+    "diameterMm": 10,
+    "color": "#34497f",
+    "textureUrl": "assets/materials/hematita-azul.webp",
+    "roughness": 0.23,
+    "metalness": 0.72,
+    "clearcoat": 0.1
+  },
+  {
+    "name": "Hematita púrpura",
+    "diameterMm": 10,
+    "color": "#624779",
+    "textureUrl": "assets/materials/hematita-purpura.webp",
+    "roughness": 0.23,
+    "metalness": 0.72,
+    "clearcoat": 0.1
+  },
+  {
+    "name": "Obsidiana",
+    "diameterMm": 10,
+    "color": "#24252b",
+    "textureUrl": "assets/materials/obsidiana.webp",
+    "roughness": 0.17,
+    "clearcoat": 0.55
+  },
+  {
+    "name": "Piedra volcánica",
+    "diameterMm": 10,
+    "color": "#393735",
+    "textureUrl": "assets/materials/piedra-volcanica.webp",
+    "roughness": 0.88,
+    "bumpUrl": "assets/materials/piedra-volcanica-relieve.webp",
+    "clearcoat": 0
+  },
+  {
+    "name": "Aventurina verde oscuro",
+    "diameterMm": 10,
+    "color": "#34554a",
+    "textureUrl": "assets/materials/aventurina-verde-oscuro.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Aventurina verde claro",
+    "diameterMm": 10,
+    "color": "#8aab82",
+    "textureUrl": "assets/materials/aventurina-verde-claro.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Aventurina azul marino",
+    "diameterMm": 10,
+    "color": "#294263",
+    "textureUrl": "assets/materials/aventurina-azul-marino.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Aventurina café/naranja",
+    "diameterMm": 10,
+    "color": "#a5633e",
+    "textureUrl": "assets/materials/aventurina-cafe-naranja.webp",
+    "roughness": 0.3
+  },
+  {
+    "name": "Perlin Tourmaline",
+    "diameterMm": 10,
+    "color": "#775654",
+    "textureUrl": "assets/materials/perlin-tourmaline.webp",
+    "roughness": 0.23,
+    "clearcoat": 0.42
+  }
+]

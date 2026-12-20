@@ -4,6 +4,13 @@ import { editorTab } from "./fixtures/editor-tabs";
 
 test("prefills measured and estimated sizes and edits individual stones only in the catalog", async ({ page }) => {
   test.setTimeout(60_000);
+  await page.route("**/catalog/materials.json", (route) => route.fulfill({
+    json: [
+      { name: "Jade", diameterMm: 8, color: "#51635c", textureUrl: "assets/materials/agata-verde.webp", roughness: 0.26 },
+      { name: "Jaspe rojo", diameterMm: 8, color: "#a04b39", textureUrl: "assets/materials/cornalina.webp", roughness: 0.34 },
+      { name: "Jade", diameterMm: 10, color: "#51635c", textureUrl: "assets/materials/agata-verde.webp", roughness: 0.26 },
+    ],
+  }));
   await page.goto("/");
   const wrist = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
   const diameter = page.getByRole("combobox", { name: "Tamaño de piedra" });
@@ -129,4 +136,26 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await confirmation.getByRole("button", { name: "Volver al builder" }).click();
   await expect(buy).toBeFocused();
   await expect(summary).toContainText("Placa grande");
+});
+
+test("loads the AD catalog from data and offers only the listed 10 mm stones", async ({ page }) => {
+  const textureLoaded = page.waitForResponse((response) =>
+    response.ok() && response.url().endsWith("/assets/materials/agata-negra.webp"));
+  await page.goto("/");
+  await textureLoaded;
+  const diameter = page.getByRole("combobox", { name: "Tamaño de piedra" });
+  await expect(diameter.locator('option[value="8"]')).toBeDisabled();
+  await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
+  await diameter.selectOption("10");
+  const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
+  await pieces.getByRole("button", { name: "Ágata negra · 10 mm · Pieza 2", exact: true }).click();
+  const catalog = page.getByRole("group", { name: "Materiales AD" });
+  await expect(catalog.getByRole("button")).toHaveCount(23);
+  await expect(catalog.getByRole("button", { name: "Usar jade · 10 mm" })).toHaveCount(0);
+  await expect(catalog.getByRole("button", { name: "Usar perlin tourmaline · 10 mm", exact: true })).toBeEnabled();
+  await catalog.getByRole("button", { name: "Usar jaspe dálmata · 10 mm", exact: true }).click();
+  await editorTab(page, "Resumen").click();
+  const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  await expect(summary.getByText("Ágata negra · 10 mm · Mate · 19", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Jaspe dálmata · 10 mm · 1", { exact: true })).toBeVisible();
 });

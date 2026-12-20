@@ -20,7 +20,7 @@ test("renders nine textured demo stones and supports editing at both diameters",
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 900 });
   const loaded = [...newStones, ...stones].map(([, file]) => page.waitForResponse(
-    (response) => response.url().endsWith(`/assets/textures/${file}.webp`) && response.ok(),
+    (response) => response.url().endsWith(`/tests/e2e/fixtures/textures/${file}.webp`) && response.ok(),
   ));
   await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await Promise.all(loaded);
@@ -59,9 +59,9 @@ test("renders nine textured demo stones and supports editing at both diameters",
 });
 
 test("keeps the base-colored stone and working viewer if its texture fails", async ({ page }) => {
-  const texture = "**/assets/textures/amatista.webp";
+  const texture = "**/tests/e2e/fixtures/textures/amatista.webp";
   await page.route(texture, (route) => route.abort());
-  const failed = page.waitForEvent("requestfailed", (request) => request.url().endsWith("/assets/textures/amatista.webp"));
+  const failed = page.waitForEvent("requestfailed", (request) => request.url().endsWith("/tests/e2e/fixtures/textures/amatista.webp"));
   await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await failed;
   const canvas = page.locator("canvas");
@@ -74,7 +74,7 @@ test("keeps the base-colored stone and working viewer if its texture fails", asy
   const fallback = await canvas.screenshot();
 
   await page.unroute(texture);
-  const loaded = page.waitForResponse((response) => response.url().endsWith("/assets/textures/amatista.webp") && response.ok());
+  const loaded = page.waitForResponse((response) => response.url().endsWith("/tests/e2e/fixtures/textures/amatista.webp") && response.ok());
   await page.reload();
   await loaded;
   await select.click();

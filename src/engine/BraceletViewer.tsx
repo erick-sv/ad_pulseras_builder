@@ -1,13 +1,21 @@
 import { Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BackSide, MathUtils, PCFShadowMap, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, type DirectionalLight, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 
+interface StoneSurface {
+  readonly url: string;
+  readonly roughness: number;
+  readonly metalness?: number;
+  readonly clearcoat?: number;
+  readonly bumpUrl?: string;
+}
+
 interface BraceletDesign {
   readonly pieces: readonly BraceletPiece[];
-  readonly stoneSurfaces: Readonly<Record<string, { readonly url: string; readonly roughness: number }>>;
+  readonly stoneSurfaces: Readonly<Record<string, StoneSurface>>;
   readonly stoneColors: Readonly<Record<string, string>>;
 }
 
@@ -196,21 +204,37 @@ function BraceletScene({
   pieces, stoneColors, stoneSurfaces, selectedPieceIndex, onSelectPiece, studio = false, preview = false,
   background = displayBackground,
 }: BraceletSceneProps) {
-  const [textures, setTextures] = useState<Readonly<Record<string, Texture>>>({});
+  const textureScope = useMemo(() => ({ stoneSurfaces, studio }), [stoneSurfaces, studio]);
+  const [loaded, setLoaded] = useState<{
+    readonly scope: typeof textureScope;
+    readonly textures: Readonly<Record<string, Texture>>;
+  }>();
+  const textures = loaded?.scope === textureScope ? loaded.textures : {};
 
   useEffect(() => {
+    const { stoneSurfaces, studio } = textureScope;
     let active = true;
     const loader = new TextureLoader();
     const sources = Object.entries(stoneSurfaces).map(([name, surface]) => [name, surface.url] as const);
     sources.push(...plateTextures);
     if (studio) sources.push([studioLinen, studioLinenUrl]);
+    const bumpSources = Object.entries(stoneSurfaces).flatMap(([name, surface]) =>
+      surface.bumpUrl ? [[`bump:${name}`, surface.bumpUrl] as const] : []);
+    const bumpKeys = new Set<string>(bumpSources.map(([key]) => key));
+    sources.push(...bumpSources);
     const allocated = sources.map(([name, url]) =>
       loader.load(url, (texture) => {
         if (!active) return;
-        if (name !== smallPlateSilver) texture.colorSpace = SRGBColorSpace;
-        if (name in stoneSurfaces) texture.wrapS = RepeatWrapping;
+        if (name !== smallPlateSilver && !bumpKeys.has(name)) texture.colorSpace = SRGBColorSpace;
+        if (name in stoneSurfaces || bumpKeys.has(name)) texture.wrapS = RepeatWrapping;
         texture.anisotropy = 4;
-        setTextures((previous) => ({ ...previous, [name]: texture }));
+        setLoaded((previous) => ({
+          scope: textureScope,
+          textures: {
+            ...(previous?.scope === textureScope ? previous.textures : {}),
+            [name]: texture,
+          },
+        }));
       }, undefined, () => {
         // Keep rendering the base material when the asset cannot be decoded.
       }),
@@ -219,7 +243,7 @@ function BraceletScene({
       active = false;
       for (const texture of allocated) texture.dispose();
     };
-  }, [stoneSurfaces, studio]);
+  }, [textureScope]);
   const widths = pieces.map((piece) => piece.kind === "stone"
     ? 2 * stoneRadius * piece.diameterMm / 8
     : 0.95 * piece.dimensionsMm[0] / 12);
@@ -310,11 +334,13 @@ function BraceletScene({
         const selected = index === selectedPieceIndex;
         const map = textures[piece.name] ?? null;
         const matte = piece.finish === "matte";
-        const roughness = stoneSurfaces[piece.name]?.roughness ?? 0.42;
+        const surface = stoneSurfaces[piece.name];
+        const bumpMap = surface?.bumpUrl ? textures[`bump:${piece.name}`] ?? null : null;
+        const roughness = surface?.roughness ?? 0.42;
 
         return (
           <group key={index} position={position} scale={sceneScale * piece.diameterMm / 8}>
-            <mesh castShadow={studio} rotation={map ? [index * 0.61, index * 2.39996, 0] : undefined}
+            <mesh castShadow={studio} rotation={map || bumpMap ? [index * 0.61, index * 2.39996, 0] : undefined}
               onClick={onSelectPiece ? (event) => {
                 event.stopPropagation();
                 onSelectPiece(index);
@@ -322,11 +348,14 @@ function BraceletScene({
             >
               <sphereGeometry args={[stoneRadius, studio ? 48 : 32, studio ? 32 : 24]} />
               <meshPhysicalMaterial
-                key={map ? "textured" : "solid"}
+                key={`${Boolean(map)}:${Boolean(bumpMap)}`}
                 map={map}
                 color={map ? "#ffffff" : stoneColors[piece.name] ?? "#51635c"}
                 roughness={matte ? 0.85 : roughness}
-                clearcoat={matte ? 0 : 0.3}
+                metalness={surface?.metalness ?? 0}
+                bumpMap={bumpMap}
+                bumpScale={0.018}
+                clearcoat={matte ? 0 : surface?.clearcoat ?? 0.3}
                 clearcoatRoughness={roughness}
               />
             </mesh>
