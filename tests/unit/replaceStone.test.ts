@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LogoPlate, Stone } from "../../src/domain/replaceLogoPlate";
+import { hasCompatibleFinish, matteBlackAgateName } from "../../src/domain/stoneFinish";
 import { replaceStone } from "../../src/domain/replaceStone";
 
 const stone: Stone = { kind: "stone", name: "Green", diameterMm: 8 };
@@ -37,5 +38,12 @@ describe("replaceStone", () => {
     expect(replaceStone(pieces, 0, matteStone)).toEqual({ status: "incompatible-finish" });
     expect(pieces).toEqual([jade, plate, jade]);
     expect(jade).not.toHaveProperty("finish");
+  });
+
+  it("allows only the supplied matte finish for black agate at 10 mm", () => {
+    const agate: Stone = { kind: "stone", name: matteBlackAgateName, diameterMm: 10, finish: "matte" };
+    expect(hasCompatibleFinish(agate)).toBe(true);
+    expect(hasCompatibleFinish({ ...agate, diameterMm: 8 })).toBe(false);
+    expect(hasCompatibleFinish({ ...agate, finish: undefined })).toBe(false);
   });
 });

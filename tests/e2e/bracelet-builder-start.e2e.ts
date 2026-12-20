@@ -129,4 +129,17 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await confirmation.getByRole("button", { name: "Volver al builder" }).click();
   await expect(buy).toBeFocused();
   await expect(summary).toContainText("Placa grande");
+
+  await editorTab(page, "Catálogo").click();
+  const adCatalog = page.getByRole("group", { name: "Materiales AD · 10 mm" });
+  await expect(adCatalog.getByRole("button")).toHaveCount(23);
+  await expect(adCatalog.getByRole("button", { name: "Usar perlin tourmaline · 10 mm" })).toBeVisible();
+  await pieces.getByRole("button", { name: "Jade · 10 mm · Pieza 2", exact: true }).click();
+  await adCatalog.getByRole("button", { name: "Usar ágata negra mate · 10 mm", exact: true }).click();
+  await editorTab(page, "Resumen").click();
+  await expect(summary.getByText("Ágata negra · 10 mm · Mate · 1", { exact: true })).toBeVisible();
+
+  await editorTab(page, "Talla y diámetro").click();
+  await diameter.selectOption("8");
+  await expect(adCatalog).toHaveCount(0);
 });

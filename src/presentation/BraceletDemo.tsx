@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { getBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
+import { stoneCatalog10 } from "../catalog/stoneCatalog10";
 import { demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import type { createBraceletStore } from "../application/braceletStore";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
@@ -62,7 +63,11 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
   const selectedStone = plateSelected || selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
   const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
-  const materials = demoStoneMaterialsFor(stoneDiameterMm);
+  const demoMaterials = demoStoneMaterialsFor(stoneDiameterMm);
+  const materialGroups = [
+    ...(stoneDiameterMm === 10 ? [{ title: "Materiales AD · 10 mm", materials: stoneCatalog10, illustrative: true }] : []),
+    { title: "Catálogo de demostración", materials: demoMaterials },
+  ];
   const plateIndex = pieces.findIndex((piece) => piece.kind === "logo-plate");
   const activePlate = pieces[plateIndex];
   const selectedPieceIndex = plateSelected ? plateIndex : selectedStoneIndex;
@@ -200,34 +205,37 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
               <p role="status">{status === null ? "" : messages[status]}</p>
             </>}
             {!plateSelected && <>
-              <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
-                <legend>Catálogo de demostración</legend>
-                {selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
-                <div className={styles.materials}>
-                  {materials.map(({ stone, color }) => (
-                    <button
-                      key={stone.name}
-                      className={styles.material}
-                      type="button"
-                      aria-pressed={selectedStone?.kind === "stone" && selectedStone.name === stone.name}
-                      aria-label={`Usar ${stone.name.toLowerCase()} · ${stone.diameterMm} mm`}
-                      onClick={() => {
-                        if (selectedStoneIndex !== null && selectedStone?.name !== stone.name) {
-                          replaceStone(selectedStoneIndex, stone);
-                        }
-                      }}
-                    >
-                      <span
-                        className={styles.swatch}
-                        style={demoStoneSwatch(stone.name, color)}
-                        aria-hidden="true"
-                      />
-                      <span>{stone.name}</span>
-                      <span className={styles.diameter}>{stone.diameterMm} mm</span>
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
+              {selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
+              {materialGroups.map(({ title, materials, illustrative }) => (
+                <fieldset key={title} className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
+                  <legend>{title}</legend>
+                  {illustrative && <p>Colores de referencia.</p>}
+                  <div className={styles.materials}>
+                    {materials.map(({ stone, color }) => (
+                      <button
+                        key={stone.name}
+                        className={styles.material}
+                        type="button"
+                        aria-pressed={selectedStone?.kind === "stone" && selectedStone.name === stone.name}
+                        aria-label={`Usar ${stone.name.toLowerCase()}${stone.finish === "matte" ? " mate" : ""} · ${stone.diameterMm} mm`}
+                        onClick={() => {
+                          if (selectedStoneIndex !== null && selectedStone?.name !== stone.name) {
+                            replaceStone(selectedStoneIndex, stone);
+                          }
+                        }}
+                      >
+                        <span
+                          className={styles.swatch}
+                          style={demoStoneSwatch(stone.name, color)}
+                          aria-hidden="true"
+                        />
+                        <span>{stone.name}{stone.finish === "matte" ? " mate" : ""}</span>
+                        <span className={styles.diameter}>{stone.diameterMm} mm</span>
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
               <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
             </>}
           </div>

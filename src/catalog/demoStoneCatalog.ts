@@ -1,4 +1,5 @@
 import type { Stone } from "../domain/replaceLogoPlate";
+import { stoneCatalog10 } from "./stoneCatalog10";
 
 interface DemoStoneMaterial {
   readonly stone: Stone;
@@ -22,7 +23,7 @@ export const demoStoneCatalog = [
 ] as const satisfies DemoCatalog;
 
 export const demoStoneColors = Object.fromEntries(
-  demoStoneCatalog.map(({ stone, color }) => [stone.name, color]),
+  [...demoStoneCatalog, ...stoneCatalog10].map(({ stone, color }) => [stone.name, color]),
 );
 
 export const demoStoneSurfaces = Object.fromEntries(

@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 0.2.1
+
+- Primera tanda del catálogo AD de 10 mm, con 23 variantes procedentes de las dos listas del propietario. Consulta [Materiales AD](MATERIALS.md).
+- El ágata negra de 10 mm se muestra en mate. Los colores de las nuevas variantes sirven como referencia visual.
+
 ## 0.2.0
 
 - El configurador AD abre con una pulsera animada y genera un diseño al elegir una talla y un diámetro disponibles.

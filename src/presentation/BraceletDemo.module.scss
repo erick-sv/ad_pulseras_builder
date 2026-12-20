@@ -41,6 +41,10 @@
   border: 0;
 }
 
+.catalog + .catalog {
+  margin-block-start: 1rem;
+}
+
 .catalog legend {
   padding: 0;
   font-size: 1.25rem;
