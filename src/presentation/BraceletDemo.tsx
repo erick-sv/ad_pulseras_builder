@@ -212,7 +212,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 {id === "sizing" && wristSizeCm !== null ? (
                   <>
                     <span className={styles.fullTabLabel}>{label}</span>
-                    <span className={styles.compactTabLabel}>{wristSizeCm} cm · {stoneDiameterMm} mm <small>Cambiar</small></span>
+                    <span className={styles.compactTabLabel}>{wristSizeCm} cm · {stoneDiameterMm} mm</span>
                   </>
                 ) : label}
               </button>
@@ -225,7 +225,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             hidden={visibleTab !== "catalog"}
             tabIndex={selectedPieceIndex === null ? 0 : undefined}
           >
-            {unverifiedFit && <p>Ajuste pendiente de verificar para esta configuración.</p>}
+            {unverifiedFit && <p className={styles.fitNotice}>Ajuste pendiente de verificar.</p>}
             {plateSelected && <>
               <fieldset>
                 <legend>Reemplazar placa con logotipo</legend>
@@ -253,7 +253,6 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
               {selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
               <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
                 <legend>{catalogLabel}</legend>
-                {previewPieces && <p>Apariencia de referencia.</p>}
                 <div className={styles.materials}>
                   {materials.map(({ stone, color, textureUrl }) => (
                     <button

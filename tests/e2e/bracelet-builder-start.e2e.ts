@@ -59,7 +59,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(measurements.getByRole("status")).toContainText("Ajuste pendiente de verificar");
   await expect(measurements.getByRole("status")).not.toContainText("El diseño actual coincide");
   await editorTab(page, "Catálogo").click();
-  await expect(page.getByText("Ajuste pendiente de verificar para esta configuración.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toBeVisible();
 
   await editorTab(page, "Resumen").click();
   const downloaded = page.waitForEvent("download");
@@ -81,7 +81,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await editorTab(page, "Talla y diámetro").click();
   await wrist.selectOption("20");
   await expect(editorTab(page, "Catálogo")).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("Ajuste pendiente de verificar para esta configuración.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toBeVisible();
   await expect(pieces.getByRole("listitem")).toHaveCount(28);
   await expect(jasper).toHaveCount(0);
 

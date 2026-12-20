@@ -8,10 +8,14 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   await page.goto("/");
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
   await page.getByRole("combobox", { name: "Tamaño de piedra" }).selectOption("10");
-  await expect(editorTab(page, "Talla y diámetro")).toContainText("20 cm · 10 mm");
+  const sizeTab = editorTab(page, "Talla y diámetro");
+  await expect(sizeTab.getByText("20 cm · 10 mm", { exact: true })).toBeVisible();
+  expect((await sizeTab.boundingBox())!.height).toBe(44);
+  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toBeVisible();
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   await pieces.getByRole("button", { name: "Ágata negra · 10 mm · Pieza 2", exact: true }).click();
   const materials = page.getByRole("group", { name: "Materiales AD" });
+  await expect(page.getByText("Apariencia de referencia.", { exact: true })).toHaveCount(0);
   const material = materials.getByRole("button", { name: "Usar ágata rosa · 10 mm" });
   const box = (await material.boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(44);
