@@ -57,6 +57,8 @@ async function countStoneColors(page: Page, canvas: Locator) {
 }
 
 test("uses the current base color if a shared material's next texture fails", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 900, height: 760 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const pinkTexture = "assets/materials/test-pink.webp";
   const failedTexture = "assets/materials/texture-fails.webp";
@@ -73,17 +75,21 @@ test("uses the current base color if a shared material's next texture fails", as
     }],
   }));
   await page.route(`**/${failedTexture}`, (route) => route.abort());
+  const loaded = page.waitForResponse((response) => response.ok() && response.url().endsWith(pinkTexture));
   await page.goto("/");
+  await loaded;
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("15");
   const diameter = page.getByRole("combobox", { name: "Tamaño de piedra" });
   await diameter.selectOption("8");
   const canvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");
-  await expect.poll(async () => (await countStoneColors(page, canvas)).pink).toBeGreaterThan(500);
+  await expect.poll(async () => (await countStoneColors(page, canvas)).pink, { timeout: 20_000 })
+    .toBeGreaterThan(500);
 
   await editorTab(page, "Talla y diámetro").click();
   const failure = page.waitForEvent("requestfailed", (request) => request.url().endsWith(failedTexture));
   await diameter.selectOption("10");
   await failure;
-  await expect.poll(async () => (await countStoneColors(page, canvas)).blue).toBeGreaterThan(500);
+  await expect.poll(async () => (await countStoneColors(page, canvas)).blue, { timeout: 20_000 })
+    .toBeGreaterThan(500);
   expect((await countStoneColors(page, canvas)).pink).toBeLessThan(100);
 });

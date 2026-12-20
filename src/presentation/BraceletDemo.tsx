@@ -78,16 +78,18 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   }
   const preview = wristSizeCm === null ? previewPieces : undefined;
   const previewStone = preview?.find((piece) => piece.kind === "stone");
-  const displayedMaterials = previewStone ? catalog.filter(({ stone }) => stone.diameterMm === previewStone.diameterMm) : materials;
+  const displayedDiameter = previewStone?.diameterMm ?? stoneDiameterMm;
+  const displayedMaterials = displayedDiameter === stoneDiameterMm
+    ? materials : catalog.filter(({ stone }) => stone.diameterMm === displayedDiameter);
   const stoneColors = Object.fromEntries(displayedMaterials.map(({ stone, color }) => [stone.name, color]));
   const stoneSurfaces = useMemo(() => Object.fromEntries(
-    catalog.filter(({ stone }) => stone.diameterMm === (previewStone?.diameterMm ?? stoneDiameterMm))
+    catalog.filter(({ stone }) => stone.diameterMm === displayedDiameter)
       .map(({ stone, textureUrl, roughness, metalness, clearcoat, bumpUrl }) => [stone.name, {
         url: import.meta.env.BASE_URL + textureUrl,
         roughness, metalness, clearcoat,
         bumpUrl: bumpUrl && import.meta.env.BASE_URL + bumpUrl,
       }]),
-  ), [catalog, previewStone?.diameterMm, stoneDiameterMm]);
+  ), [catalog, displayedDiameter]);
   const verifiedFit = wristSizeCm !== null &&
     matchesComfortableWristReference(pieces, wristSizeCm, stoneDiameterMm);
   const unverifiedFit = previewPieces && wristSizeCm !== null && !verifiedFit;
