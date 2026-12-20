@@ -157,7 +157,7 @@
   {
     "name": "Perlin Tourmaline",
     "diameterMm": 10,
-    "color": "#52545a",
+    "color": "#775654",
     "textureUrl": "assets/materials/perlin-tourmaline.webp",
     "roughness": 0.3
   }

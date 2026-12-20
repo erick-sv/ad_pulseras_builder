@@ -12,11 +12,13 @@ La lista procede de las dos fotografías enviadas por el propietario para la ver
 | Obsidiana | Obsidiana |
 | Piedra volcánica | Piedra volcánica |
 | Aventurina | Verde oscuro, verde claro, azul marino y café/naranja |
-| Perlin Tourmaline | Nombre confirmado por el propietario. Especie mineral y apariencia de la pieza pendientes de verificar con el proveedor |
+| Perlin Tourmaline | Turmalina natural multicolor en pieza redonda, según la ficha comercial compartida por el propietario |
 
 ## Perlin Tourmaline
 
-El propietario confirmó el nombre de catálogo **Perlin Tourmaline** para la pieza de 10 mm. La búsqueda del nombre exacto no aportó una ficha gemológica o comercial verificable. El GIA describe la turmalina como un grupo con varias especies y colores; una textura oscura no permite identificar la especie de esta pieza. El archivo visual actual es una recreación provisional hasta contar con una muestra o ficha de proveedor. [GIA · Tourmaline Description](https://www.gia.edu/tourmaline-description)
+El propietario identificó **Perlin Tourmaline** como una hebra comercial de piezas redondas de turmalina natural multicolor para joyería. Para **10 mm**, las fichas de Amazon compartidas indican **24 piezas por hebra** y una **perforación aproximada de 1.4 mm**. Estos datos describen la presentación del proveedor. La cantidad de piezas por pulsera se calcula con la tabla de tallas del builder. [Amazon Bélgica](https://www.amazon.com.be/-/en/Perlin-Tourmaline-Precious-Necklace-Bracelet/dp/B07HCHB8VW) · [Amazon EE. UU.](https://www.amazon.com/-/he/Perlin-Tourmaline-Set/dp/B07HCJC97T)
+
+La textura del visor es una recreación multicolor. Las otras presentaciones indicadas son 4 mm (50 piezas, orificio de 0.9 mm), 6 mm (40 piezas, orificio de 1 mm) y 8 mm (30 piezas, orificio de 1.1 mm). Son datos de referencia del proveedor; el catálogo de AD mantiene esta variante en 10 mm.
 
 ## Edición del catálogo
 
