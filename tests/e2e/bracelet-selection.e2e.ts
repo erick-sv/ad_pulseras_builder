@@ -92,16 +92,16 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
   const canvas = page.locator("canvas");
   const orientation = "data-camera-orientation";
 
-  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000", { timeout: 15_000 });
+  await expect(canvas).toHaveAttribute(orientation, "16.000,65.000", { timeout: 15_000 });
   await expect(first).toHaveAttribute("aria-pressed", "false");
   await expect(third).toHaveAttribute("aria-pressed", "false");
-  await expect.poll(() => isStoneHighlighted(page, canvas, 0, 28)).toBe(false);
-  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 28)).toBe(false);
+  await expect.poll(() => isStoneHighlighted(page, canvas, 0, 16)).toBe(false);
+  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 16)).toBe(false);
 
-  const { x, y } = await stoneProjection(canvas, 0, 28);
+  const { x, y } = await stoneProjection(canvas, 0, 16);
   await canvas.click({ position: { x, y } });
   await expect(first).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(() => isStoneHighlighted(page, canvas, 0, 28)).toBe(true);
+  await expect.poll(() => isStoneHighlighted(page, canvas, 0, 16)).toBe(true);
 
   await first.focus();
   await page.keyboard.press("Tab");
@@ -111,15 +111,15 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
   await page.keyboard.press("Enter");
   await expect(third).toHaveAttribute("aria-pressed", "true");
   await expect(first).toHaveAttribute("aria-pressed", "false");
-  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 28)).toBe(true);
-  await expect.poll(() => isStoneHighlighted(page, canvas, 0, 28)).toBe(false);
+  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 16)).toBe(true);
+  await expect.poll(() => isStoneHighlighted(page, canvas, 0, 16)).toBe(false);
 
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
-  await expect(canvas).toHaveAttribute(orientation, "118.000,65.000", { timeout: 10_000 });
+  await expect(canvas).toHaveAttribute(orientation, "42.000,65.000", { timeout: 10_000 });
   await expect(third).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 118)).toBe(true);
+  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 42)).toBe(true);
 
-  const platePoint = await stoneProjection(canvas, 1, 118);
+  const platePoint = await stoneProjection(canvas, 1, 42);
   await canvas.click({ position: { x: platePoint.x, y: platePoint.y } });
   await expect(pieces.getByRole("button", { name: "Placa chica", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Usar placa grande" }).click();
@@ -129,8 +129,8 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
   await third.click();
   await expect(third).toHaveAttribute("aria-pressed", "true");
   await expect(first).toHaveAttribute("aria-pressed", "false");
-  await expect(canvas).toHaveAttribute(orientation, "118.000,65.000");
-  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 118)).toBe(true);
+  await expect(canvas).toHaveAttribute(orientation, "42.000,65.000");
+  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 42)).toBe(true);
 });
 
 test("changes the selected stone material without moving the camera or other pieces", async ({ page }) => {
@@ -150,16 +150,16 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(terracotta.locator('[aria-hidden="true"]')).toHaveCSS("background-color", "rgb(160, 75, 57)");
   await expect(green).toBeDisabled();
   await expect(terracotta).toBeDisabled();
-  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
+  await expect(canvas).toHaveAttribute(orientation, "16.000,65.000");
   await editorTab(page, "Catálogo").click();
   await pieces.getByRole("button", { name: /Pieza 3/ }).click();
   await editorTab(page, "Catálogo").click();
   await expect(green).toHaveAttribute("aria-pressed", "true");
   await expect(terracotta).toHaveAttribute("aria-pressed", "false");
   await expect(terracotta).toBeEnabled();
-  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 28)).toBe(true);
+  await expect.poll(() => isStoneHighlighted(page, canvas, 2, 16)).toBe(true);
   // The center sample measures the material independently of the gold outline.
-  await expect.poll(async () => (await sampleStone(page, canvas, 2, 28)).redMinusGreen)
+  await expect.poll(async () => (await sampleStone(page, canvas, 2, 16)).redMinusGreen)
     .toBeLessThan(0);
 
   await expect(green).toHaveCSS("border-top-color", "rgb(198, 166, 107)");
@@ -184,15 +184,15 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(pieces.getByRole("listitem")).toHaveCount(3);
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa chica");
   await expect(pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1" })).toBeVisible();
-  await expect(canvas).toHaveAttribute(orientation, "28.000,65.000");
+  await expect(canvas).toHaveAttribute(orientation, "16.000,65.000");
   await expect.poll(async () => {
-    const sample = await sampleStone(page, canvas, 2, 28);
+    const sample = await sampleStone(page, canvas, 2, 16);
     return {
       goldOutline: sample.highlighted,
       warmMaterial: sample.redMinusGreen > 0,
       goldPixelsInCenter: sample.centerGold,
     };
   }).toEqual({ goldOutline: true, warmMaterial: true, goldPixelsInCenter: 0 });
-  await expect.poll(async () => (await sampleStone(page, canvas, 0, 28)).redMinusGreen)
+  await expect.poll(async () => (await sampleStone(page, canvas, 0, 16)).redMinusGreen)
     .toBeLessThan(0);
 });

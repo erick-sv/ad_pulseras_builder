@@ -18,17 +18,23 @@ interface BraceletViewerProps extends BraceletDesign {
 }
 
 const radius = 2.1;
+const stoneRadius = 0.37;
+const displayStandRadius = 2.9;
+const displayStandDepth = 0.26;
+const studioLinen = "studio-linen";
+const studioLinenUrl = import.meta.env.BASE_URL + "assets/studio/linen.webp";
 const displayBackground = "#ececea";
+const darkDisplayBackground = "#49515b";
 const verticalFov = 48;
 const minDistance = 4;
 const maxDistance = 13;
 // A sphere enclosing the cord, the largest plate and the selection outline.
 const framingRadius = radius + 0.55;
 
-function framingDistance(aspect: number) {
+function framingDistance(aspect: number, subjectRadius = framingRadius) {
   const verticalHalfFov = MathUtils.degToRad(verticalFov / 2);
   const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * aspect);
-  return 1.06 * framingRadius / Math.sin(Math.min(verticalHalfFov, horizontalHalfFov));
+  return 1.06 * subjectRadius / Math.sin(Math.min(verticalHalfFov, horizontalHalfFov));
 }
 
 const initialDistance = framingDistance(1);
@@ -43,12 +49,13 @@ function angledView(label: string, azimuth: number, polar: number) {
 }
 
 const views = [
-  angledView("Frente", 28, 65),
-  angledView("Atrás", 208, 65),
-  angledView("Izquierda", -62, 65),
-  angledView("Derecha", 118, 65),
-  angledView("Arriba", 28, 32),
-  angledView("Abajo", 28, 148),
+  // Keep all presets oblique to the bracelet's XY plane so the ring stays visible.
+  angledView("Frente", 16, 65),
+  angledView("Atrás", -164, 65),
+  angledView("Izquierda", -42, 65),
+  angledView("Derecha", 42, 65),
+  angledView("Arriba", 12, 38),
+  angledView("Abajo", 12, 142),
 ] as const;
 
 const initialView = views[0];
@@ -166,6 +173,7 @@ interface BraceletSceneProps extends BraceletDesign {
   readonly onSelectPiece?: (index: number) => void;
   readonly studio?: boolean;
   readonly preview?: boolean;
+  readonly background?: string;
 }
 
 const stoneReflections = (
@@ -175,13 +183,18 @@ const stoneReflections = (
   </Environment>
 );
 
-const plateEngravings = [
+const smallPlateBackMark = "small-plate-back";
+const smallPlateSilver = "small-plate-silver";
+const plateTextures = [
   [logoPlates.chica.name, import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg"],
   [logoPlates.grande.name, import.meta.env.BASE_URL + "assets/brand/ad-monogram.svg"],
+  [smallPlateBackMark, import.meta.env.BASE_URL + "assets/brand/small-plate-back.svg"],
+  [smallPlateSilver, import.meta.env.BASE_URL + "assets/brand/small-plate-silver.webp"],
 ] as const;
 
 function BraceletScene({
   pieces, stoneColors, stoneSurfaces, selectedPieceIndex, onSelectPiece, studio = false, preview = false,
+  background = displayBackground,
 }: BraceletSceneProps) {
   const [textures, setTextures] = useState<Readonly<Record<string, Texture>>>({});
 
@@ -189,10 +202,12 @@ function BraceletScene({
     let active = true;
     const loader = new TextureLoader();
     const sources = Object.entries(stoneSurfaces).map(([name, surface]) => [name, surface.url] as const);
-    const allocated = [...sources, ...plateEngravings].map(([name, url]) =>
+    sources.push(...plateTextures);
+    if (studio) sources.push([studioLinen, studioLinenUrl]);
+    const allocated = sources.map(([name, url]) =>
       loader.load(url, (texture) => {
         if (!active) return;
-        texture.colorSpace = SRGBColorSpace;
+        if (name !== smallPlateSilver) texture.colorSpace = SRGBColorSpace;
         if (name in stoneSurfaces) texture.wrapS = RepeatWrapping;
         texture.anisotropy = 4;
         setTextures((previous) => ({ ...previous, [name]: texture }));
@@ -204,24 +219,32 @@ function BraceletScene({
       active = false;
       for (const texture of allocated) texture.dispose();
     };
-  }, [stoneSurfaces]);
+  }, [stoneSurfaces, studio]);
   const widths = pieces.map((piece) => piece.kind === "stone"
-    ? 0.74 * piece.diameterMm / 8
+    ? 2 * stoneRadius * piece.diameterMm / 8
     : 0.95 * piece.dimensionsMm[0] / 12);
   const totalWidth = widths.reduce((sum, width) => sum + width, 0);
-  const sceneScale = totalWidth > 0 ? Math.min(1, 0.92 * 2 * Math.PI * radius / totalWidth) : 1;
+  const isFullBracelet = pieces.length > 3;
+  // Fill the whole circumference so adjacent stones meet instead of leaving gaps.
+  const sceneScale = isFullBracelet ? 2 * Math.PI * radius / totalWidth : 1;
+  const studioSurfaceZ = studio
+    ? -Math.max(0.06, ...pieces.map((piece) => piece.kind === "stone"
+      ? stoneRadius * sceneScale * piece.diameterMm / 8
+      : 0.095 * sceneScale * piece.dimensionsMm[2] / 2))
+    : 0;
   let occupiedWidth = 0;
 
   return (
     <>
       {stoneReflections}
-      {studio ? <StudioLighting /> : (
+      {studio ? <StudioSet surfaceZ={studioSurfaceZ} linen={textures[studioLinen] ?? null} /> : (
         <>
-          <color attach="background" args={[displayBackground]} />
+          <color attach="background" args={[background]} />
           <hemisphereLight args={["#f4f7ff", "#77706a", 0.85]} />
           {!preview && <>
             <directionalLight position={[-3, 4, 6]} intensity={2.15} />
             <directionalLight position={[4, -2, 3]} intensity={0.65} />
+            <directionalLight position={[2, 3, -5]} intensity={1.05} />
           </>}
         </>
       )}
@@ -231,8 +254,7 @@ function BraceletScene({
       </mesh>
       {pieces.map((piece, index) => {
         const width = widths[index];
-        // Use proportional arc spacing for loaded samples. Keep the original demo framing.
-        const fraction = pieces.length <= 3 ? index / pieces.length : (occupiedWidth + width / 2) / totalWidth;
+        const fraction = isFullBracelet ? (occupiedWidth + width / 2) / totalWidth : index / pieces.length;
         const angle = Math.PI / 2 - 2 * Math.PI * fraction;
         occupiedWidth += width;
         const position: [number, number, number] = [
@@ -245,6 +267,10 @@ function BraceletScene({
           const [length, width, height] = piece.dimensionsMm;
           const engraving = textures[piece.name];
           const markAspect = piece.name === logoPlates.grande.name ? 512 / 244 : 192 / 144;
+          const isSmallPlate = piece.name === logoPlates.chica.name;
+          const backEngraving = isSmallPlate ? textures[smallPlateBackMark] : undefined;
+          const silverGrain = isSmallPlate ? textures[smallPlateSilver] : undefined;
+          const markRotation = isSmallPlate ? Math.PI : 0;
           const markHeight = 0.43;
           const markWidth = markHeight * markAspect * (width / 8) / (length / 12);
           return (
@@ -255,18 +281,26 @@ function BraceletScene({
                 onSelectPiece(index);
               } : undefined}>
 
-              <RoundedBox args={[0.95, 0.58, 0.19]} radius={0.045} smoothness={2} castShadow={studio}>
-                <meshStandardMaterial color="#d4d8dc" metalness={0.86} roughness={0.3} />
+              <RoundedBox args={[0.95, isSmallPlate ? 0.66 : 0.58, 0.19]} radius={0.045} smoothness={2} castShadow={studio}>
+                <meshStandardMaterial key={silverGrain ? "grain" : "plain"}
+                  color="#d4d8dc" metalness={0.86} roughness={isSmallPlate ? 0.36 : 0.3}
+                  bumpMap={silverGrain} bumpScale={0.008} />
               </RoundedBox>
               {index === selectedPieceIndex && (
-                <RoundedBox args={[1.02, 0.65, 0.23]} radius={0.055} smoothness={2}>
+                <RoundedBox args={[1.02, isSmallPlate ? 0.73 : 0.65, 0.23]} radius={0.055} smoothness={2}>
                   <meshBasicMaterial color="#E3C48C" side={BackSide} toneMapped={false} />
                 </RoundedBox>
               )}
               {engraving && (
-                <mesh position={[0, 0, 0.097]}>
+                <mesh position={[0, 0, 0.097]} rotation={[0, 0, markRotation]}>
                   <planeGeometry args={[markWidth, markHeight]} />
                   <meshStandardMaterial map={engraving} transparent alphaTest={0.15} depthWrite={false} roughness={0.65} />
+                </mesh>
+              )}
+              {backEngraving && (
+                <mesh position={[0, 0, -0.097]} rotation={[Math.PI, 0, 0]}>
+                  <planeGeometry args={[markHeight * (280 / 228) * (width / 8) / (length / 12), markHeight]} />
+                  <meshStandardMaterial map={backEngraving} transparent alphaTest={0.15} depthWrite={false} roughness={0.65} />
                 </mesh>
               )}
             </group>
@@ -286,7 +320,7 @@ function BraceletScene({
                 onSelectPiece(index);
               } : undefined}
             >
-              <sphereGeometry args={[0.37, studio ? 48 : 32, studio ? 32 : 24]} />
+              <sphereGeometry args={[stoneRadius, studio ? 48 : 32, studio ? 32 : 24]} />
               <meshPhysicalMaterial
                 key={map ? "textured" : "solid"}
                 map={map}
@@ -309,20 +343,31 @@ function BraceletScene({
   );
 }
 
-function StudioLighting() {
+function StudioSet({ surfaceZ, linen }: { readonly surfaceZ: number; readonly linen: Texture | null }) {
   return (
     <>
-      <color attach="background" args={[displayBackground]} />
-      <hemisphereLight args={["#f5f7ff", "#887a69", 1.0]} />
-      <directionalLight position={[-3, 4, 7]} intensity={1.9} castShadow
-        shadow-mapSize={[1024, 1024]} shadow-radius={4} shadow-intensity={0.65} shadow-normalBias={0.02}
+      <color attach="background" args={["#bdb8b1"]} />
+      <hemisphereLight args={["#fff9ef", "#7c7368", 0.9]} />
+      <directionalLight position={[-3, 2, 8]} intensity={1.65} castShadow
+        shadow-mapSize={[1024, 1024]} shadow-radius={7} shadow-intensity={0.48} shadow-normalBias={0.02}
         shadow-camera-left={-4} shadow-camera-right={4}
         shadow-camera-top={4} shadow-camera-bottom={-4}
       />
       <directionalLight position={[4, -2, 3]} intensity={0.55} color="#eef3ff" />
-      <mesh receiveShadow position={[0, 0, -0.48]}>
-        <planeGeometry args={[200, 200]} />
-        <shadowMaterial opacity={0.28} />
+      <pointLight position={[-3, 4, 4]} intensity={26} color="#fff0dc" />
+      <mesh castShadow receiveShadow
+        position={[0, 0, surfaceZ - displayStandDepth / 2]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[displayStandRadius - 0.06, displayStandRadius, displayStandDepth, 96]} />
+        <meshStandardMaterial attach="material-0" color="#9b8c79" roughness={1} />
+        <meshStandardMaterial key={linen ? "textured" : "solid"} attach="material-1"
+          color={linen ? "#eee2cf" : "#c5b7a3"}
+          map={linen} roughness={1} />
+        <meshStandardMaterial attach="material-2" color="#9b8c79" roughness={1} />
+      </mesh>
+      <mesh receiveShadow position={[0, 0, surfaceZ - displayStandDepth - 0.002]}>
+        <planeGeometry args={[20, 20]} />
+        <meshStandardMaterial key={linen ? "textured" : "solid"}
+          color={linen ? "#a09b94" : "#8d8680"} map={linen} roughness={1} />
       </mesh>
     </>
   );
@@ -332,9 +377,9 @@ function StudioCamera() {
   const { camera, size, invalidate } = useThree();
   useLayoutEffect(() => {
     if (size.width <= 0 || size.height <= 0) return;
-    const distance = framingDistance(size.width / size.height);
-    camera.position.set(0.21, -0.62, 0.76).setLength(distance);
-    camera.lookAt(0, 0, 0);
+    const distance = framingDistance(size.width / size.height, displayStandRadius);
+    camera.position.set(0.18, -0.57, 0.81).setLength(distance);
+    camera.lookAt(0, 0, -0.3);
     invalidate();
   }, [camera, size.width, size.height, invalidate]);
   return null;
@@ -358,6 +403,7 @@ export function BraceletStudio(props: BraceletDesign) {
 
 export function BraceletViewer({ preview = false, ...props }: BraceletViewerProps) {
   const [view, setView] = useState<PresetView>(initialView);
+  const [darkBackground, setDarkBackground] = useState(true);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false,
   );
@@ -365,28 +411,38 @@ export function BraceletViewer({ preview = false, ...props }: BraceletViewerProp
   return (
     <section aria-labelledby="bracelet-viewer">
       <h2 id="bracelet-viewer">Visor 3D</h2>
-      <p>{preview ? "Pulsera de ejemplo" : "Selecciona una cuenta o la placa en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
+      <p>{preview ? "Pulsera de ejemplo" : "Selecciona una pieza en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
       <div className={preview ? styles.previewLayout : styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
             <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop="demand" fallback={unavailable}>
-              <BraceletScene {...props} preview={preview} />
+              <BraceletScene {...props} preview={preview}
+                background={darkBackground ? darkDisplayBackground : displayBackground} />
               <ViewCamera view={view} preview={preview} rotating={preview && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
           </ViewerErrorBoundary>
         </div>
-        {!preview && <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
-          {views.map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              aria-pressed={view === preset}
-              onClick={() => setView(preset)}
-            >
-              {preset.label}
+        {!preview && (
+          <div className={styles.controls}>
+            <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
+              {views.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  aria-pressed={view === preset}
+                  onClick={() => setView(preset)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+            <button className={styles.backgroundControl} type="button" role="switch"
+              aria-checked={darkBackground} onClick={() => setDarkBackground((current) => !current)}>
+              Fondo gris
+              <span className={styles.switchTrack} aria-hidden="true" />
             </button>
-          ))}
-        </div>}
+          </div>
+        )}
       </div>
     </section>
   );

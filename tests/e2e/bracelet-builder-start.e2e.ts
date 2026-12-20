@@ -1,7 +1,8 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
 
-test("prefills confirmed measurements and edits individual stones only in the catalog", async ({ page }) => {
+test("prefills measured and estimated sizes and edits individual stones only in the catalog", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/");
   const wrist = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
@@ -22,10 +23,6 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await page.emulateMedia({ reducedMotion: "reduce" });
   await wrist.selectOption("15");
   await expect(canvas).toBeVisible();
-  await diameter.selectOption("10");
-  await expect(page.getByRole("status")).toHaveText("Esta combinación todavía no está disponible.");
-  await expect(canvas).toBeVisible();
-
   const previewCanvas = await canvas.elementHandle();
   await diameter.selectOption("8");
   await expect(canvas).toBeVisible();
@@ -44,11 +41,42 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await expect(pieces.getByRole("listitem")).toHaveCount(22);
   await expect(pieces.getByRole("listitem").first()).toHaveText("Placa chica");
 
+  const measurements = page.getByRole("tabpanel", { name: "Talla y diámetro" });
+  await editorTab(page, "Talla y diámetro").click();
+  await expect(measurements.getByRole("status")).toContainText("El diseño actual coincide");
+  await editorTab(page, "Catálogo").click();
+  await pieces.getByRole("button", { name: "Placa chica", exact: true }).click();
+  await page.getByRole("button", { name: "Usar placa grande" }).click();
+  await editorTab(page, "Talla y diámetro").click();
+  await expect(measurements.getByRole("status")).toContainText("Configuración inicial: 21 piezas de 8 mm y placa chica.");
+  await expect(measurements.getByRole("status")).toContainText("Ajuste pendiente de verificar");
+  await expect(measurements.getByRole("status")).not.toContainText("El diseño actual coincide");
+  await editorTab(page, "Catálogo").click();
+  await expect(page.getByText("Ajuste pendiente de verificar para esta configuración.", { exact: true })).toBeVisible();
+
+  await editorTab(page, "Resumen").click();
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Descargar JSON" }).click();
+  const download = await downloaded;
+  expect(download.suggestedFilename()).toBe("pulsera-ad.json");
+  expect(JSON.parse(await readFile(await download.path(), "utf8"))).toEqual({
+    schemaVersion: 1,
+    wristSizeCm: 15,
+    pieces: [
+      { position: 1, kind: "logo-plate", name: "Placa grande", material: "Plata", dimensionsMm: [17, 7, 6] },
+      { position: 2, kind: "stone", material: "Jaspe rojo", diameterMm: 8, finish: "original" },
+      ...Array.from({ length: 20 }, (_, index) => ({
+        position: index + 3, kind: "stone", material: "Jade", diameterMm: 8, finish: "original",
+      })),
+    ],
+  });
+
   await editorTab(page, "Talla y diámetro").click();
   await wrist.selectOption("20");
-  await expect(page.getByText(/Tu pulsera sigue en 15 cm con piedras de 8 mm/)).toBeVisible();
-  await editorTab(page, "Catálogo").click();
-  await expect(jasper).toHaveAttribute("aria-pressed", "true");
+  await expect(editorTab(page, "Catálogo")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Ajuste pendiente de verificar para esta configuración.", { exact: true })).toBeVisible();
+  await expect(pieces.getByRole("listitem")).toHaveCount(28);
+  await expect(jasper).toHaveCount(0);
 
   await editorTab(page, "Talla y diámetro").click();
   await diameter.selectOption("10");
@@ -56,7 +84,7 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await editorTab(page, "Resumen").click();
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   await expect(summary.getByText("20 cm", { exact: true })).toBeVisible();
-  await expect(summary.getByText("Jade · 10 mm · 19", { exact: true })).toBeVisible();
+  await expect(summary.getByText("Jade · 10 mm · 20", { exact: true })).toBeVisible();
   await expect(summary).toContainText("Placa chica");
   await expect(summary.getByText("$3,500 MXN", { exact: true })).toHaveCount(2);
   await expect(summary.getByText("Cargo por placa grande")).toHaveCount(0);
@@ -67,7 +95,7 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await expect(summary).not.toContainText("Jaspe rojo");
   await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("button", { pressed: true })).toHaveCount(0);
-  await expect(pieces.getByRole("listitem")).toHaveCount(20);
+  await expect(pieces.getByRole("listitem")).toHaveCount(21);
   await pieces.getByRole("button", { name: "Placa chica", exact: true }).click();
   const plates = page.getByRole("group", { name: "Reemplazar placa con logotipo" });
   await expect(plates.getByText(/aumenta el precio en \$500 MXN/)).toBeVisible();
@@ -77,4 +105,28 @@ test("prefills confirmed measurements and edits individual stones only in the ca
   await editorTab(page, "Resumen").click();
   await expect(summary.getByText("+$500 MXN", { exact: true })).toBeVisible();
   await expect(summary.getByText("$4,000 MXN", { exact: true })).toBeVisible();
+
+  const buy = page.getByRole("button", { name: "Comprar", exact: true });
+  await buy.click();
+  const checkout = page.getByRole("region", { name: "Compra de demostración" });
+  await expect(checkout.getByText("$4,000 MXN", { exact: true })).toBeVisible();
+  await expect(checkout.getByRole("textbox", { name: "Número de tarjeta" })).toBeDisabled();
+  await checkout.getByRole("button", { name: "Volver al resumen" }).click();
+  await expect(buy).toBeFocused();
+
+  await buy.click();
+  await checkout.getByRole("button", { name: "Confirmar compra de prueba" }).click();
+  const confirmation = page.getByRole("region", { name: "Gracias por su compra" });
+  await expect(confirmation.getByRole("heading", { name: "Gracias por su compra" })).toBeFocused();
+  await expect(confirmation.getByText(/^AD-DEMO-[0-9A-F]{8}$/)).toBeVisible();
+  await expect(confirmation.getByText("$4,000 MXN", { exact: true })).toBeVisible();
+  await expect(confirmation.getByRole("heading", { name: "Garantía de por vida" })).toBeVisible();
+  await expect(confirmation.getByText(/Las condiciones y el canal de atención se confirmarán/)).toBeVisible();
+  await expect(confirmation.getByText(/No se realizó ningún cargo/)).toBeVisible();
+  await expect(confirmation.getByText("AD Jewelry Store", { exact: true })).toBeVisible();
+  await expect(confirmation.getByText("Fecha de compra simulada", { exact: true })).toBeVisible();
+  await expect(confirmation.locator("time")).toHaveAttribute("datetime", "2027-01-15");
+  await confirmation.getByRole("button", { name: "Volver al builder" }).click();
+  await expect(buy).toBeFocused();
+  await expect(summary).toContainText("Placa grande");
 });

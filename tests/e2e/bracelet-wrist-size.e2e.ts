@@ -46,7 +46,7 @@ test("replaces either sample plate by keyboard without changing its stones or vi
   const rows = list.getByRole("listitem", { includeHidden: true });
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   const canvas = page.locator("canvas");
-  const orientation = "118.000,65.000";
+  const orientation = "42.000,65.000";
 
   await list.getByRole("button", { name: "Placa chica", exact: true }).click();
   await expect(small).toHaveAttribute("aria-pressed", "true");

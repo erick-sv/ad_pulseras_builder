@@ -31,7 +31,7 @@ function SampleControls() {
         <p id="wrist-fit-status">Ajuste de fabricación pendiente de verificación.</p>
         <p role="status">
           {wristReference && (
-            <>Muestra física: {wristReference.stoneCount} cuentas de {wristReference.stoneDiameterMm} mm y una placa {wristReference.plate}.</>
+            <>Muestra física: {wristReference.stoneCount} piezas de {wristReference.stoneDiameterMm} mm y una placa {wristReference.plate}.</>
           )}
           {!wristReference && wristSizeCm !== null && "Sin muestra física registrada para esta talla."}
         </p>

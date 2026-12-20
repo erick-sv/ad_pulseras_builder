@@ -1,16 +1,18 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
-import { largePlateSurcharge } from "../domain/braceletPrice";
+import { getBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
 import { demoStoneColors, demoStoneMaterialsFor, demoStoneSurfaces, demoStoneSwatch } from "../catalog/demoStoneCatalog";
 import type { createBraceletStore } from "../application/braceletStore";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
-import { supportsMatteFinish } from "../domain/stoneFinish";
+import { matchesComfortableWristReference } from "../domain/wristSizeReferences";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
+import { BraceletCheckout } from "./BraceletCheckout";
 import { BraceletPieceList } from "./BraceletPieceList";
 import { BraceletSummary, formatPesos } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
 
 const plates = Object.values(logoPlates);
+const brandName = "AD Bracalet Builder";
 const brandMark = import.meta.env.BASE_URL + "assets/brand/ad-monogram.svg";
 
 const editorTabs = [
@@ -24,10 +26,10 @@ const incompatibleFinishMessage = "El acabado no está disponible para ese mater
 type EditorTab = (typeof editorTabs)[number][0];
 
 const stoneMessages = {
-  replaced: "Cuenta actualizada.",
+  replaced: "",
   "incompatible-finish": incompatibleFinishMessage,
-  "invalid-stone": "Selecciona una cuenta de la pulsera.",
-  "different-diameter": "El material de demostración debe conservar el diámetro de la cuenta.",
+  "invalid-stone": "Selecciona una pieza.",
+  "different-diameter": "El material de demostración debe conservar el diámetro de la pieza.",
 };
 
 const messages = {
@@ -40,8 +42,10 @@ const messages = {
 export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
   readonly braceletStore: ReturnType<typeof createBraceletStore>;
   readonly previewPieces?: readonly BraceletPiece[];
-  readonly renderSizing: (onConfigured: () => void) => ReactNode;
+  readonly renderSizing: (onConfigured: () => void, verifiedFit: boolean) => ReactNode;
 }) {
+  const purchaseButton = useRef<HTMLButtonElement>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const renderDialog = useRef<HTMLDialogElement>(null);
   const renderButton = useRef<HTMLButtonElement>(null);
   const catalogTab = useRef<HTMLButtonElement>(null);
@@ -71,23 +75,45 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
     setActiveTab("catalog");
   }
   const preview = wristSizeCm === null ? previewPieces : undefined;
+  const verifiedFit = wristSizeCm !== null &&
+    matchesComfortableWristReference(pieces, wristSizeCm, stoneDiameterMm);
+  const unverifiedFit = previewPieces && wristSizeCm !== null && !verifiedFit;
   const visibleTab = preview ? "sizing" : activeTab;
+  const configuration = wristSizeCm === null ? undefined : {
+    schemaVersion: 1,
+    wristSizeCm,
+    pieces: pieces.map((piece, index) => piece.kind === "stone"
+      ? { position: index + 1, kind: piece.kind, material: piece.name, diameterMm: piece.diameterMm,
+        finish: piece.finish ?? "original" }
+      : { position: index + 1, kind: piece.kind, name: piece.name, material: "Plata",
+        dimensionsMm: piece.dimensionsMm }),
+  };
+  const configurationUrl = configuration && visibleTab === "summary"
+    ? `data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(configuration, null, 2) + "\n")}`
+    : undefined;
 
   return (
     <main className={styles.page}>
       {previewPieces && (
         <div className={styles.brandIntro} aria-hidden="true">
-          <img src={brandMark} alt="" width="144" height="69" />
+          <div className={styles.introBrand}>
+            <img src={brandMark} alt="" width="144" height="69" />
+            <span>{brandName}</span>
+          </div>
         </div>
       )}
       <header className={styles.header}>
         <div className={styles.brandHeading}>
-          <img src={brandMark} alt="AD" width="56" height="27" />
-          <h1>Configurador de pulseras</h1>
+          <div className={styles.headerMark}>
+            <img src={brandMark} alt="AD" width="56" height="27" />
+          </div>
+          <div>
+            <h1>Configurador de pulseras</h1>
+            <p>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
+          </div>
         </div>
-        <p>Pulsera de demostración. Talla y viabilidad de fabricación sin verificar.</p>
       </header>
-      <div className={styles.workspace}>
+      <div className={styles.workspace} hidden={checkoutOpen}>
         <div className={styles.viewer}>
           <BraceletViewer
             pieces={preview ?? pieces}
@@ -140,6 +166,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
             hidden={visibleTab !== "catalog"}
             tabIndex={selectedPieceIndex === null ? 0 : undefined}
           >
+            {unverifiedFit && <p>Ajuste pendiente de verificar para esta configuración.</p>}
             <section aria-labelledby="bracelet-pieces">
               <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
               <BraceletPieceList
@@ -175,7 +202,7 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
             {!plateSelected && <>
               <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
                 <legend>Catálogo de demostración</legend>
-                {selectedStone?.kind !== "stone" && <p>Selecciona una cuenta o la placa para cambiarla.</p>}
+                {selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
                 <div className={styles.materials}>
                   {materials.map(({ stone, color }) => (
                     <button
@@ -201,22 +228,6 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
                   ))}
                 </div>
               </fieldset>
-              {selectedStoneIndex !== null && selectedStone?.kind === "stone" &&
-                supportsMatteFinish(selectedStone.name) && (
-                  <label className={styles.stoneFinish}>
-                    Acabado de la cuenta
-                    <select
-                      value={selectedStone.finish ?? "standard"}
-                      onChange={(event) => replaceStone(selectedStoneIndex, {
-                        ...selectedStone,
-                        finish: event.currentTarget.value === "matte" ? "matte" : undefined,
-                      })}
-                    >
-                      <option value="standard">Actual</option>
-                      <option value="matte">Mate</option>
-                    </select>
-                  </label>
-                )}
               <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
             </>}
           </div>
@@ -226,16 +237,24 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
               setPlateSelected(false);
               setActiveTab("catalog");
               requestAnimationFrame(() => catalogTab.current?.focus());
-            })}
+            }, verifiedFit)}
           </div>
           <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={visibleTab !== "summary"} tabIndex={0}>
             <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
             <div className={styles.summaryActions}>
-              <button className={styles.renderButton} type="button" disabled title="La compra aún no está disponible">Comprar</button>
+              <button className={styles.renderButton} ref={purchaseButton} type="button"
+                disabled={wristSizeCm === null || pieces.length === 0} onClick={() => setCheckoutOpen(true)}>
+                Comprar
+              </button>
               <button className={styles.renderButton} ref={renderButton} type="button" aria-haspopup="dialog" onClick={() => {
                 renderDialog.current?.showModal();
                 setStudioOpen(true);
               }}>Ver render</button>
+              {configurationUrl && (
+                <a className={styles.downloadConfiguration} href={configurationUrl} download="pulsera-ad.json">
+                  Descargar JSON
+                </a>
+              )}
             </div>
             <dialog className={styles.renderDialog} ref={renderDialog} aria-labelledby="studio-heading" onClose={() => {
               setStudioOpen(false);
@@ -253,6 +272,12 @@ export function BraceletDemo({ braceletStore, previewPieces, renderSizing }: {
           </div>
         </section>
       </div>
+      {checkoutOpen && (
+        <BraceletCheckout subtotal={getBraceletPrice(pieces).subtotal} onBack={() => {
+          setCheckoutOpen(false);
+          requestAnimationFrame(() => purchaseButton.current?.focus());
+        }} />
+      )}
     </main>
   );
 }

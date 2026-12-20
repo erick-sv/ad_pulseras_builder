@@ -2,9 +2,9 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { editorTab } from "./fixtures/editor-tabs";
 
 const views = [
-  ["Frente", "28.000,65.000"], ["Atrás", "-152.000,65.000"],
-  ["Izquierda", "-62.000,65.000"], ["Derecha", "118.000,65.000"],
-  ["Arriba", "28.000,32.000"], ["Abajo", "28.000,148.000"],
+  ["Frente", "16.000,65.000"], ["Atrás", "-164.000,65.000"],
+  ["Izquierda", "-42.000,65.000"], ["Derecha", "42.000,65.000"],
+  ["Arriba", "12.000,38.000"], ["Abajo", "12.000,142.000"],
 ] as const;
 
 async function renderedBounds(page: Page, canvas: Locator) {

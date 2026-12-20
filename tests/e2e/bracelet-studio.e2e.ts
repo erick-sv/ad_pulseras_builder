@@ -44,7 +44,7 @@ for (const viewport of [
     const before = await sequence.getByRole("listitem").allTextContents();
 
     const editorCanvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");
-    const orientation = "118.000,65.000";
+    const orientation = "42.000,65.000";
     await page.getByRole("button", { name: "Derecha", exact: true }).click();
     await expect(editorCanvas).toHaveAttribute("data-camera-orientation", orientation, { timeout: 15_000 });
     const initialDistance = await editorCanvas.getAttribute("data-camera-distance");
