@@ -14,7 +14,8 @@
   min-width: 0;
 }
 
-.controls {
+.controls,
+.viewPanel {
   display: grid;
   align-content: center;
   gap: 0.75rem;
@@ -89,27 +90,61 @@
   }
 }
 
+.viewsToggle {
+  display: none;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  border: 1px solid #65563c;
+  border-radius: 0.5rem;
+  background: #1c1c1c;
+  color: #f5f5f5;
+  font: inherit;
+  cursor: pointer;
+}
+
+.viewsToggle:focus-visible,
 .views button:focus-visible,
 .backgroundControl:focus-visible {
   outline: 2px solid #f5f5f5;
   outline-offset: 2px;
 }
 
-@media (width < 768px) {
+@media (width < 1200px) {
   .layout {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
   }
 
   .canvas {
-    height: clamp(15rem, 62vw, 23rem);
+    height: clamp(13.5rem, 54vw, 23rem);
+  }
+
+  .controls {
+    position: absolute;
+    top: 0.375rem;
+    right: 0.375rem;
+    z-index: 1;
+    justify-items: end;
+    gap: 0.375rem;
+  }
+
+  .viewsToggle {
+    display: block;
+  }
+
+  .viewPanel {
+    padding: 0.5rem;
+    border: 1px solid #65563c;
+    border-radius: 0.5rem;
+    background: #292929;
+
+    &[data-open="false"] {
+      display: none;
+    }
   }
 
   .views {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .backgroundControl {
-    justify-self: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

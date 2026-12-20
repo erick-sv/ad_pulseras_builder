@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { chooseBraceletView } from "./fixtures/view-controls";
 import { editorTab } from "./fixtures/editor-tabs";
 
 const views = [
@@ -45,7 +46,6 @@ for (const width of [1280, 900, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
     const canvas = page.locator("canvas");
-    const controls = page.getByRole("group", { name: "Ángulos de la pulsera" });
 
     for (const size of [null, "15", "20"]) {
       if (size !== null) {
@@ -54,7 +54,7 @@ for (const width of [1280, 900, 320]) {
         await page.getByRole("button", { name: "Cargar muestra" }).click();
       }
       for (const [name, orientation] of views) {
-        await controls.getByRole("button", { name, exact: true }).click();
+        await chooseBraceletView(page, name);
         await expect(canvas).toHaveAttribute("data-camera-orientation", orientation, { timeout: 15_000 });
         const { count, inset } = await renderedBounds(page, canvas);
         expect(count, `${size ?? "initial"} · ${name}: rendered bracelet pixels`).toBeGreaterThan(1_000);
@@ -68,7 +68,7 @@ for (const width of [1280, 900, 320]) {
       await page.mouse.wheel(0, -120);
     }
     await expect(canvas).toHaveAttribute("data-camera-distance", "4.0000");
-    await controls.getByRole("button", { name: "Frente", exact: true }).click();
+    await chooseBraceletView(page, "Frente");
     await expect(canvas).toHaveAttribute("data-camera-orientation", views[0][1], { timeout: 15_000 });
     await expect(canvas).toHaveAttribute("data-camera-distance", "4.0000");
   });

@@ -163,7 +163,8 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
         </button>
       </header>
       <p className={styles.cartStatus} role="status">{cartMessage}</p>
-      <div className={styles.workspace} hidden={screen !== "builder"}>
+      <div className={`${styles.workspace} ${visibleTab === "catalog" ? styles.catalogWorkspace : ""}`}
+        hidden={screen !== "builder"}>
         <div className={styles.viewer}>
           <BraceletViewer
             active={screen === "builder" && !studioOpen}
@@ -186,6 +187,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 role="tab"
                 id={`editor-tab-${id}`}
                 aria-controls={`editor-panel-${id}`}
+                aria-label={label}
                 aria-selected={visibleTab === id}
                 tabIndex={visibleTab === id ? 0 : -1}
                 disabled={Boolean(preview) && id !== "sizing"}
@@ -207,7 +209,12 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                   event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
                 }}
               >
-                {label}
+                {id === "sizing" && wristSizeCm !== null ? (
+                  <>
+                    <span className={styles.fullTabLabel}>{label}</span>
+                    <span className={styles.compactTabLabel}>{wristSizeCm} cm · {stoneDiameterMm} mm <small>Cambiar</small></span>
+                  </>
+                ) : label}
               </button>
             ))}
           </div>
@@ -219,15 +226,6 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             tabIndex={selectedPieceIndex === null ? 0 : undefined}
           >
             {unverifiedFit && <p>Ajuste pendiente de verificar para esta configuración.</p>}
-            <section aria-labelledby="bracelet-pieces">
-              <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
-              <BraceletPieceList
-                pieces={pieces}
-                stoneColors={stoneColors}
-                selectedPieceIndex={selectedPieceIndex}
-                onSelectPiece={selectPiece}
-              />
-            </section>
             {plateSelected && <>
               <fieldset>
                 <legend>Reemplazar placa con logotipo</legend>
@@ -275,7 +273,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                         style={{ backgroundColor: color, backgroundImage: `url("${import.meta.env.BASE_URL + textureUrl}")` }}
                         aria-hidden="true"
                       />
-                      <span>{stone.name}{stone.finish === "matte" ? " mate" : ""}</span>
+                      <span className={styles.materialName}>{stone.name}{stone.finish === "matte" ? " mate" : ""}</span>
                       <span className={styles.diameter}>{stone.diameterMm} mm</span>
                     </button>
                   ))}
@@ -283,6 +281,17 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
               </fieldset>
               <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
             </>}
+            <section aria-labelledby="bracelet-pieces">
+              <details className={styles.pieceDetails} open>
+                <summary id="bracelet-pieces">Piezas de la pulsera</summary>
+              <BraceletPieceList
+                pieces={pieces}
+                stoneColors={stoneColors}
+                selectedPieceIndex={selectedPieceIndex}
+                onSelectPiece={selectPiece}
+              />
+              </details>
+            </section>
           </div>
           <div role="tabpanel" id="editor-panel-sizing"
             aria-labelledby="editor-tab-sizing" hidden={visibleTab !== "sizing"}>

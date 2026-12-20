@@ -468,6 +468,13 @@ export function BraceletViewer({ preview = false, active = true, captureRef, ...
   useImperativeHandle(captureRef, () => () =>
     active && root.current ? captureThumbnail(root.current) : undefined, [active]);
   const [view, setView] = useState<PresetView>(initialView);
+  const [viewsOpen, setViewsOpen] = useState(false);
+  const viewsButton = useRef<HTMLButtonElement>(null);
+
+  function closeViews() {
+    setViewsOpen(false);
+    viewsButton.current?.focus();
+  }
   const [darkBackground, setDarkBackground] = useState(true);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false,
@@ -489,14 +496,27 @@ export function BraceletViewer({ preview = false, active = true, captureRef, ...
           </ViewerErrorBoundary>
         </div>
         {!preview && (
-          <div className={styles.controls}>
-            <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
+          <div className={styles.controls} onKeyDown={(event) => {
+            if (event.key === "Escape" && viewsOpen) {
+              event.stopPropagation();
+              closeViews();
+            }
+          }}>
+            <button className={styles.viewsToggle} ref={viewsButton} type="button" aria-expanded={viewsOpen}
+              aria-controls="bracelet-view-controls" onClick={() => setViewsOpen((open) => !open)}>
+              Vistas · {view.label}
+            </button>
+            <div className={styles.viewPanel} id="bracelet-view-controls" data-open={viewsOpen}>
+              <div className={styles.views} role="group" aria-label="Ángulos de la pulsera">
               {views.map((preset) => (
                 <button
                   key={preset.label}
                   type="button"
                   aria-pressed={view === preset}
-                  onClick={() => setView(preset)}
+                  onClick={() => {
+                    setView(preset);
+                    if (viewsOpen) closeViews();
+                  }}
                 >
                   {preset.label}
                 </button>
@@ -507,6 +527,7 @@ export function BraceletViewer({ preview = false, active = true, captureRef, ...
               Fondo gris
               <span className={styles.switchTrack} aria-hidden="true" />
             </button>
+            </div>
           </div>
         )}
       </div>
