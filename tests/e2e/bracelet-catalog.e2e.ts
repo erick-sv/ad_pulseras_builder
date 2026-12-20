@@ -58,9 +58,14 @@ async function countStoneColors(page: Page, canvas: Locator) {
 
 test("uses the current base color if a shared material's next texture fails", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  const pinkTexture = "assets/materials/test-pink.webp";
   const failedTexture = "assets/materials/texture-fails.webp";
+  await page.route(`**/${pinkTexture}`, (route) => route.fulfill({
+    contentType: "image/svg+xml",
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="#f03e70"/></svg>',
+  }));
   await page.route("**/catalog/materials.json", (route) => route.fulfill({
-    json: [eightMillimeterStone, {
+    json: [{ ...eightMillimeterStone, textureUrl: pinkTexture }, {
       ...eightMillimeterStone,
       diameterMm: 10,
       color: "#2054c0",
