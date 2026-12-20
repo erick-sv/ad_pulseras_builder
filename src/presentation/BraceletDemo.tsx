@@ -55,6 +55,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const [screen, setScreen] = useState<"builder" | "cart" | "checkout">("builder");
   const [checkoutSubtotal, setCheckoutSubtotal] = useState(0);
   const [cartMessage, setCartMessage] = useState("");
+  const [cartAdditions, setCartAdditions] = useState(0);
   const cartQuantity = items.reduce((total, item) => total + item.quantity, 0);
   const cartSubtotal = items.reduce((total, item) => total + item.quantity * getBraceletPrice(item.pieces).subtotal, 0);
 
@@ -140,16 +141,8 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           </div>
         </div>
       )}
-      <header className={styles.header}>
-        <div className={styles.brandHeading}>
-          <div className={styles.headerMark}>
-            <img src={brandMark} alt="AD" width="56" height="27" />
-          </div>
-          <div>
-            <h1>Configurador de pulseras</h1>
-            <p>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
-          </div>
-        </div>
+      <header className={styles.topBar}>
+        <img className={styles.topBarMark} src={brandMark} alt="AD" width="44" height="21" />
         <button className={styles.cartToggle} type="button" ref={cartButton}
           aria-label={`Carrito, ${cartQuantity} ${cartQuantity === 1 ? "artículo" : "artículos"}`}
           aria-current={screen === "cart" ? "page" : undefined} onClick={() => setScreen("cart")}>
@@ -159,9 +152,14 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             <circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" />
           </svg>
           <span>Carrito</span>
-          <span className={styles.cartBadge} aria-hidden="true">{cartQuantity}</span>
+          <span key={cartAdditions} className={styles.cartBadge}
+            data-added={cartAdditions > 0 ? "" : undefined} aria-hidden="true">{cartQuantity}</span>
         </button>
       </header>
+      <div className={styles.header}>
+        <h1>Configurador de pulseras</h1>
+        <p>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
+      </div>
       <p className={styles.cartStatus} role="status">{cartMessage}</p>
       <div className={`${styles.workspace} ${visibleTab === "catalog" ? styles.catalogWorkspace : ""}`}
         hidden={screen !== "builder"}>
@@ -305,7 +303,9 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             <div className={styles.summaryActions}>
               <button className={styles.renderButton} ref={addButton} type="button"
                 disabled={wristSizeCm === null || pieces.length === 0} onClick={() => {
-                  if (wristSizeCm !== null) updateCart(addBracelet(items, wristSizeCm, pieces, () => captureThumbnail.current?.()), "Pulsera agregada al carrito.");
+                  if (wristSizeCm === null) return;
+                  updateCart(addBracelet(items, wristSizeCm, pieces, () => captureThumbnail.current?.()), "Pulsera agregada al carrito.");
+                  setCartAdditions((count) => count + 1);
                 }}>
                 Agregar al carrito
               </button>

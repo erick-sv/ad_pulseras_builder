@@ -46,6 +46,7 @@ Desktop, mobile y tablet tienen igual prioridad. Distribución adaptativa, contr
 - Tablet horizontal de 768 a 1199 px: visor a la izquierda del catálogo. En escritorio amplio se mantiene el visor superior.
 - En pantallas compactas, las fichas de material tienen muestra circular y un área táctil mínima de 44 px. Los ángulos y el fondo aparecen en Vistas sobre el visor. Después de elegir las medidas, la pestaña de talla muestra la combinación actual y permite volver a cambiarla.
 - En pantallas compactas, las pestañas mantienen un área táctil mínima de 44 px. El catálogo muestra un aviso breve cuando el ajuste está pendiente y presenta el encabezado de materiales directamente encima de las fichas.
+- La barra superior permanece visible al desplazarse. Muestra el monograma AD y el contador del carrito, que pulsa al agregar una pulsera si el usuario permite movimiento.
 - Las pestañas se distribuyen según el ancho disponible. Cambiar de pestaña conserva el diseño, la selección, el historial y la cámara.
 
 ## DS-009 — Breakpoints
