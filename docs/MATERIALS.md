@@ -12,7 +12,11 @@ La lista procede de las dos fotografías enviadas por el propietario para la ver
 | Obsidiana | Obsidiana |
 | Piedra volcánica | Piedra volcánica |
 | Aventurina | Verde oscuro, verde claro, azul marino y café/naranja |
-| Perlin Tourmaline | Transcripción provisional de la lista. Escritura comercial pendiente de confirmar |
+| Perlin Tourmaline | Nombre confirmado por el propietario. Especie mineral y apariencia de la pieza pendientes de verificar con el proveedor |
+
+## Perlin Tourmaline
+
+El propietario confirmó el nombre de catálogo **Perlin Tourmaline** para la pieza de 10 mm. La búsqueda del nombre exacto no aportó una ficha gemológica o comercial verificable. El GIA describe la turmalina como un grupo con varias especies y colores; una textura oscura no permite identificar la especie de esta pieza. El archivo visual actual es una recreación provisional hasta contar con una muestra o ficha de proveedor. [GIA · Tourmaline Description](https://www.gia.edu/tourmaline-description)
 
 ## Edición del catálogo
 
