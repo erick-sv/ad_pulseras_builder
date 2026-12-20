@@ -6,7 +6,7 @@ export function BraceletCheckout({ subtotal, onBack, onReturnToBuilder, onComple
   readonly subtotal: number;
   readonly onBack: () => void;
   readonly onReturnToBuilder: () => void;
-  readonly onComplete: () => void;
+  readonly onComplete: () => boolean;
 }) {
   const [code, setCode] = useState<string>();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -49,10 +49,9 @@ export function BraceletCheckout({ subtotal, onBack, onReturnToBuilder, onComple
           <p>Formulario de ejemplo. Los datos son ficticios y esta prueba no genera ningún cargo.</p>
           <form onSubmit={(event) => {
             event.preventDefault();
-            if (code) return;
+            if (code || !onComplete()) return;
             const reference = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0");
             setCode(`AD-DEMO-${reference.toUpperCase()}`);
-            onComplete();
           }}>
             <fieldset className={styles.mockPayment} disabled>
               <legend>Datos de tarjeta de ejemplo</legend>

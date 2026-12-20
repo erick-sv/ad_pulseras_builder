@@ -140,7 +140,27 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(cart.getByRole("heading", { name: "Carrito" })).toBeFocused();
 
   await buy.click();
-  await checkout.getByRole("button", { name: "Confirmar compra de prueba" }).click();
+  const confirm = checkout.getByRole("button", { name: "Confirmar compra de prueba" });
+  const restoreRemoveItem = await page.evaluateHandle(() => {
+    const original = Storage.prototype.removeItem;
+    Storage.prototype.removeItem = function (key) {
+      if (this === localStorage && key === "ad-bracelet-cart-v1") {
+        throw new DOMException("Storage unavailable", "SecurityError");
+      }
+      original.call(this, key);
+    };
+    return () => { Storage.prototype.removeItem = original; };
+  });
+  const savedCart = await page.evaluate(() => localStorage.getItem("ad-bracelet-cart-v1"));
+  expect(savedCart).not.toBeNull();
+  await confirm.click();
+  await expect(page.getByText("No se pudo vaciar el carrito guardado. Inténtalo de nuevo.")).toBeVisible();
+  await expect(confirm).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Gracias por su compra" })).toHaveCount(0);
+  await expect(cartToggle).toHaveAccessibleName("Carrito, 2 artículos");
+  expect(await page.evaluate(() => localStorage.getItem("ad-bracelet-cart-v1"))).toBe(savedCart);
+  await restoreRemoveItem.evaluate((restore) => restore());
+  await confirm.click();
   const confirmation = page.getByRole("region", { name: "Gracias por su compra" });
   await expect(confirmation.getByRole("heading", { name: "Gracias por su compra" })).toBeFocused();
   await expect(confirmation.getByText(/^AD-DEMO-[0-9A-F]{8}$/)).toBeVisible();

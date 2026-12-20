@@ -64,11 +64,17 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const cartSubtotal = items.reduce((total, item) => total + item.quantity * getBraceletPrice(item.pieces).subtotal, 0);
 
   function updateCart(nextItems: readonly CartItem[], message = "") {
+    const saved = saveBraceletCart(nextItems);
+    if (!saved && nextItems.length === 0) {
+      setCartMessage("No se pudo vaciar el carrito guardado. Inténtalo de nuevo.");
+      return false;
+    }
     if (countCartUnits(nextItems) > cartQuantity) {
       setCartAdditions((count) => count + 1);
     }
     setItems(nextItems);
-    setCartMessage(saveBraceletCart(nextItems) ? message : "El carrito se actualizó en esta página, pero el navegador no pudo guardarlo.");
+    setCartMessage(saved ? message : "El carrito se actualizó en esta página, pero el navegador no pudo guardarlo.");
+    return saved;
   }
 
   function returnToBuilder() {

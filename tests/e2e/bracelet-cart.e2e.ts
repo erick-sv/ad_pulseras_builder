@@ -92,3 +92,42 @@ test("keeps the cart visible and animates each addition with motion enabled", as
   await expect(cart).toHaveAccessibleName("Carrito, 3 artículos");
   await expect(cart.getByText("3", { exact: true })).toHaveCSS("animation-name", "none");
 });
+
+test("does not save a thumbnail while a texture used by the design is loading", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let releaseTexture!: () => void;
+  const textureGate = new Promise<void>((resolve) => { releaseTexture = resolve; });
+  const pattern = "**/assets/materials/agata-negra.webp";
+  await page.route(pattern, async (route) => {
+    await textureGate;
+    await route.continue();
+  });
+
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("15");
+    await page.getByRole("combobox", { name: "Tamaño de piedra" }).selectOption("10");
+    await expect(page.getByRole("region", { name: "Visor 3D" }).locator("canvas"))
+      .toHaveAttribute("data-camera-orientation");
+    await editorTab(page, "Resumen").click();
+    const add = page.getByRole("button", { name: "Agregar al carrito", exact: true });
+    const readCart = () => page.evaluate(() => JSON.parse(localStorage.getItem("ad-bracelet-cart-v1") ?? "[]"));
+    await add.click();
+    const firstCart = await readCart();
+    expect(firstCart).toHaveLength(1);
+    expect(firstCart[0]).toMatchObject({ quantity: 1 });
+    expect(firstCart[0]).not.toHaveProperty("thumbnail");
+
+    const loaded = page.waitForResponse((response) => response.ok() && response.url().endsWith("/agata-negra.webp"));
+    releaseTexture();
+    await loaded;
+    await expect.poll(async () => {
+      await add.click();
+      return (await readCart())[0].thumbnail;
+    }, { timeout: 15_000 }).toMatch(/^data:image\/jpeg;base64,/);
+    expect(await readCart()).toHaveLength(1);
+  } finally {
+    releaseTexture();
+  }
+});

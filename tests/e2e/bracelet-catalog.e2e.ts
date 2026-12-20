@@ -31,7 +31,10 @@ test("retries a failed catalog request and offers an 8 mm-only catalog", async (
 });
 
 async function countStoneColors(page: Page, canvas: Locator) {
-  const png = (await canvas.screenshot({ scale: "css" })).toString("base64");
+  const png = (await canvas.screenshot({
+    scale: "css",
+    style: '[aria-controls="bracelet-view-controls"] { visibility: hidden; }',
+  })).toString("base64");
   return page.evaluate(async (data) => {
     const image = new Image();
     image.src = "data:image/png;base64," + data;
