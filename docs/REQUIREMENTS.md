@@ -29,7 +29,7 @@ Quedan fuera del MVP el cobro real, la persistencia remota de diseños, los pedi
 
 ## 5. Requerimientos funcionales
 
-El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-010, RF-013, RF-018 y RF-019.
+El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-010, RF-013, RF-016, RF-018 y RF-019.
 
 El propietario autorizó para la demo del PR #42 simplificar Resumen a medidas, piezas y precio (RF-010), mostrar $3,500 MXN de base y $500 MXN adicionales por la placa grande (RF-013), y usar placa chica en los diseños iniciales (RF-006 y RF-018).
 
@@ -50,7 +50,7 @@ El propietario autorizó para la demo del PR #42 simplificar Resumen a medidas, 
 | RF-013 | Mostrar el precio de la pulsera. | Resumen muestra $3,500 MXN de precio base con placa chica y un cargo adicional de $500 MXN cuando se elige la placa grande. | Demostración |
 | RF-014 | Guardar y recuperar diseños. | Se recupera una configuración previamente guardada sin alterar su composición. | Posterior |
 | RF-015 | Compartir diseños. | El destinatario puede consultar la configuración compartida. | Posterior |
-| RF-016 | Agregar diseños al carrito de demostración. | El carrito guarda talla, piezas en orden, acabados y placa en el mismo navegador. Muestra una miniatura del diseño, agrupa configuraciones idénticas, permite ajustar cantidades o quitar artículos y muestra el total de unidades en el encabezado. Comprar abre el cobro simulado con el subtotal del carrito. Al confirmar se muestra el código de prueba y se vacía el carrito. | Demostración |
+| RF-016 | Agregar diseños al carrito de demostración. | El carrito guarda talla, piezas en orden, acabados y placa en el mismo navegador. Muestra una miniatura del diseño, agrupa configuraciones idénticas, permite ajustar cantidades o quitar artículos y muestra el total de unidades en el encabezado. Comprar abre el cobro simulado con el subtotal del carrito. Al confirmar se muestra el código de prueba y se eliminan los artículos y sus miniaturas del almacenamiento local. | Demostración |
 | RF-017 | Reordenar componentes mediante drag and drop. | Función retirada del alcance actual del builder. | Fuera de alcance |
 | RF-018 | Generar la pulsera inicial según las medidas. | El builder usa la tabla aprobada de DOMAIN_RULES.md y comienza con placa chica. Identifica como estimadas las combinaciones pendientes de prueba física. Mientras se eligen las medidas, el visor muestra una pulsera aleatoria de ejemplo con al menos 20 piezas de piedra y una placa, que gira salvo con movimiento reducido. Al elegir talla y diámetro, el builder carga la pulsera y abre Catálogo en la misma pantalla. | MVP |
 | RF-019 | Seleccionar piedras de 8 o 10 mm. | La selección de piedra pequeña de 8 mm o grande de 10 mm se combina con la talla. Al completar una combinación confirmada, la pulsera se genera automáticamente a partir de la tabla de cantidades iniciales de demostración. La mezcla de diámetros requiere reglas aprobadas. | MVP |

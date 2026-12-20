@@ -31,11 +31,14 @@ test("persists distinct cart designs across reloads and allows removal", async (
   await expect(secondThumbnail).toHaveJSProperty("naturalWidth", 224);
   expect(await firstThumbnail.getAttribute("src")).not.toEqual(await secondThumbnail.getAttribute("src"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const removedThumbnail = await firstThumbnail.getAttribute("src");
   await cart.getByRole("button", { name: "Eliminar Pulsera 1", exact: true }).click();
+  expect(await page.evaluate(() => localStorage.getItem("ad-bracelet-cart-v1"))).not.toContain(removedThumbnail);
   await expect(cart.getByText(/15 cm · 15 piezas/)).toHaveCount(0);
   await expect(cart.getByText(/16 cm · 16 piezas/)).toBeVisible();
   await cart.getByRole("button", { name: "Eliminar Pulsera 1", exact: true }).click();
   await expect(cart.getByText("El carrito está vacío.")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("ad-bracelet-cart-v1"))).toBeNull();
   await expect(cart.getByRole("button", { name: "Comprar", exact: true })).toBeDisabled();
   await page.reload();
   await expect(page.getByRole("button", { name: "Carrito, 0 artículos" })).toBeVisible();

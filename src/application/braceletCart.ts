@@ -44,7 +44,11 @@ export function readBraceletCart(): readonly CartItem[] {
 
 export function saveBraceletCart(items: readonly CartItem[]): boolean {
   try {
-    localStorage.setItem(cartStorageKey, JSON.stringify(items));
+    if (items.length === 0) {
+      localStorage.removeItem(cartStorageKey);
+    } else {
+      localStorage.setItem(cartStorageKey, JSON.stringify(items));
+    }
     return true;
   } catch {
     return false;

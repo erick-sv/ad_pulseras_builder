@@ -166,6 +166,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
       <div className={styles.workspace} hidden={screen !== "builder"}>
         <div className={styles.viewer}>
           <BraceletViewer
+            active={screen === "builder" && !studioOpen}
             captureRef={captureThumbnail}
             pieces={preview ?? pieces}
             stoneSurfaces={stoneSurfaces}

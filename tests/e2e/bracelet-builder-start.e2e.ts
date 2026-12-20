@@ -154,6 +154,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await confirmation.getByRole("button", { name: "Volver al builder" }).click();
   await expect(add).toBeFocused();
   await expect(cartToggle).toHaveAccessibleName("Carrito, 0 artículos");
+  expect(await page.evaluate(() => localStorage.getItem("ad-bracelet-cart-v1"))).toBeNull();
   await expect(summary).toContainText("Placa grande");
 });
 

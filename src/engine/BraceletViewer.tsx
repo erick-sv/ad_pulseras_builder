@@ -23,6 +23,7 @@ interface BraceletViewerProps extends BraceletDesign {
   readonly selectedPieceIndex: number | null;
   readonly onSelectPiece?: (index: number) => void;
   readonly preview?: boolean;
+  readonly active?: boolean;
   readonly captureRef?: Ref<() => string | undefined>;
 }
 
@@ -462,9 +463,10 @@ export function BraceletStudio(props: BraceletDesign) {
   );
 }
 
-export function BraceletViewer({ preview = false, captureRef, ...props }: BraceletViewerProps) {
+export function BraceletViewer({ preview = false, active = true, captureRef, ...props }: BraceletViewerProps) {
   const root = useRef<RootState | null>(null);
-  useImperativeHandle(captureRef, () => () => root.current ? captureThumbnail(root.current) : undefined, []);
+  useImperativeHandle(captureRef, () => () =>
+    active && root.current ? captureThumbnail(root.current) : undefined, [active]);
   const [view, setView] = useState<PresetView>(initialView);
   const [darkBackground, setDarkBackground] = useState(true);
   const reducedMotion = useSyncExternalStore(
@@ -478,11 +480,11 @@ export function BraceletViewer({ preview = false, captureRef, ...props }: Bracel
       <div className={preview ? styles.previewLayout : styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>
-            <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop="demand" fallback={unavailable}
+            <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop={active ? "demand" : "never"} fallback={unavailable}
               onCreated={(state) => { root.current = state; }}>
               <BraceletScene {...props} preview={preview}
                 background={darkBackground ? darkDisplayBackground : displayBackground} />
-              <ViewCamera view={view} preview={preview} rotating={preview && !reducedMotion} reducedMotion={reducedMotion} />
+              <ViewCamera view={view} preview={preview} rotating={active && preview && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
           </ViewerErrorBoundary>
         </div>
