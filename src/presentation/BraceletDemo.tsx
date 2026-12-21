@@ -154,8 +154,9 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           </div>
         </div>
       )}
-      <header className={styles.topBar}>
+      <header className={styles.topBar} data-builder={screen === "builder" ? "" : undefined}>
         <img className={styles.topBarMark} src={brandMark} alt="AD" width="44" height="21" />
+        <h1>Configurador de pulseras</h1>
         <button className={styles.cartToggle} type="button" ref={cartButton}
           aria-label={`Carrito, ${cartQuantity} ${cartQuantity === 1 ? "artículo" : "artículos"}`}
           aria-current={screen === "cart" ? "page" : undefined} onClick={() => setScreen("cart")}>
@@ -173,10 +174,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
       <div className={`${styles.workspace} ${visibleTab === "catalog" ? styles.catalogWorkspace : ""}`}
         hidden={screen !== "builder"}>
         <div className={styles.viewer}>
-          <div className={styles.header}>
-            <h1>Configurador de pulseras</h1>
-            <p>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
-          </div>
+          <p className={styles.builderNotice}>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
           <BraceletViewer
             active={screen === "builder" && !studioOpen}
             captureRef={captureThumbnail}
