@@ -543,9 +543,6 @@ export function BraceletViewer({ preview = false, active = true, captureRef, foc
 
   return (
     <section aria-label="Visor 3D">
-      {!preview && <p className={styles.viewerHint}>{freeOrbit
-        ? "Arrastra para girar, pellizca para acercar o toca una pieza para seleccionarla."
-        : "Selecciona una pieza o acerca la vista con la rueda o un pellizco."}</p>}
       <div className={preview ? styles.previewLayout : styles.layout}>
         <div className={styles.canvas} onPointerDownCapture={preview && freeOrbit
           ? () => setIntroInteracted(true) : undefined}>
