@@ -10,7 +10,7 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 ## Personalización y espacio del builder
 
-- Incorporar los patrones simétricos de Heriberto. Usar la placa como referencia y reflejar la secuencia de una mitad en la otra, de manera que las piezas a igual distancia de la placa coincidan. Las fotos compartidas muestran dos referencias visuales, una en tonos negros y dorados y otra en morado, blanco y azul. Confirmar los nombres de los materiales antes de asignarlos a variantes del catálogo.
+- Confirmar los materiales de las dos referencias de Heriberto para reproducir sus combinaciones exactas. El generador inicial ya puede reflejar una mitad en la otra tomando la placa como referencia.
 - Al seleccionar una piedra, enfocar con el visor la piedra seleccionada.
 - Ampliar la variedad de patrones con los materiales disponibles, más allá de repetir bloques de tres piedras.
 - Agregar en Catálogo una acción para generar un diseño aleatorio mientras el cliente personaliza su pulsera.
@@ -18,7 +18,7 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 ## Patrones de color para la vista inicial
 
 - Continuar la investigación de paletas y secuencias para la pulsera aleatoria de inicio. Probar materiales del catálogo por diámetro y considerar el tono de fondo, el acabado mate, los reflejos metálicos y las vetas o motas de cada textura.
-- Probar la selección aleatoria de una paleta y un patrón compatibles. Variar entre mitades en espejo, bloques de distinto tamaño, transiciones de claro a oscuro y bases con acentos a distancias iguales de la placa. Conservar el mínimo acordado de 20 piedras en la vista inicial.
+- La vista inicial ya elige una paleta compatible y una secuencia de 20 piedras. Puede mostrar un patrón en espejo, una transición o una distribución por bloques con acentos. Queda pendiente ajustar la distribución de cada variante con muestras físicas.
 - Comparar las propuestas con el visor en fondo claro y oscuro. Verificar que se distingan las piezas y la placa y que las texturas más llamativas conserven protagonismo. Usar los colores del catálogo como referencia inicial y contrastar con las muestras físicas cuando estén disponibles.
 
 Primeras propuestas con materiales AD de 10 mm:
