@@ -110,7 +110,7 @@ function captureThumbnail({ gl, scene, invalidate }: RootState): string | undefi
 }
 
 type PresetView = (typeof views)[number];
-const unavailable = <p>El visor 3D necesita WebGL. Puedes seguir editando la lista de piezas.</p>;
+const unavailable = <p data-viewer-unavailable>El visor 3D necesita WebGL. Puedes seguir editando la lista de piezas.</p>;
 
 class ViewerErrorBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -497,9 +497,8 @@ export function BraceletViewer({ preview = false, active = true, captureRef, ...
   );
 
   return (
-    <section aria-labelledby="bracelet-viewer">
-      <h2 id="bracelet-viewer">Visor 3D</h2>
-      <p>{preview ? `Pulsera de ejemplo · ${props.pieces.filter((piece) => piece.kind === "stone").length} piezas y placa` : "Selecciona una pieza en el visor o en la lista. Usa la rueda o pellizca para acercar o alejar."}</p>
+    <section aria-label="Visor 3D">
+      {!preview && <p className={styles.viewerHint}>Selecciona una pieza o acerca la vista con la rueda o un pellizco.</p>}
       <div className={preview ? styles.previewLayout : styles.layout}>
         <div className={styles.canvas}>
           <ViewerErrorBoundary>

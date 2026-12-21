@@ -30,7 +30,7 @@ test("renders nine textured demo stones and supports editing at both diameters",
   const catalog = page.getByRole("group", { name: "Catálogo de demostración" });
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   await expect(catalog.getByRole("button")).toHaveCount(9);
-  await pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true }).click();
+  await pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true }).press("Enter");
   const appearance: Buffer[] = [];
   for (const [name] of [...newStones, ...stones]) {
     const choice = page.getByRole("button", { name: `Usar ${name} · 8 mm`, exact: true });
@@ -51,7 +51,7 @@ test("renders nine textured demo stones and supports editing at both diameters",
   }
   await expect(pieces.getByRole("button", { name: /Jade · 10 mm · Pieza/ })).toHaveCount(19);
   await expect(pieces.getByRole("listitem").first()).toHaveText("Placa grande");
-  await pieces.getByRole("button", { name: "Jade · 10 mm · Pieza 2", exact: true }).click();
+  await pieces.getByRole("button", { name: "Jade · 10 mm · Pieza 2", exact: true }).press("Enter");
   await page.getByRole("button", { name: "Usar amatista · 10 mm", exact: true }).click();
   await expect(pieces.getByRole("button", { name: "Amatista · 10 mm · Pieza 2", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(canvas).toHaveAttribute("data-camera-orientation", "16.000,65.000");

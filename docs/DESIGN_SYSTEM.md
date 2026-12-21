@@ -42,7 +42,7 @@ Desktop, mobile y tablet tienen igual prioridad. Distribución adaptativa, contr
 
 ## DS-008 — Distribución responsive
 
-- Celular y tablet vertical: visor superior, materiales justo debajo al abrir Catálogo y lista de piezas desplegable al final.
+- Celular y tablet vertical: visor superior con encabezado integrado y materiales justo debajo al abrir Catálogo. La vista inicial omite la leyenda de ejemplo. Los controles alternativos de selección aparecen al navegar con teclado o si el visor no puede usar WebGL.
 - Tablet horizontal de 768 a 1199 px: visor a la izquierda del catálogo. En escritorio amplio se mantiene el visor superior.
 - En pantallas compactas, las fichas de material tienen muestra circular y un área táctil mínima de 44 px. Los ángulos y el fondo aparecen en Vistas sobre el visor. Después de elegir las medidas, la pestaña de talla muestra la combinación actual y permite volver a cambiarla.
 - En pantallas compactas, las pestañas mantienen un área táctil mínima de 44 px. El catálogo muestra un aviso breve cuando el ajuste está pendiente y presenta el encabezado de materiales directamente encima de las fichas.

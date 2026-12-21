@@ -5,8 +5,7 @@ test("persists distinct cart designs across reloads and allows removal", async (
   await page.setViewportSize({ width: 390, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Visor 3D" }))
-    .toContainText("Pulsera de ejemplo · 20 piezas y placa");
+  await expect(page.getByText(/Pulsera de ejemplo/)).toHaveCount(0);
   const wrist = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
   await wrist.selectOption("15");
   await page.getByRole("combobox", { name: "Tamaño de piedra" }).selectOption("10");

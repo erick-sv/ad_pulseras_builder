@@ -126,7 +126,7 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
   await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa grande");
   await expect(pieces.getByRole("button", { name: "Placa grande", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await third.click();
+  await third.press("Enter");
   await expect(third).toHaveAttribute("aria-pressed", "true");
   await expect(first).toHaveAttribute("aria-pressed", "false");
   await expect(canvas).toHaveAttribute(orientation, "42.000,65.000");
@@ -152,7 +152,7 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(terracotta).toBeDisabled();
   await expect(canvas).toHaveAttribute(orientation, "16.000,65.000");
   await editorTab(page, "Catálogo").click();
-  await pieces.getByRole("button", { name: /Pieza 3/ }).click();
+  await pieces.getByRole("button", { name: /Pieza 3/ }).press("Enter");
   await editorTab(page, "Catálogo").click();
   await expect(green).toHaveAttribute("aria-pressed", "true");
   await expect(terracotta).toHaveAttribute("aria-pressed", "false");

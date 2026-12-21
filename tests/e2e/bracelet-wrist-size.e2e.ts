@@ -22,7 +22,7 @@ test("updates the live summary after changing wrist size and stone material", as
   await expect(summary.getByText("Jade · 8 mm · 21", { exact: true })).toBeVisible();
 
   await editorTab(page, "Catálogo").click();
-  await page.getByRole("button", { name: "Jade · 8 mm · Pieza 2", exact: true }).click();
+  await page.getByRole("button", { name: "Jade · 8 mm · Pieza 2", exact: true }).press("Enter");
   await editorTab(page, "Catálogo").click();
   await page.getByRole("button", { name: "Usar jaspe rojo · 8 mm" }).click();
   await editorTab(page, "Resumen").click();
@@ -48,7 +48,7 @@ test("replaces either sample plate by keyboard without changing its stones or vi
   const canvas = page.locator("canvas");
   const orientation = "42.000,65.000";
 
-  await list.getByRole("button", { name: "Placa chica", exact: true }).click();
+  await list.getByRole("button", { name: "Placa chica", exact: true }).press("Enter");
   await expect(small).toHaveAttribute("aria-pressed", "true");
   await expect(rows.nth(1)).toHaveText("Placa chica");
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
@@ -63,7 +63,7 @@ test("replaces either sample plate by keyboard without changing its stones or vi
     await page.getByRole("button", { name: "Cargar muestra" }).click();
     const selected = list.getByRole("button", { name: `Jade · ${diameter} mm · Pieza 2`, exact: true });
     await editorTab(page, "Catálogo").click();
-    await selected.click();
+    await selected.press("Enter");
     const before = await rows.allTextContents();
 
     const currentPlate = list.getByRole("button", { name: wrist === "15" ? "Placa chica" : "Placa grande", exact: true });

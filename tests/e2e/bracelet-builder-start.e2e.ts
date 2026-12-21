@@ -52,7 +52,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await editorTab(page, "Talla y diámetro").click();
   await expect(measurements.getByRole("status")).toContainText("El diseño actual coincide");
   await editorTab(page, "Catálogo").click();
-  await pieces.getByRole("button", { name: "Placa chica", exact: true }).click();
+  await pieces.getByRole("button", { name: "Placa chica", exact: true }).press("Enter");
   await page.getByRole("button", { name: "Usar placa grande" }).click();
   await editorTab(page, "Talla y diámetro").click();
   await expect(measurements.getByRole("status")).toContainText("Configuración inicial: 21 piezas de 8 mm y placa chica.");
@@ -103,7 +103,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("button", { pressed: true })).toHaveCount(0);
   await expect(pieces.getByRole("listitem")).toHaveCount(21);
-  await pieces.getByRole("button", { name: "Placa chica", exact: true }).click();
+  await pieces.getByRole("button", { name: "Placa chica", exact: true }).press("Enter");
   const plates = page.getByRole("group", { name: "Reemplazar placa con logotipo" });
   await expect(plates.getByText(/aumenta el precio en \$500 MXN/)).toBeVisible();
   await expect(plates.locator("img")).toHaveCount(2);
@@ -188,7 +188,7 @@ test("loads the AD catalog from data and offers only the listed 10 mm stones", a
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
   await diameter.selectOption("10");
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
-  await pieces.getByRole("button", { name: "Ágata negra · 10 mm · Pieza 2", exact: true }).click();
+  await pieces.getByRole("button", { name: "Ágata negra · 10 mm · Pieza 2", exact: true }).press("Enter");
   const catalog = page.getByRole("group", { name: "Materiales AD" });
   await expect(catalog.getByRole("button")).toHaveCount(23);
   await expect(catalog.getByRole("button", { name: "Usar jade · 10 mm" })).toHaveCount(0);

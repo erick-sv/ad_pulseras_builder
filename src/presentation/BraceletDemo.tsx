@@ -169,14 +169,14 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             data-added={cartAdditions > 0 ? "" : undefined} aria-hidden="true">{cartQuantity}</span>
         </button>
       </header>
-      <div className={styles.header}>
-        <h1>Configurador de pulseras</h1>
-        <p>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
-      </div>
       <p className={styles.cartStatus} role="status">{cartMessage}</p>
       <div className={`${styles.workspace} ${visibleTab === "catalog" ? styles.catalogWorkspace : ""}`}
         hidden={screen !== "builder"}>
         <div className={styles.viewer}>
+          <div className={styles.header}>
+            <h1>Configurador de pulseras</h1>
+            <p>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
+          </div>
           <BraceletViewer
             active={screen === "builder" && !studioOpen}
             captureRef={captureThumbnail}
@@ -291,16 +291,13 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
               </fieldset>
               <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
             </>}
-            <section aria-labelledby="bracelet-pieces">
-              <details className={styles.pieceDetails} open>
-                <summary id="bracelet-pieces">Piezas de la pulsera</summary>
+            <section className={styles.keyboardPieces} aria-label="Piezas de la pulsera">
               <BraceletPieceList
                 pieces={pieces}
                 stoneColors={stoneColors}
                 selectedPieceIndex={selectedPieceIndex}
                 onSelectPiece={selectPiece}
               />
-              </details>
             </section>
           </div>
           <div role="tabpanel" id="editor-panel-sizing"
