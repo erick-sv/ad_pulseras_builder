@@ -22,6 +22,7 @@ interface BraceletDesign {
 interface BraceletViewerProps extends BraceletDesign {
   readonly selectedPieceIndex: number | null;
   readonly focusSelectedStone?: boolean;
+  readonly pieceSelectionVersion?: number;
   readonly onSelectPiece?: (index: number) => void;
   readonly preview?: boolean;
   readonly active?: boolean;
@@ -158,16 +159,18 @@ function pieceLayout(pieces: readonly BraceletPiece[]) {
   };
 }
 
-function ViewCamera({ view, preview, rotating, reducedMotion, freeOrbit, focusPosition }: {
+function ViewCamera({ view, preview, rotating, reducedMotion, freeOrbit, focusPosition, fitRequest }: {
   readonly view: PresetView;
   readonly preview: boolean;
   readonly rotating: boolean;
   readonly freeOrbit: boolean;
   readonly focusPosition?: readonly [number, number, number];
+  readonly fitRequest: number;
   readonly reducedMotion: boolean;
 }) {
   const spherical = useRef(new Spherical());
   const previousFit = useRef(initialDistance);
+  const appliedFitRequest = useRef(fitRequest);
   const focus = useRef(new Vector3());
   const focusTarget = useRef(new Vector3());
   const firstTransitionFrame = useRef(true);
@@ -178,16 +181,19 @@ function ViewCamera({ view, preview, rotating, reducedMotion, freeOrbit, focusPo
     firstTransitionFrame.current = true;
     focusTarget.current.set(...(focusPosition ?? [0, 0, 0]));
     invalidate();
-  }, [invalidate, view, preview, rotating, reducedMotion, freeOrbit, focusPosition]);
+  }, [invalidate, view, preview, rotating, reducedMotion, freeOrbit, focusPosition, fitRequest]);
 
   useFrame(({ camera, gl, size }, delta) => {
     const current = spherical.current.setFromVector3(camera.position);
     if (size.width > 0 && size.height > 0) {
       const fit = MathUtils.clamp(framingDistance(size.width / size.height), minDistance, maxDistance);
-      if (fit !== previousFit.current) {
+      if (fitRequest !== appliedFitRequest.current) {
+        current.radius = fit;
+        appliedFitRequest.current = fitRequest;
+      } else if (fit !== previousFit.current) {
         current.radius = MathUtils.clamp(current.radius * fit / previousFit.current, minDistance, maxDistance);
-        previousFit.current = fit;
       }
+      previousFit.current = fit;
     }
     if (preview) {
       if (rotating) {
@@ -507,15 +513,16 @@ export function BraceletStudio(props: BraceletDesign) {
   );
 }
 
-export function BraceletViewer({ preview = false, active = true, captureRef, focusSelectedStone = false, ...props }: BraceletViewerProps) {
+export function BraceletViewer({ preview = false, active = true, captureRef, focusSelectedStone = false, pieceSelectionVersion = 0, ...props }: BraceletViewerProps) {
   const root = useRef<RootState | null>(null);
   const thumbnailReady = useRef(false);
   useImperativeHandle(captureRef, () => () =>
     active && thumbnailReady.current && root.current ? captureThumbnail(root.current) : undefined, [active]);
   const [view, setView] = useState<PresetView>(initialView);
   const [viewsOpen, setViewsOpen] = useState(false);
-  const [dismissedFocus, setDismissedFocus] = useState<number | null>(null);
-  const focusIndex = focusSelectedStone && !preview && props.selectedPieceIndex !== dismissedFocus
+  const [dismissedSelection, setDismissedSelection] = useState<number | null>(null);
+  const [fitRequest, setFitRequest] = useState(0);
+  const focusIndex = focusSelectedStone && !preview && pieceSelectionVersion !== dismissedSelection
     ? props.selectedPieceIndex : null;
   const focusPosition = useMemo(() => focusIndex !== null && props.pieces[focusIndex]?.kind === "stone"
     ? pieceLayout(props.pieces).placements[focusIndex].position : undefined, [focusIndex, props.pieces]);
@@ -547,15 +554,13 @@ export function BraceletViewer({ preview = false, active = true, captureRef, foc
         <div className={styles.canvas} onPointerDownCapture={preview && freeOrbit
           ? () => setIntroInteracted(true) : undefined}>
           <ViewerErrorBoundary>
-            <Canvas onPointerMissed={() => setDismissedFocus(props.selectedPieceIndex)}
+            <Canvas onPointerMissed={() => setDismissedSelection(pieceSelectionVersion)}
               camera={cameraOptions} dpr={[1, 1.5]} frameloop={active ? "demand" : "never"} fallback={unavailable}
               onCreated={(state) => { root.current = state; }}>
-              <BraceletScene {...props} onSelectPiece={props.onSelectPiece && ((index) => {
-                setDismissedFocus(null);
-                props.onSelectPiece?.(index);
-              })} preview={preview} thumbnailReady={thumbnailReady}
+              <BraceletScene {...props} preview={preview} thumbnailReady={thumbnailReady}
                 background={darkBackground ? darkDisplayBackground : displayBackground} />
               <ViewCamera view={view} preview={preview} freeOrbit={freeOrbit} focusPosition={focusPosition}
+                fitRequest={fitRequest}
                 rotating={active && preview && !introInteracted && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
           </ViewerErrorBoundary>
@@ -579,7 +584,7 @@ export function BraceletViewer({ preview = false, active = true, captureRef, foc
                   type="button"
                   aria-pressed={view === preset}
                   onClick={() => {
-                    setDismissedFocus(props.selectedPieceIndex);
+                    setDismissedSelection(pieceSelectionVersion);
                     setView(preset);
                     if (viewsOpen) closeViews();
                   }}
@@ -595,7 +600,10 @@ export function BraceletViewer({ preview = false, active = true, captureRef, foc
       </div>
       {focusPosition && (
         <button className={styles.backgroundControl} type="button"
-          onClick={() => setDismissedFocus(props.selectedPieceIndex)}>Centrar pulsera</button>
+          onClick={() => {
+            setDismissedSelection(pieceSelectionVersion);
+            setFitRequest((request) => request + 1);
+          }}>Centrar pulsera</button>
       )}
     </section>
   );

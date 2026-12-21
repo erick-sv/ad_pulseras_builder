@@ -13,10 +13,20 @@ test("focuses a selected stone and generates a new design without changing the b
   await expect(canvas).toHaveAttribute("data-camera-aim", "0.000,0.000,0.000", { timeout: 15_000 });
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const stones = pieces.getByRole("button", { name: /· 10 mm · Pieza / });
-  await pieces.getByRole("button", { name: "Ágata negra · 10 mm · Pieza 2", exact: true }).press("Enter");
+  const initialDistance = (await canvas.getAttribute("data-camera-distance"))!;
+  const stone = pieces.getByRole("button", { name: "Ágata negra · 10 mm · Pieza 2", exact: true });
+  await stone.press("Enter");
   await expect(canvas).not.toHaveAttribute("data-camera-aim", "0.000,0.000,0.000");
+
+  await canvas.hover();
+  for (let step = 0; step < 16; step++) await page.mouse.wheel(0, -120);
+  await expect(canvas).toHaveAttribute("data-camera-distance", "4.0000");
   await page.getByRole("button", { name: "Centrar pulsera" }).click();
   await expect(canvas).toHaveAttribute("data-camera-aim", "0.000,0.000,0.000");
+  await expect(canvas).toHaveAttribute("data-camera-distance", initialDistance);
+  await expect(stone).toHaveAttribute("aria-pressed", "true");
+  await stone.press("Enter");
+  await expect(canvas).not.toHaveAttribute("data-camera-aim", "0.000,0.000,0.000");
 
   const before = await stones.count();
   await page.getByRole("button", { name: "Generar otro diseño" }).click();

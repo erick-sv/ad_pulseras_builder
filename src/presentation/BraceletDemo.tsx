@@ -98,6 +98,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const renderButton = useRef<HTMLButtonElement>(null);
   const catalogTab = useRef<HTMLButtonElement>(null);
   const [plateSelected, setPlateSelected] = useState(false);
+  const [pieceSelectionVersion, setPieceSelectionVersion] = useState(0);
   const [applyToAll, setApplyToAll] = useState(false);
   const [showKeyboardPieces, setShowKeyboardPieces] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
@@ -128,6 +129,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   function selectPiece(index: number) {
     const piece = pieces[index];
     if (!piece) return;
+    setPieceSelectionVersion((version) => version + 1);
     setApplyToAll(false);
     setPlateSelected(piece.kind === "logo-plate");
     if (piece.kind === "stone") selectStone(index);
@@ -210,6 +212,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             stoneColors={stoneColors}
             selectedPieceIndex={selectedPieceIndex}
             focusSelectedStone={previewPieces !== undefined}
+            pieceSelectionVersion={pieceSelectionVersion}
             preview={preview !== undefined}
             onSelectPiece={preview ? undefined : (index) => {
               setShowKeyboardPieces(false);
