@@ -9,7 +9,11 @@ const views = [
 ] as const;
 
 async function renderedBounds(page: Page, canvas: Locator) {
-  const png = (await canvas.screenshot({ scale: "css" })).toString("base64");
+  const png = (await canvas.screenshot({
+    scale: "css",
+    // Measure the geometry, including when scrolling brings overlays over the canvas.
+    style: 'header:has(button[aria-label^="Carrito,"]), [aria-controls="bracelet-view-controls"] { visibility: hidden; }',
+  })).toString("base64");
   return page.evaluate(async (data) => {
     const image = new Image();
     image.src = "data:image/png;base64," + data;
