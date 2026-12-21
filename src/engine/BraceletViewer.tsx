@@ -126,16 +126,22 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode; fallback?: Re
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
-function subscribeToReducedMotion(onChange: () => void) {
-  const query = window.matchMedia(reducedMotionQuery);
+const touchPointerQuery = "(pointer: coarse)";
+
+function subscribeToMedia(queryText: string, onChange: () => void) {
+  const query = window.matchMedia(queryText);
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
 }
 
-function ViewCamera({ view, preview, rotating, reducedMotion }: {
+const subscribeToReducedMotion = subscribeToMedia.bind(null, reducedMotionQuery);
+const subscribeToTouchPointer = subscribeToMedia.bind(null, touchPointerQuery);
+
+function ViewCamera({ view, preview, rotating, reducedMotion, freeOrbit }: {
   readonly view: PresetView;
   readonly preview: boolean;
   readonly rotating: boolean;
+  readonly freeOrbit: boolean;
   readonly reducedMotion: boolean;
 }) {
   const spherical = useRef(new Spherical());
@@ -147,7 +153,7 @@ function ViewCamera({ view, preview, rotating, reducedMotion }: {
   useLayoutEffect(() => {
     firstTransitionFrame.current = true;
     invalidate();
-  }, [invalidate, view, preview, rotating, reducedMotion]);
+  }, [invalidate, view, preview, rotating, reducedMotion, freeOrbit]);
 
   useFrame(({ camera, gl, size }, delta) => {
     const current = spherical.current.setFromVector3(camera.position);
@@ -163,7 +169,7 @@ function ViewCamera({ view, preview, rotating, reducedMotion }: {
         current.theta += Math.min(delta, 0.08) * 0.42;
         invalidate();
       }
-    } else {
+    } else if (!freeOrbit) {
       const angle = view.theta - current.theta;
       const thetaDelta = Math.atan2(Math.sin(angle), Math.cos(angle));
       const phiDelta = view.phi - current.phi;
@@ -202,10 +208,14 @@ function ViewCamera({ view, preview, rotating, reducedMotion }: {
     }
   });
 
-  if (preview) return <directionalLight ref={previewLight} intensity={2.35} />;
-
   return (
-    <OrbitControls enabled={!preview} enableRotate={false} enablePan={false} minDistance={minDistance} maxDistance={maxDistance} />
+    <>
+      {preview && <directionalLight ref={previewLight} intensity={2.35} />}
+      {(!preview || freeOrbit) && (
+        <OrbitControls enableRotate={freeOrbit} enablePan={false} enableDamping={!freeOrbit || !reducedMotion}
+          minDistance={minDistance} maxDistance={maxDistance} />
+      )}
+    </>
   );
 }
 
@@ -349,6 +359,7 @@ function BraceletScene({
             <group key={index} position={position} rotation={[0, 0, angle + Math.PI / 2]}
               scale={[sceneScale * length / 12, sceneScale * width / 8, sceneScale * height / 2]}
               onClick={onSelectPiece ? (event) => {
+                if (event.delta > 6) return;
                 event.stopPropagation();
                 onSelectPiece(index);
               } : undefined}>
@@ -390,6 +401,7 @@ function BraceletScene({
           <group key={index} position={position} scale={sceneScale * piece.diameterMm / 8}>
             <mesh castShadow={studio} rotation={map || bumpMap ? [index * 0.61, index * 2.39996, 0] : undefined}
               onClick={onSelectPiece ? (event) => {
+                if (event.delta > 6) return;
                 event.stopPropagation();
                 onSelectPiece(index);
               } : undefined}
@@ -492,25 +504,40 @@ export function BraceletViewer({ preview = false, active = true, captureRef, ...
     viewsButton.current?.focus();
   }
   const [darkBackground, setDarkBackground] = useState(true);
+  const [introInteracted, setIntroInteracted] = useState(false);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false,
+  );
+  const freeOrbit = useSyncExternalStore(
+    subscribeToTouchPointer, () => window.matchMedia(touchPointerQuery).matches, () => false,
+  );
+  const backgroundControl = (
+    <button className={styles.backgroundControl} type="button" role="switch"
+      aria-checked={darkBackground} onClick={() => setDarkBackground((current) => !current)}>
+      Fondo gris
+      <span className={styles.switchTrack} aria-hidden="true" />
+    </button>
   );
 
   return (
     <section aria-label="Visor 3D">
-      {!preview && <p className={styles.viewerHint}>Selecciona una pieza o acerca la vista con la rueda o un pellizco.</p>}
+      {!preview && <p className={styles.viewerHint}>{freeOrbit
+        ? "Arrastra para girar, pellizca para acercar o toca una pieza para seleccionarla."
+        : "Selecciona una pieza o acerca la vista con la rueda o un pellizco."}</p>}
       <div className={preview ? styles.previewLayout : styles.layout}>
-        <div className={styles.canvas}>
+        <div className={styles.canvas} onPointerDownCapture={preview && freeOrbit
+          ? () => setIntroInteracted(true) : undefined}>
           <ViewerErrorBoundary>
             <Canvas camera={cameraOptions} dpr={[1, 1.5]} frameloop={active ? "demand" : "never"} fallback={unavailable}
               onCreated={(state) => { root.current = state; }}>
               <BraceletScene {...props} preview={preview} thumbnailReady={thumbnailReady}
                 background={darkBackground ? darkDisplayBackground : displayBackground} />
-              <ViewCamera view={view} preview={preview} rotating={active && preview && !reducedMotion} reducedMotion={reducedMotion} />
+              <ViewCamera view={view} preview={preview} freeOrbit={freeOrbit}
+                rotating={active && preview && !introInteracted && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
           </ViewerErrorBoundary>
         </div>
-        {!preview && (
+        {!preview && (freeOrbit ? <div className={styles.controls}>{backgroundControl}</div> : (
           <div className={styles.controls} onKeyDown={(event) => {
             if (event.key === "Escape" && viewsOpen) {
               event.stopPropagation();
@@ -537,14 +564,10 @@ export function BraceletViewer({ preview = false, active = true, captureRef, ...
                 </button>
               ))}
             </div>
-            <button className={styles.backgroundControl} type="button" role="switch"
-              aria-checked={darkBackground} onClick={() => setDarkBackground((current) => !current)}>
-              Fondo gris
-              <span className={styles.switchTrack} aria-hidden="true" />
-            </button>
+            {backgroundControl}
             </div>
           </div>
-        )}
+        ))}
       </div>
     </section>
   );
