@@ -12,7 +12,6 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 - Agregar en Catálogo una opción para aplicar un material a todas las piedras de la pulsera de una sola vez.
 - Incorporar los patrones simétricos de Heriberto. Usar la placa como referencia y reflejar la secuencia de una mitad en la otra, de manera que las piezas a igual distancia de la placa coincidan. Las fotos compartidas muestran dos referencias visuales, una en tonos negros y dorados y otra en morado, blanco y azul. Confirmar los nombres de los materiales antes de asignarlos a variantes del catálogo.
-- En móvil y tableta, quitar el botón de ángulos y permitir que el usuario gire la pulsera libremente con los dedos.
 - Al seleccionar una piedra, enfocar con el visor la piedra seleccionada.
 - Ampliar la variedad de patrones con los materiales disponibles, más allá de repetir bloques de tres piedras.
 - Agregar en Catálogo una acción para generar un diseño aleatorio mientras el cliente personaliza su pulsera.
