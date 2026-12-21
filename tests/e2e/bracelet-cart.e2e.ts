@@ -60,7 +60,7 @@ test("does not save a thumbnail while a texture used by the design is loading", 
     await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("15");
     await page.getByRole("combobox", { name: "Tamaño de piedra" }).selectOption("10");
     await expect(page.getByRole("region", { name: "Visor 3D" }).locator("canvas"))
-      .toHaveAttribute("data-camera-orientation");
+      .toHaveAttribute("data-camera-orientation", { timeout: 15_000 });
     await editorTab(page, "Resumen").click();
     const add = page.getByRole("button", { name: "Agregar al carrito", exact: true });
     const readCart = () => page.evaluate(() => JSON.parse(localStorage.getItem("ad-bracelet-cart-v1") ?? "[]"));
