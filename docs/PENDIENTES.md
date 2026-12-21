@@ -21,6 +21,24 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 - Dar al builder más espacio en pantalla.
 - Agregar en Catálogo una acción para generar un diseño aleatorio mientras el cliente personaliza su pulsera.
 
+## Patrones de color para la vista inicial
+
+- Continuar la investigación de paletas y secuencias para la pulsera aleatoria de inicio. Probar materiales del catálogo por diámetro y considerar el tono de fondo, el acabado mate, los reflejos metálicos y las vetas o motas de cada textura.
+- Probar la selección aleatoria de una paleta y un patrón compatibles. Variar entre mitades en espejo, bloques de distinto tamaño, transiciones de claro a oscuro y bases con acentos a distancias iguales de la placa. Conservar el mínimo acordado de 20 piedras en la vista inicial.
+- Comparar las propuestas con el visor en fondo claro y oscuro. Verificar que se distingan las piezas y la placa y que las texturas más llamativas conserven protagonismo. Usar los colores del catálogo como referencia inicial y contrastar con las muestras físicas cuando estén disponibles.
+
+Primeras propuestas con materiales AD de 10 mm:
+
+| Paleta | Materiales | Patrón para probar |
+| --- | --- | --- |
+| Negro y miel | Ágata negra mate, ágata amarillo miel y hematita gris plateada | Base negra con tramos miel en espejo y acentos metálicos junto a la placa. |
+| Azul y blanco | Aventurina azul marino, ágata azul y ágata blanca Dragon Vein | Transición azul oscuro a claro hacia el extremo opuesto de la placa. |
+| Verde en contraste suave | Aventurina verde oscuro, aventurina verde claro y ágata blanca Dragon Vein | Dos bloques verdes por lado y un tramo blanco como punto focal. |
+| Azul con acentos cálidos | Hematita azul, cornalina y ágata blanca Dragon Vein | Base azul con acentos cálidos en espejo, separados por blanco. |
+| Turmalina y rodonita | Ágata negra mate, rodonita y Perlin Tourmaline | Base oscura con bloques cortos de rodonita y turmalina multicolor en posiciones destacadas. |
+
+Las propuestas trasladan las armonías análogas y complementarias de la teoría del color al catálogo AD. La turmalina se trata como acento multicolor por su variación de tonos. [Teoría del color de IxDF](https://ixdf.org/literature/topics/color-theory) · [Turmalina en GIA](https://www.gia.edu/tourmaline) · [Catálogo AD](MATERIALS.md)
+
 ## Garantía en la confirmación de demostración
 
 El propietario pidió expresamente incluir el mensaje «de que tiene garantia de por vida» en la pantalla de agradecimiento. La demostración muestra esa mención. Queda pendiente confirmar las condiciones, la cobertura y el canal de atención antes de habilitar compras reales.
