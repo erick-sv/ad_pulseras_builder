@@ -10,7 +10,7 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 ## Personalización y espacio del builder
 
-- Incorporar los patrones simétricos de Heriberto. Usar la placa como referencia y reflejar la secuencia de una mitad en la otra, de manera que las piezas a igual distancia de la placa coincidan. Las fotos compartidas muestran dos referencias visuales, una en tonos negros y dorados y otra en morado, blanco y azul. Confirmar los nombres de los materiales antes de asignarlos a variantes del catálogo.
+- Confirmar los materiales de las dos referencias de Heriberto antes de ofrecerlas como diseños predefinidos. Una combina tonos negros y dorados y la otra morado, blanco y azul. La acción «Reflejar patrón» ya permite crear esa simetría con los materiales elegidos en el builder.
 - Al seleccionar una piedra, enfocar con el visor la piedra seleccionada.
 - Ampliar la variedad de patrones con los materiales disponibles, más allá de repetir bloques de tres piedras.
 - Agregar en Catálogo una acción para generar un diseño aleatorio mientras el cliente personaliza su pulsera.

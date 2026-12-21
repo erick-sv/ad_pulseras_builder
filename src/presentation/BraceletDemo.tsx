@@ -108,6 +108,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const replacePlate = useStore(braceletStore, (state) => state.replacePlate);
   const replaceStone = useStore(braceletStore, (state) => state.replaceStone);
   const applyPattern = useStore(braceletStore, (state) => state.applyPattern);
+  const mirrorPattern = useStore(braceletStore, (state) => state.mirrorPattern);
   const patternStatus = useStore(braceletStore, (state) => state.patternStatus);
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
   const selectedStone = plateSelected || selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
@@ -257,6 +258,11 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 setPlateSelected(false);
               }}>
               Aplicar a todas las piedras
+            </button>
+            <button type="button" className={styles.bulkMaterialToggle}
+              title="Copia el lado de la piedra seleccionada al lado opuesto."
+              disabled={pieces.length < 3} onClick={() => mirrorPattern(selectedPieceIndex)}>
+              Reflejar patrón
             </button>
             {plateSelected && <>
               <fieldset>

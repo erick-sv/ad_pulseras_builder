@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyStonePattern } from "../../src/domain/applyStonePattern";
+import { applyStonePattern, mirrorStonePattern } from "../../src/domain/applyStonePattern";
 import type { LogoPlate, Stone } from "../../src/domain/replaceLogoPlate";
 
 const green: Stone = { kind: "stone", name: "Green", diameterMm: 8 };
@@ -37,5 +37,23 @@ describe("applyStonePattern", () => {
 
   it("requires a stone", () => {
     expect(applyStonePattern([plate], [terracotta])).toEqual({ status: "no-stones" });
+  });
+});
+
+describe("mirrorStonePattern", () => {
+  it("mirrors the order around the plate with an even stone count", () => {
+    expect(mirrorStonePattern([plate, green, terracotta, green, terracotta], null)).toEqual({
+      status: "applied", pieces: [plate, green, terracotta, terracotta, green],
+    });
+  });
+
+  it("uses the selected side and preserves the odd center with the plate in the middle", () => {
+    const pieces = [green, plate, terracotta, green] as const;
+    expect(mirrorStonePattern(pieces, null)).toEqual({
+      status: "applied", pieces: [terracotta, plate, terracotta, green],
+    });
+    expect(mirrorStonePattern(pieces, 0)).toEqual({
+      status: "applied", pieces: [green, plate, green, green],
+    });
   });
 });

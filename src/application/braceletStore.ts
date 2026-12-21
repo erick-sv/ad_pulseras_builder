@@ -3,7 +3,7 @@ import { replaceLogoPlate, type BraceletPiece, type LogoPlate, type Stone } from
 import { changeStoneDiameter } from "../domain/changeStoneDiameter";
 import { replaceStone } from "../domain/replaceStone";
 import { swapStones } from "../domain/swapStones";
-import { applyStonePattern, type StonePattern } from "../domain/applyStonePattern";
+import { applyStonePattern, mirrorStonePattern, type StonePattern } from "../domain/applyStonePattern";
 import { isWristSizeCm, type WristSizeCm } from "../domain/wristSize";
 import { buildWristSizeReference } from "../domain/wristSizeReferences";
 import { buildEstimatedBracelet } from "../domain/wristSizeEstimates";
@@ -53,6 +53,7 @@ interface BraceletState {
   readonly selectedStoneIndex: number | null;
   readonly patternStatus: ReturnType<typeof applyStonePattern>["status"] | null;
   applyPattern: (pattern: StonePattern) => void;
+  mirrorPattern: (sourceIndex: number | null) => void;
   readonly swapStatus: ReturnType<typeof swapStones>["status"] | null;
   selectStone: (index: number) => void;
   swapStones: (from: number, to: number) => boolean;
@@ -150,6 +151,12 @@ export function createBraceletStore(initialPieces: readonly BraceletPiece[]) {
       if (result.status !== "applied") return { patternStatus: result.status };
 
       return { pieces: result.pieces, patternStatus: result.status, stoneHistory: historyAfterOtherEdit(state, result.pieces) };
+    }),
+    mirrorPattern: (sourceIndex) => set((state) => {
+      const result = mirrorStonePattern(state.pieces, sourceIndex);
+      if (result.status !== "applied") return { patternStatus: result.status };
+
+      return { pieces: result.pieces, patternStatus: null, stoneHistory: historyAfterOtherEdit(state, result.pieces) };
     }),
     swapStatus: null,
     selectStone: (index) => set((state) => state.pieces[index]?.kind === "stone"
