@@ -11,12 +11,11 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 ## Personalización y espacio del builder
 
 - Confirmar los materiales de las dos referencias de Heriberto para reproducir sus combinaciones exactas. El generador inicial ya puede reflejar una mitad en la otra tomando la placa como referencia.
-- Ampliar la variedad de patrones con los materiales disponibles, más allá de repetir bloques de tres piedras.
 
 ## Patrones de color para la vista inicial
 
 - Continuar la investigación de paletas y secuencias para la pulsera aleatoria de inicio. Probar materiales del catálogo por diámetro y considerar el tono de fondo, el acabado mate, los reflejos metálicos y las vetas o motas de cada textura.
-- La vista inicial ya elige una paleta compatible y una secuencia de 20 piedras. Puede mostrar un patrón en espejo, una transición o una distribución por bloques con acentos. Queda pendiente ajustar la distribución de cada variante con muestras físicas.
+- La vista inicial ya elige una paleta compatible y una secuencia de 20 piedras. Puede mostrar un patrón en espejo, una transición o una distribución por bloques con acentos. Las longitudes de los bloques varían y «Generar otro diseño» garantiza un cambio respecto al actual si hay otro material compatible. Queda pendiente ajustar la distribución de cada variante con muestras físicas.
 - Comparar las propuestas con el visor en fondo claro y oscuro. Verificar que se distingan las piezas y la placa y que las texturas más llamativas conserven protagonismo. Usar los colores del catálogo como referencia inicial y contrastar con las muestras físicas cuando estén disponibles.
 
 Primeras propuestas con materiales AD de 10 mm:

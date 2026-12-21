@@ -9,13 +9,15 @@ const palettes = [
   ["Ágata negra", "Rodonita", "Perlin Tourmaline"],
 ] as const;
 
-// Start next to the plate, then reflect the same sequence across the bracelet.
-const mirroredHalf = [2, 0, 0, 1, 1, 1, 0, 0, 2, 0];
-const patterns = [
-  [...mirroredHalf, ...[...mirroredHalf].reverse()],
-  [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0],
-  [2, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, 0, 0],
-];
+const layouts = [
+  { mirrored: true, blocks: [[2, 1], [0, 2], [1, 3], [0, 2], [2, 1], [0, 1]] },
+  { mirrored: false, blocks: [[0, 4], [1, 3], [2, 5], [1, 3], [0, 5]] },
+  { mirrored: false, blocks: [[2, 1], [0, 4], [1, 2], [0, 4], [2, 1], [0, 2], [1, 2], [0, 4]] },
+] as const;
+
+function sameMaterial(stone: Stone, other?: Stone) {
+  return stone.name === other?.name && stone.finish === other.finish;
+}
 
 export function createStoneDesign(
   catalog: readonly StoneMaterial[],
@@ -33,29 +35,38 @@ export function createStoneDesign(
     return stone ? [stone] : [];
   })).filter((palette) => palette.length === 3);
   if (availablePalettes.length === 0) {
+    const pool = [...materials];
     availablePalettes.push(Array.from({ length: Math.min(3, materials.length) }, () => {
-      const index = Math.floor(random() * materials.length);
-      return materials.splice(index, 1)[0].stone;
+      const index = Math.floor(random() * pool.length);
+      return pool.splice(index, 1)[0].stone;
     }));
   }
 
-  const makeDesign = (palette: readonly Stone[], pattern: readonly number[]) =>
-    Array.from({ length: count }, (_, index) => {
-      const offset = pattern === patterns[0]
-        ? Math.floor(Math.min(index, count - 1 - index) * pattern.length / count)
-        : Math.floor(index * pattern.length / count);
-      return palette[pattern[offset] % palette.length];
-    });
-
-  if (current.length === 0) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     const palette = availablePalettes[Math.floor(random() * availablePalettes.length)];
-    return makeDesign(palette, patterns[Math.floor(random() * patterns.length)]);
+    const layout = layouts[Math.floor(random() * layouts.length)];
+    const halfLength = layout.mirrored ? Math.ceil(count / 2) : count;
+    let totalWeight = 0;
+    const blocks = layout.blocks.map(([material, weight]) => {
+      totalWeight += weight * (0.5 + random());
+      return { stone: palette[material % palette.length], end: totalWeight };
+    });
+    const design = Array.from({ length: count }, (_, index) => {
+      const offset = layout.mirrored ? Math.min(index, count - 1 - index) : index;
+      const position = (offset + 0.5) * totalWeight / halfLength;
+      return blocks.find(({ end }) => position < end)!.stone;
+    });
+    if (design.length !== current.length || design.some((stone, index) => !sameMaterial(stone, current[index]))) {
+      return design;
+    }
   }
 
-  const alternatives = availablePalettes.flatMap((palette) => patterns.map((pattern) => makeDesign(palette, pattern)))
-    .filter((design) => design.some((stone, index) =>
-      stone.name !== current[index]?.name || stone.finish !== current[index]?.finish));
-  return alternatives.length > 0 ? alternatives[Math.floor(random() * alternatives.length)] : current;
+  // Even a constant random source must produce a change if another material exists.
+  const replacements = materials.filter(({ stone }) => !sameMaterial(stone, current[0]));
+  if (replacements.length === 0) return current;
+  const design = [...current];
+  design[0] = replacements[Math.floor(random() * replacements.length)].stone;
+  return design;
 }
 
 export function createPreviewBracelet(catalog: readonly StoneMaterial[], random = Math.random) {

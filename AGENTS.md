@@ -83,6 +83,7 @@ Si un agente encuentra un error, debe reportarlo y devolver la tarea al responsa
 
 - Architect Agent (AG-002): archivos de configuración raíz, incluidos package.json, tsconfig.json, vite.config.ts, ESLint y Prettier. AR-005 sigue vigente.
 - Orchestrator Agent (AG-001): planes de trabajo en docs/plans/.
+- Uso eficiente de Codex: aplicar los pasos y formatos breves en inglés descritos en [el plan de trabajo](docs/PENDIENTES.md#forma-de-trabajo-en-codex).
 - Reportes de agentes: en el Pull Request correspondiente. AG-011 entrega su revisión en la sesión de solo lectura; el propietario o un operador autorizado expresamente con acceso a GitHub transcribe el reporte al PR, identificando su procedencia y sin atribuir a AG-011 una aprobación formal de GitHub. No se concede permiso de escritura al agente revisor.
 
 ## Reglas de Git aprobadas
