@@ -36,3 +36,18 @@ export function applyStonePattern(
   if (stoneCount === 0) return { status: "no-stones" };
   return { status: "applied", pieces: next };
 }
+
+export function applyStoneSequence(pieces: readonly BraceletPiece[], sequence: readonly Stone[]) {
+  if (!hasExactlyOneLogoPlate(pieces) || sequence.length !== pieces.length - 1 ||
+      !sequence.every(hasCompatibleFinish)) return undefined;
+
+  let index = 0;
+  const next = [...pieces];
+  for (const [position, piece] of pieces.entries()) {
+    if (piece.kind !== "stone") continue;
+    const stone = sequence[index++];
+    if (stone.diameterMm !== piece.diameterMm) return undefined;
+    next[position] = stone;
+  }
+  return next;
+}

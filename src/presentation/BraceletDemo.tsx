@@ -1,3 +1,4 @@
+import { createStoneDesign } from "../catalog/previewBracelet";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { getBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
@@ -108,6 +109,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const replacePlate = useStore(braceletStore, (state) => state.replacePlate);
   const replaceStone = useStore(braceletStore, (state) => state.replaceStone);
   const applyPattern = useStore(braceletStore, (state) => state.applyPattern);
+  const applySequence = useStore(braceletStore, (state) => state.applySequence);
   const patternStatus = useStore(braceletStore, (state) => state.patternStatus);
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
   const selectedStone = plateSelected || selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
@@ -129,6 +131,14 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
     setPlateSelected(piece.kind === "logo-plate");
     if (piece.kind === "stone") selectStone(index);
     setActiveTab("catalog");
+  }
+
+  function generateDesign() {
+    const stones = pieces.filter((piece) => piece.kind === "stone");
+    const next = createStoneDesign(materials, stones.length, Math.random, stones);
+    applySequence(next);
+    setApplyToAll(false);
+    setPlateSelected(false);
   }
   const preview = wristSizeCm === null ? previewPieces : undefined;
   const previewStone = preview?.find((piece) => piece.kind === "stone");
@@ -198,6 +208,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             stoneSurfaces={stoneSurfaces}
             stoneColors={stoneColors}
             selectedPieceIndex={selectedPieceIndex}
+            focusSelectedStone={previewPieces !== undefined}
             preview={preview !== undefined}
             onSelectPiece={preview ? undefined : selectPiece}
           />
@@ -257,6 +268,10 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 setPlateSelected(false);
               }}>
               Aplicar a todas las piedras
+            </button>
+            <button type="button" className={styles.bulkMaterialToggle}
+              disabled={materials.length < 2 || !firstStone || plateIndex < 0} onClick={generateDesign}>
+              Generar otro diseño
             </button>
             {plateSelected && <>
               <fieldset>

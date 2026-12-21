@@ -11,9 +11,7 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 ## Personalización y espacio del builder
 
 - Confirmar los materiales de las dos referencias de Heriberto para reproducir sus combinaciones exactas. El generador inicial ya puede reflejar una mitad en la otra tomando la placa como referencia.
-- Al seleccionar una piedra, enfocar con el visor la piedra seleccionada.
 - Ampliar la variedad de patrones con los materiales disponibles, más allá de repetir bloques de tres piedras.
-- Agregar en Catálogo una acción para generar un diseño aleatorio mientras el cliente personaliza su pulsera.
 
 ## Patrones de color para la vista inicial
 
