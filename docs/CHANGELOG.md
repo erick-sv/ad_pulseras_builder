@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## En desarrollo
+
+- El builder permite agregar diseños al carrito, ajustar cantidades, eliminar artículos y pasar a un cobro simulado con confirmación de prueba.
+- La vista inicial aleatoria usa 20 piedras y una placa. El carrito muestra una imagen JPEG del diseño, se conserva en el mismo navegador y elimina la miniatura junto con su artículo.
+
 ## 0.2.1
 
 - Primera tanda del catálogo AD de 10 mm, con 23 variantes procedentes de las dos listas del propietario. Consulta [Materiales AD](MATERIALS.md).

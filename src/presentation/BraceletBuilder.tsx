@@ -2,10 +2,9 @@ import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
 import { loadStoneCatalog, type StoneMaterial } from "../catalog/stoneCatalog";
-import type { Stone } from "../domain/replaceLogoPlate";
+import { logoPlates, type Stone } from "../domain/replaceLogoPlate";
 import { isWristSizeCm, wristSizesCm, type WristSizeCm } from "../domain/wristSize";
-
-import { buildEstimatedBracelet, findWristSizeEstimate } from "../domain/wristSizeEstimates";
+import { findWristSizeEstimate } from "../domain/wristSizeEstimates";
 import { BraceletDemo } from "./BraceletDemo";
 import styles from "./BraceletDemo.module.scss";
 
@@ -81,9 +80,7 @@ function ConfiguredBuilder({ catalog }: { readonly catalog: readonly StoneMateri
       const index = Math.floor(Math.random() * materials.length);
       return materials.splice(index, 1)[0].stone;
     });
-    const sample = buildEstimatedBracelet(15, initial) ?? [];
-    let index = 0;
-    return sample.map((piece) => piece.kind === "stone" ? palette[index++ % palette.length] : piece);
+    return [logoPlates.chica, ...Array.from({ length: 20 }, (_, index) => palette[index % palette.length])];
   });
 
   return (

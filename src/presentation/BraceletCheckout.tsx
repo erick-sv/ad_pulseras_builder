@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { formatPesos } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
 
-export function BraceletCheckout({ subtotal, onBack }: {
+export function BraceletCheckout({ subtotal, onBack, onReturnToBuilder, onComplete }: {
   readonly subtotal: number;
   readonly onBack: () => void;
+  readonly onReturnToBuilder: () => void;
+  readonly onComplete: () => boolean;
 }) {
   const [code, setCode] = useState<string>();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -20,7 +22,7 @@ export function BraceletCheckout({ subtotal, onBack }: {
       </h2>
       {code ? (
         <>
-          <p>Gracias por elegir AD y personalizar su pulsera con nosotros.</p>
+          <p>Gracias por elegir AD y personalizar sus pulseras con nosotros.</p>
           <dl className={styles.checkoutCode}>
             <dt>Código de compra de prueba</dt>
             <dd><code>{code}</code></dd>
@@ -40,13 +42,14 @@ export function BraceletCheckout({ subtotal, onBack }: {
             <strong>AD Jewelry Store</strong>
             <span>Joyería artesanal · Desde 2017</span>
           </footer>
-          <button className={styles.renderButton} type="button" onClick={onBack}>Volver al builder</button>
+          <button className={styles.renderButton} type="button" onClick={onReturnToBuilder}>Volver al builder</button>
         </>
       ) : (
         <>
           <p>Formulario de ejemplo. Los datos son ficticios y esta prueba no genera ningún cargo.</p>
           <form onSubmit={(event) => {
             event.preventDefault();
+            if (code || !onComplete()) return;
             const reference = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0");
             setCode(`AD-DEMO-${reference.toUpperCase()}`);
           }}>
@@ -63,7 +66,7 @@ export function BraceletCheckout({ subtotal, onBack }: {
             </dl>
             <div className={styles.summaryActions}>
               <button className={styles.renderButton} type="submit">Confirmar compra de prueba</button>
-              <button className={styles.checkoutBack} type="button" onClick={onBack}>Volver al resumen</button>
+              <button className={styles.checkoutBack} type="button" onClick={onBack}>Volver al carrito</button>
             </div>
           </form>
         </>

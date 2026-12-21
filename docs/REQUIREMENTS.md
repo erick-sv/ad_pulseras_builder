@@ -19,7 +19,7 @@ Permitir que los clientes diseñen una pulsera personalizada mediante un configu
 
 El MVP será exclusivamente un simulador 3D integrado en el sitio React existente. Admitirá pulseras elásticas de piedras de 8 y 10 mm, con una pulsera generada a partir de las medidas confirmadas, sustitución individual de piedras desde Catálogo y placas con logotipo. Los separadores metálicos se reservan para fases futuras. La mezcla de diámetros depende de reglas de diseño aún pendientes.
 
-Quedan fuera del MVP el cobro, la persistencia de diseños, pedidos, pagos, carrito e integración comercial. No se prescribe un motor 3D ni otras dependencias.
+Quedan fuera del MVP el cobro real, la persistencia remota de diseños, los pedidos y la integración comercial. La demostración incorpora el carrito local y el cobro simulado descritos en RF-016. No se prescribe un motor 3D ni otras dependencias.
 
 ## 4. Actores
 
@@ -29,14 +29,14 @@ Quedan fuera del MVP el cobro, la persistencia de diseños, pedidos, pagos, carr
 
 ## 5. Requerimientos funcionales
 
-El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-010, RF-013, RF-018 y RF-019.
+El alcance indicado en la sección 3 está confirmado por el usuario. Los criterios de aceptación y funcionalidades adicionales son propuestas pendientes de aprobación, salvo el comportamiento de cámara de RF-002 y el alcance de demostración de RF-006, RF-008, RF-010, RF-013, RF-016, RF-018 y RF-019.
 
 El propietario autorizó para la demo del PR #42 simplificar Resumen a medidas, piezas y precio (RF-010), mostrar $3,500 MXN de base y $500 MXN adicionales por la placa grande (RF-013), y usar placa chica en los diseños iniciales (RF-006 y RF-018).
 
 | ID | Requerimiento | Criterio de aceptación | Fase |
 |---|---|---|---|
 | RF-001 | Visualizar una pulsera en 3D. | Se muestra una pulsera compuesta por piezas diferenciables. | MVP |
-| RF-002 | Inspeccionar la pulsera desde seis vistas diagonales predefinidas con zoom limitado. | Los botones Frente, Atrás, Izquierda, Derecha, Arriba y Abajo cambian el ángulo con una transición suave y pausada y marcan la vista activa. Los botones se muestran a la derecha del visor en escritorio y debajo en pantallas estrechas. El encuadre inicial muestra la pulsera completa en las seis vistas. La rueda o el pellizco permiten acercar dentro de sus límites y pueden recortar la pulsera para ver detalles. Cambiar de ángulo conserva el acercamiento. El visor desactiva el giro libre y el paneo. Cambiar de vista o de zoom conserva la configuración. Reemplazar la placa conserva el ángulo seleccionado. | MVP |
+| RF-002 | Inspeccionar la pulsera desde seis vistas diagonales predefinidas con zoom limitado. | Los botones Frente, Atrás, Izquierda, Derecha, Arriba y Abajo cambian el ángulo con una transición suave y pausada y marcan la vista activa. Los ángulos aparecen a la derecha del visor en pantallas amplias y dentro de un control desplegable de Vistas sobre el visor en pantallas compactas. El encuadre inicial muestra la pulsera completa en las seis vistas. La rueda o el pellizco permiten acercar dentro de sus límites y pueden recortar la pulsera para ver detalles. Cambiar de ángulo conserva el acercamiento. El visor desactiva el giro libre y el paneo. Cambiar de vista o de zoom conserva la configuración. Reemplazar la placa conserva el ángulo seleccionado. | MVP |
 | RF-003 | Consultar el catálogo de piedras. | Catálogo muestra las piezas del diseño y los materiales habilitados para sustituir la piedra seleccionada. La sustitución conserva la cantidad, el diámetro y la posición. | MVP |
 | RF-004 | Seleccionar una cuenta individual. | La cuenta seleccionada queda identificada visualmente. | MVP |
 | RF-005 | Sustituir una cuenta. | El material de la posición seleccionada cambia sin modificar las demás posiciones. | MVP |
@@ -50,9 +50,9 @@ El propietario autorizó para la demo del PR #42 simplificar Resumen a medidas, 
 | RF-013 | Mostrar el precio de la pulsera. | Resumen muestra $3,500 MXN de precio base con placa chica y un cargo adicional de $500 MXN cuando se elige la placa grande. | Demostración |
 | RF-014 | Guardar y recuperar diseños. | Se recupera una configuración previamente guardada sin alterar su composición. | Posterior |
 | RF-015 | Compartir diseños. | El destinatario puede consultar la configuración compartida. | Posterior |
-| RF-016 | Integrar el diseño con el carrito. | El carrito conserva la configuración exacta de la pieza seleccionada. | Posterior |
+| RF-016 | Agregar diseños al carrito de demostración. | El carrito guarda talla, piezas en orden, acabados y placa en el mismo navegador. Muestra una miniatura del diseño, agrupa configuraciones idénticas, permite ajustar cantidades o quitar artículos y muestra el total de unidades en el encabezado. Comprar abre el cobro simulado con el subtotal del carrito. Al confirmar se muestra el código de prueba y se eliminan los artículos y sus miniaturas del almacenamiento local. | Demostración |
 | RF-017 | Reordenar componentes mediante drag and drop. | Función retirada del alcance actual del builder. | Fuera de alcance |
-| RF-018 | Generar la pulsera inicial según las medidas. | El builder usa la tabla aprobada de DOMAIN_RULES.md y comienza con placa chica. Identifica como estimadas las combinaciones pendientes de prueba física. Mientras se eligen las medidas, el visor muestra una pulsera de ejemplo de 15 cm y 8 mm que gira salvo con movimiento reducido. Al elegir talla y diámetro, el builder carga la pulsera y abre Catálogo en la misma pantalla. | MVP |
+| RF-018 | Generar la pulsera inicial según las medidas. | El builder usa la tabla aprobada de DOMAIN_RULES.md y comienza con placa chica. Identifica como estimadas las combinaciones pendientes de prueba física. Mientras se eligen las medidas, el visor muestra una pulsera aleatoria de ejemplo con al menos 20 piezas de piedra y una placa, que gira salvo con movimiento reducido. Al elegir talla y diámetro, el builder carga la pulsera y abre Catálogo en la misma pantalla. | MVP |
 | RF-019 | Seleccionar piedras de 8 o 10 mm. | La selección de piedra pequeña de 8 mm o grande de 10 mm se combina con la talla. Al completar una combinación confirmada, la pulsera se genera automáticamente a partir de la tabla de cantidades iniciales de demostración. La mezcla de diámetros requiere reglas aprobadas. | MVP |
 | RF-020 | Aplicar patrones automáticos. | Función retirada del alcance actual del builder. | Fuera de alcance |
 | RF-021 | Integrar el simulador en el sitio React existente. | El configurador puede utilizarse dentro del sitio sin afectar sus funcionalidades existentes. | MVP |

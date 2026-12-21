@@ -1,4 +1,5 @@
 import { chromium, expect, test, type Locator } from "@playwright/test";
+import { chooseBraceletView } from "./fixtures/view-controls";
 import { editorTab } from "./fixtures/editor-tabs";
 
 async function countStonePixels(canvas: Locator) {
@@ -45,7 +46,7 @@ for (const viewport of [
 
     const editorCanvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");
     const orientation = "42.000,65.000";
-    await page.getByRole("button", { name: "Derecha", exact: true }).click();
+    await chooseBraceletView(page, "Derecha");
     await expect(editorCanvas).toHaveAttribute("data-camera-orientation", orientation, { timeout: 15_000 });
     const initialDistance = await editorCanvas.getAttribute("data-camera-distance");
     await editorCanvas.hover();
@@ -65,10 +66,9 @@ for (const viewport of [
     const studioCanvas = dialog.locator("canvas");
     await expect(studioCanvas).toBeVisible();
     await expect(close).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => studioCanvas.evaluate((canvas: HTMLCanvasElement) =>
+      canvas.width / canvas.getBoundingClientRect().width), { timeout: 15_000 }).toBeGreaterThan(1.4);
     await expect(studioCanvas).toBeInViewport({ ratio: 1 });
-    const density = await studioCanvas.evaluate((canvas: HTMLCanvasElement) =>
-      canvas.width / canvas.getBoundingClientRect().width);
-    expect(density).toBeGreaterThan(1.4);
     await page.waitForLoadState("networkidle");
     await expect.poll(async () => {
       const { jade, jasper } = await countStonePixels(studioCanvas);

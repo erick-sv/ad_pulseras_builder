@@ -2,10 +2,12 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { getBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
 import type { StoneMaterial } from "../catalog/stoneCatalog";
+import { addBracelet, changeBraceletQuantity, readBraceletCart, saveBraceletCart, type CartItem } from "../application/braceletCart";
 import type { createBraceletStore } from "../application/braceletStore";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
 import { matchesComfortableWristReference } from "../domain/wristSizeReferences";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
+import { BraceletCart } from "./BraceletCart";
 import { BraceletCheckout } from "./BraceletCheckout";
 import { BraceletPieceList } from "./BraceletPieceList";
 import { BraceletSummary, formatPesos } from "./BraceletSummary";
@@ -46,8 +48,35 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   readonly previewPieces?: readonly BraceletPiece[];
   readonly renderSizing: (onConfigured: () => void, verifiedFit: boolean) => ReactNode;
 }) {
-  const purchaseButton = useRef<HTMLButtonElement>(null);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const captureThumbnail = useRef<(() => string | undefined) | null>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const cartButton = useRef<HTMLButtonElement>(null);
+  const [items, setItems] = useState(readBraceletCart);
+  const [screen, setScreen] = useState<"builder" | "cart" | "checkout">("builder");
+  const [checkoutSubtotal, setCheckoutSubtotal] = useState(0);
+  const [cartMessage, setCartMessage] = useState("");
+  const cartQuantity = items.reduce((total, item) => total + item.quantity, 0);
+  const cartSubtotal = items.reduce((total, item) => total + item.quantity * getBraceletPrice(item.pieces).subtotal, 0);
+
+  function updateCart(nextItems: readonly CartItem[], message = "") {
+    const saved = saveBraceletCart(nextItems);
+    if (!saved && nextItems.length === 0) {
+      setCartMessage("No se pudo vaciar el carrito guardado. Inténtalo de nuevo.");
+      return false;
+    }
+    setItems(nextItems);
+    setCartMessage(saved ? message : "El carrito se actualizó en esta página, pero el navegador no pudo guardarlo.");
+    return saved;
+  }
+
+  function returnToBuilder() {
+    setScreen("builder");
+    requestAnimationFrame(() => {
+      const target = addButton.current;
+      if (target && !target.disabled && target.getClientRects().length) target.focus();
+      else cartButton.current?.focus();
+    });
+  }
   const renderDialog = useRef<HTMLDialogElement>(null);
   const renderButton = useRef<HTMLButtonElement>(null);
   const catalogTab = useRef<HTMLButtonElement>(null);
@@ -127,10 +156,25 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             <p>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
           </div>
         </div>
+        <button className={styles.cartToggle} type="button" ref={cartButton}
+          aria-label={`Carrito, ${cartQuantity} ${cartQuantity === 1 ? "artículo" : "artículos"}`}
+          aria-current={screen === "cart" ? "page" : undefined} onClick={() => setScreen("cart")}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
+            strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 3h3l2.6 12h11.8l2.1-8.5H6" />
+            <circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" />
+          </svg>
+          <span>Carrito</span>
+          <span className={styles.cartBadge} aria-hidden="true">{cartQuantity}</span>
+        </button>
       </header>
-      <div className={styles.workspace} hidden={checkoutOpen}>
+      <p className={styles.cartStatus} role="status">{cartMessage}</p>
+      <div className={`${styles.workspace} ${visibleTab === "catalog" ? styles.catalogWorkspace : ""}`}
+        hidden={screen !== "builder"}>
         <div className={styles.viewer}>
           <BraceletViewer
+            active={screen === "builder" && !studioOpen}
+            captureRef={captureThumbnail}
             pieces={preview ?? pieces}
             stoneSurfaces={stoneSurfaces}
             stoneColors={stoneColors}
@@ -149,6 +193,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 role="tab"
                 id={`editor-tab-${id}`}
                 aria-controls={`editor-panel-${id}`}
+                aria-label={label}
                 aria-selected={visibleTab === id}
                 tabIndex={visibleTab === id ? 0 : -1}
                 disabled={Boolean(preview) && id !== "sizing"}
@@ -170,7 +215,12 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                   event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
                 }}
               >
-                {label}
+                {id === "sizing" && wristSizeCm !== null ? (
+                  <>
+                    <span className={styles.fullTabLabel}>{label}</span>
+                    <span className={styles.compactTabLabel}>{wristSizeCm} cm · {stoneDiameterMm} mm</span>
+                  </>
+                ) : label}
               </button>
             ))}
           </div>
@@ -181,16 +231,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             hidden={visibleTab !== "catalog"}
             tabIndex={selectedPieceIndex === null ? 0 : undefined}
           >
-            {unverifiedFit && <p>Ajuste pendiente de verificar para esta configuración.</p>}
-            <section aria-labelledby="bracelet-pieces">
-              <h2 id="bracelet-pieces">Piezas de la pulsera</h2>
-              <BraceletPieceList
-                pieces={pieces}
-                stoneColors={stoneColors}
-                selectedPieceIndex={selectedPieceIndex}
-                onSelectPiece={selectPiece}
-              />
-            </section>
+            {unverifiedFit && <p className={styles.fitNotice}>Ajuste pendiente de verificar.</p>}
             {plateSelected && <>
               <fieldset>
                 <legend>Reemplazar placa con logotipo</legend>
@@ -218,7 +259,6 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
               {selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
               <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
                 <legend>{catalogLabel}</legend>
-                {previewPieces && <p>Apariencia de referencia.</p>}
                 <div className={styles.materials}>
                   {materials.map(({ stone, color, textureUrl }) => (
                     <button
@@ -238,7 +278,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                         style={{ backgroundColor: color, backgroundImage: `url("${import.meta.env.BASE_URL + textureUrl}")` }}
                         aria-hidden="true"
                       />
-                      <span>{stone.name}{stone.finish === "matte" ? " mate" : ""}</span>
+                      <span className={styles.materialName}>{stone.name}{stone.finish === "matte" ? " mate" : ""}</span>
                       <span className={styles.diameter}>{stone.diameterMm} mm</span>
                     </button>
                   ))}
@@ -246,6 +286,17 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
               </fieldset>
               <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
             </>}
+            <section aria-labelledby="bracelet-pieces">
+              <details className={styles.pieceDetails} open>
+                <summary id="bracelet-pieces">Piezas de la pulsera</summary>
+              <BraceletPieceList
+                pieces={pieces}
+                stoneColors={stoneColors}
+                selectedPieceIndex={selectedPieceIndex}
+                onSelectPiece={selectPiece}
+              />
+              </details>
+            </section>
           </div>
           <div role="tabpanel" id="editor-panel-sizing"
             aria-labelledby="editor-tab-sizing" hidden={visibleTab !== "sizing"}>
@@ -258,9 +309,11 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           <div role="tabpanel" id="editor-panel-summary" aria-labelledby="editor-tab-summary" hidden={visibleTab !== "summary"} tabIndex={0}>
             <BraceletSummary pieces={pieces} wristSizeCm={wristSizeCm} />
             <div className={styles.summaryActions}>
-              <button className={styles.renderButton} ref={purchaseButton} type="button"
-                disabled={wristSizeCm === null || pieces.length === 0} onClick={() => setCheckoutOpen(true)}>
-                Comprar
+              <button className={styles.renderButton} ref={addButton} type="button"
+                disabled={wristSizeCm === null || pieces.length === 0} onClick={() => {
+                  if (wristSizeCm !== null) updateCart(addBracelet(items, wristSizeCm, pieces, () => captureThumbnail.current?.()), "Pulsera agregada al carrito.");
+                }}>
+                Agregar al carrito
               </button>
               <button className={styles.renderButton} ref={renderButton} type="button" aria-haspopup="dialog" onClick={() => {
                 renderDialog.current?.showModal();
@@ -288,11 +341,20 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           </div>
         </section>
       </div>
-      {checkoutOpen && (
-        <BraceletCheckout subtotal={getBraceletPrice(pieces).subtotal} onBack={() => {
-          setCheckoutOpen(false);
-          requestAnimationFrame(() => purchaseButton.current?.focus());
-        }} />
+      {screen === "cart" && (
+        <BraceletCart items={items} subtotal={cartSubtotal} onBack={returnToBuilder}
+          onCheckout={() => {
+            if (items.length === 0) return;
+            setCheckoutSubtotal(cartSubtotal);
+            setCartMessage("");
+            setScreen("checkout");
+          }}
+          onChangeQuantity={(id, change) => updateCart(changeBraceletQuantity(items, id, change))}
+          onRemove={(id) => updateCart(items.filter((item) => item.id !== id), "Pulsera eliminada del carrito.")} />
+      )}
+      {screen === "checkout" && (
+        <BraceletCheckout subtotal={checkoutSubtotal} onBack={() => setScreen("cart")}
+          onReturnToBuilder={returnToBuilder} onComplete={() => updateCart([])} />
       )}
     </main>
   );
