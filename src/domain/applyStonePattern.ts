@@ -36,35 +36,3 @@ export function applyStonePattern(
   if (stoneCount === 0) return { status: "no-stones" };
   return { status: "applied", pieces: next };
 }
-
-// The plate and, for an odd stone count, the opposite stone lie on the axis.
-export function mirrorStonePattern(
-  pieces: readonly BraceletPiece[],
-  selectedStoneIndex: number | null,
-): PatternResult {
-  if (!hasExactlyOneLogoPlate(pieces)) return { status: "invalid-plate-count" };
-
-  const plateIndex = pieces.findIndex((piece) => piece.kind === "logo-plate");
-  const stoneCount = pieces.length - 1;
-  if (stoneCount === 0) return { status: "no-stones" };
-
-  const indexAt = (offset: number) => (plateIndex + offset + pieces.length) % pieces.length;
-  const pairs = Math.floor(stoneCount / 2);
-  const selectedOffset = selectedStoneIndex === null ? 0
-    : (selectedStoneIndex - plateIndex + pieces.length) % pieces.length;
-  const direction = selectedOffset > stoneCount - pairs ? -1 : 1;
-  const next = [...pieces];
-
-  for (let offset = 1; offset <= pairs; offset++) {
-    const source = pieces[indexAt(direction * offset)];
-    const targetIndex = indexAt(-direction * offset);
-    const target = pieces[targetIndex];
-    if (source.kind !== "stone" || target.kind !== "stone" || source.diameterMm !== target.diameterMm) {
-      return { status: "different-diameter" };
-    }
-    if (!hasCompatibleFinish(source)) return { status: "incompatible-finish" };
-    next[targetIndex] = source;
-  }
-
-  return { status: "applied", pieces: next };
-}

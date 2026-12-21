@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
+import { createPreviewBracelet } from "../catalog/previewBracelet";
 import { loadStoneCatalog, type StoneMaterial } from "../catalog/stoneCatalog";
-import { logoPlates, type Stone } from "../domain/replaceLogoPlate";
+import type { Stone } from "../domain/replaceLogoPlate";
 import { isWristSizeCm, wristSizesCm, type WristSizeCm } from "../domain/wristSize";
 import { findWristSizeEstimate } from "../domain/wristSizeEstimates";
 import { BraceletDemo } from "./BraceletDemo";
@@ -73,15 +74,7 @@ function BraceletMeasurements({ store, catalog, onConfigured, verifiedFit }: {
 
 function ConfiguredBuilder({ catalog }: { readonly catalog: readonly StoneMaterial[] }) {
   const [store] = useState(() => createBraceletStore([]));
-  const [previewPieces] = useState(() => {
-    const initial = catalog[0].stone;
-    const materials = catalog.filter(({ stone }) => stone.diameterMm === initial.diameterMm);
-    const palette = Array.from({ length: Math.min(3, materials.length) }, () => {
-      const index = Math.floor(Math.random() * materials.length);
-      return materials.splice(index, 1)[0].stone;
-    });
-    return [logoPlates.chica, ...Array.from({ length: 20 }, (_, index) => palette[index % palette.length])];
-  });
+  const [previewPieces] = useState(() => createPreviewBracelet(catalog));
 
   return (
     <BraceletDemo braceletStore={store} catalog={catalog} catalogLabel="Materiales AD" previewPieces={previewPieces}
