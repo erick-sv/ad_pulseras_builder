@@ -44,7 +44,7 @@ test("moves the camera for all six buttons and preserves it during plate replace
   const rightOrientation = views[3][1];
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" }).getByRole("listitem");
 
-  await page.getByRole("button", { name: "Placa chica", exact: true }).click();
+  await page.getByRole("button", { name: "Placa chica", exact: true }).press("Enter");
   const rightImage = await canvas.screenshot();
   await page.getByRole("button", { name: "Usar placa grande" }).click();
   await editorTab(page, "Catálogo").click();

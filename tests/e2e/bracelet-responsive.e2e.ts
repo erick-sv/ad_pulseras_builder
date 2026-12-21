@@ -13,14 +13,15 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   expect((await sizeTab.boundingBox())!.height).toBe(44);
   await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toBeVisible();
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
-  await pieces.getByRole("button", { name: "Ágata negra · 10 mm · Pieza 2", exact: true }).click();
+  await expect(pieces).toHaveCSS("clip-path", "inset(50%)");
+  await pieces.getByRole("button", { name: "Ágata negra · 10 mm · Pieza 2", exact: true }).press("Enter");
   const materials = page.getByRole("group", { name: "Materiales AD" });
   await expect(page.getByText("Apariencia de referencia.", { exact: true })).toHaveCount(0);
   const material = materials.getByRole("button", { name: "Usar ágata rosa · 10 mm" });
   const box = (await material.boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(box.height).toBeLessThan(72);
-  expect((await materials.boundingBox())!.y).toBeLessThan((await pieces.boundingBox())!.y);
+  await expect(page.getByRole("heading", { name: "Visor 3D" })).toHaveCount(0);
   const canvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");
   const toggle = page.getByRole("button", { name: /^Vistas ·/ });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");

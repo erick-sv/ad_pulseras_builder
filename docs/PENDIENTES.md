@@ -14,11 +14,7 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 - Incorporar los patrones simétricos de Heriberto. Usar la placa como referencia y reflejar la secuencia de una mitad en la otra, de manera que las piezas a igual distancia de la placa coincidan. Las fotos compartidas muestran dos referencias visuales, una en tonos negros y dorados y otra en morado, blanco y azul. Confirmar los nombres de los materiales antes de asignarlos a variantes del catálogo.
 - En móvil y tableta, quitar el botón de ángulos y permitir que el usuario gire la pulsera libremente con los dedos.
 - Al seleccionar una piedra, enfocar con el visor la piedra seleccionada.
-- Retirar el menú «Piezas de la pulsera».
 - Ampliar la variedad de patrones con los materiales disponibles, más allá de repetir bloques de tres piedras.
-- Retirar de la vista inicial la leyenda «Pulsera de ejemplo» y el conteo de piedras que la acompaña.
-- Unificar el encabezado «Configurador de pulseras» con el bloque del visor y retirar el título «Visor 3D».
-- Dar al builder más espacio en pantalla.
 - Agregar en Catálogo una acción para generar un diseño aleatorio mientras el cliente personaliza su pulsera.
 
 ## Patrones de color para la vista inicial

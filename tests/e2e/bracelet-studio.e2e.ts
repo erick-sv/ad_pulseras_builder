@@ -37,10 +37,10 @@ for (const viewport of [
     await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
     await page.getByRole("button", { name: "Cargar muestra" }).click();
     await editorTab(page, "Catálogo").click();
-    await page.getByRole("button", { name: "Jade · 10 mm · Pieza 3", exact: true }).click();
+    await page.getByRole("button", { name: "Jade · 10 mm · Pieza 3", exact: true }).press("Enter");
     await page.getByRole("button", { name: "Usar jaspe rojo · 10 mm", exact: true }).click();
     const selected = page.getByRole("button", { name: "Jaspe rojo · 10 mm · Pieza 3", exact: true });
-    await selected.click();
+    await selected.press("Enter");
     const sequence = page.getByRole("region", { name: "Piezas de la pulsera" });
     const before = await sequence.getByRole("listitem").allTextContents();
 
@@ -114,7 +114,7 @@ test("explains the studio fallback and allows returning to editing", async ({ ba
     await dialog.getByRole("button", { name: "Cerrar" }).click();
     await expect(open).toBeFocused();
     await editorTab(page, "Catálogo").click();
-    await page.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true }).click();
+    await page.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true }).press("Enter");
     await expect(page.getByRole("button", { name: "Usar jade · 8 mm" })).toBeEnabled();
   } finally {
     await browser.close();

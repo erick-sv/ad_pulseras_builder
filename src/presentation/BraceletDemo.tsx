@@ -89,6 +89,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const renderButton = useRef<HTMLButtonElement>(null);
   const catalogTab = useRef<HTMLButtonElement>(null);
   const [plateSelected, setPlateSelected] = useState(false);
+  const [showKeyboardPieces, setShowKeyboardPieces] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<EditorTab>("catalog");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
@@ -154,8 +155,9 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           </div>
         </div>
       )}
-      <header className={styles.topBar}>
+      <header className={styles.topBar} data-builder={screen === "builder" ? "" : undefined}>
         <img className={styles.topBarMark} src={brandMark} alt="AD" width="44" height="21" />
+        <h1>Configurador de pulseras</h1>
         <button className={styles.cartToggle} type="button" ref={cartButton}
           aria-label={`Carrito, ${cartQuantity} ${cartQuantity === 1 ? "artículo" : "artículos"}`}
           aria-current={screen === "cart" ? "page" : undefined} onClick={() => setScreen("cart")}>
@@ -169,10 +171,6 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             data-added={cartAdditions > 0 ? "" : undefined} aria-hidden="true">{cartQuantity}</span>
         </button>
       </header>
-      <div className={styles.header}>
-        <h1>Configurador de pulseras</h1>
-        <p>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
-      </div>
       <p className={styles.cartStatus} role="status">{cartMessage}</p>
       <div className={`${styles.workspace} ${visibleTab === "catalog" ? styles.catalogWorkspace : ""}`}
         hidden={screen !== "builder"}>
@@ -185,7 +183,10 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             stoneColors={stoneColors}
             selectedPieceIndex={selectedPieceIndex}
             preview={preview !== undefined}
-            onSelectPiece={preview ? undefined : selectPiece}
+            onSelectPiece={preview ? undefined : (index) => {
+              setShowKeyboardPieces(false);
+              selectPiece(index);
+            }}
           />
         </div>
         <section className={styles.editor} aria-label="Edición de la pulsera">
@@ -291,21 +292,20 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
               </fieldset>
               <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
             </>}
-            <section aria-labelledby="bracelet-pieces">
-              <details className={styles.pieceDetails} open>
-                <summary id="bracelet-pieces">Piezas de la pulsera</summary>
+            <section className={styles.keyboardPieces} aria-label="Piezas de la pulsera"
+              data-revealed={showKeyboardPieces ? "" : undefined} onFocus={() => setShowKeyboardPieces(true)}>
               <BraceletPieceList
                 pieces={pieces}
                 stoneColors={stoneColors}
                 selectedPieceIndex={selectedPieceIndex}
                 onSelectPiece={selectPiece}
               />
-              </details>
             </section>
           </div>
           <div role="tabpanel" id="editor-panel-sizing"
             aria-labelledby="editor-tab-sizing" hidden={visibleTab !== "sizing"}>
             {renderSizing(() => {
+              setShowKeyboardPieces(false);
               setPlateSelected(false);
               setActiveTab("catalog");
               requestAnimationFrame(() => catalogTab.current?.focus());

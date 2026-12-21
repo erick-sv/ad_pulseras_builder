@@ -8,7 +8,7 @@ test("offers one Jade finish and changes material without a success message", as
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const jade = pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true });
 
-  await jade.click();
+  await jade.press("Enter");
   await expect(jade).toHaveAttribute("aria-pressed", "true");
   await expect(catalog.getByRole("combobox", { name: "Acabado de la pieza" })).toHaveCount(0);
 
