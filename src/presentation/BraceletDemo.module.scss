@@ -152,6 +152,7 @@
 
 .page {
   box-sizing: border-box;
+  --top-bar-height: calc(48px + env(safe-area-inset-top, 0px));
   min-height: 100vh;
   max-width: 100rem;
   margin-inline: auto;
@@ -194,31 +195,6 @@
   }
 }
 
-.brandHeading {
-  display: flex;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  align-items: center;
-  gap: clamp(0.75rem, 2vw, 1.25rem);
-}
-
-.headerMark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: clamp(3.25rem, 8vw, 4.5rem);
-  aspect-ratio: 1;
-  border: 1px solid #65563c;
-  border-radius: 0.625rem;
-  background: #1c1c1c;
-
-  img {
-    width: 76%;
-    height: auto;
-    filter: brightness(0) invert(1);
-  }
-}
-
 .introBrand {
   display: grid;
   justify-items: center;
@@ -232,7 +208,7 @@
 .brandIntro {
   position: fixed;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   display: grid;
   place-items: center;
   background: #ececea;
@@ -715,11 +691,26 @@
   }
 }
 
-.header {
+.topBar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  box-sizing: border-box;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  min-height: var(--top-bar-height);
+  margin-block-end: 0.5rem;
+  padding-block-start: env(safe-area-inset-top, 0px);
+  padding-inline: 0.75rem;
+  border: 1px solid #554a38;
+  border-radius: 0.5rem;
+  background: #1c1c1c;
+}
+
+.topBarMark {
+  filter: brightness(0) invert(1);
 }
 
 .cartToggle {
@@ -755,6 +746,17 @@
   font-size: 0.875rem;
   font-weight: 700;
   text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cartBadge[data-added] {
+    animation: cart-badge-add 380ms ease-out both;
+  }
+}
+
+@keyframes cart-badge-add {
+  0%, 100% { transform: scale(1); }
+  36% { transform: scale(1.22); }
 }
 
 .cartStatus {
@@ -939,7 +941,7 @@
 
     .viewer {
       position: sticky;
-      top: 0.75rem;
+      top: calc(var(--top-bar-height) + 0.5rem);
     }
   }
 }
