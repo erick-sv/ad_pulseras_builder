@@ -34,6 +34,14 @@ const stoneMessages = {
   "different-diameter": "El material de demostración debe conservar el diámetro de la pieza.",
 };
 
+const patternMessages = {
+  applied: "Material aplicado a todas las piedras.",
+  "invalid-plate-count": "La pulsera debe tener exactamente una placa con logotipo.",
+  "no-stones": "La pulsera todavía no tiene piedras.",
+  "different-diameter": stoneMessages["different-diameter"],
+  "incompatible-finish": incompatibleFinishMessage,
+};
+
 const messages = {
   replaced: "Placa reemplazada.",
   "invalid-plate-count": "La pulsera debe tener exactamente una placa con logotipo.",
@@ -89,6 +97,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const renderButton = useRef<HTMLButtonElement>(null);
   const catalogTab = useRef<HTMLButtonElement>(null);
   const [plateSelected, setPlateSelected] = useState(false);
+  const [applyToAll, setApplyToAll] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<EditorTab>("catalog");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
@@ -98,17 +107,25 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const status = useStore(braceletStore, (state) => state.replacementStatus);
   const replacePlate = useStore(braceletStore, (state) => state.replacePlate);
   const replaceStone = useStore(braceletStore, (state) => state.replaceStone);
+  const applyPattern = useStore(braceletStore, (state) => state.applyPattern);
+  const patternStatus = useStore(braceletStore, (state) => state.patternStatus);
   const stoneStatus = useStore(braceletStore, (state) => state.stoneReplacementStatus);
   const selectedStone = plateSelected || selectedStoneIndex === null ? undefined : pieces[selectedStoneIndex];
   const stoneDiameterMm = useStore(braceletStore, (state) => state.stoneDiameterMm);
   const materials = catalog.filter(({ stone }) => stone.diameterMm === stoneDiameterMm);
   const plateIndex = pieces.findIndex((piece) => piece.kind === "logo-plate");
   const activePlate = pieces[plateIndex];
-  const selectedPieceIndex = plateSelected ? plateIndex : selectedStoneIndex;
+  const selectedPieceIndex = applyToAll ? null : plateSelected ? plateIndex : selectedStoneIndex;
+  const firstStone = pieces.find((piece) => piece.kind === "stone");
+  const uniformStone = applyToAll && firstStone && pieces.every((piece) =>
+    piece.kind === "logo-plate" || (piece.name === firstStone.name && piece.finish === firstStone.finish))
+    ? firstStone : undefined;
+  const currentMaterial = applyToAll ? uniformStone : selectedStone;
 
   function selectPiece(index: number) {
     const piece = pieces[index];
     if (!piece) return;
+    setApplyToAll(false);
     setPlateSelected(piece.kind === "logo-plate");
     if (piece.kind === "stone") selectStone(index);
     setActiveTab("catalog");
@@ -234,6 +251,13 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             tabIndex={selectedPieceIndex === null ? 0 : undefined}
           >
             {unverifiedFit && <p className={styles.fitNotice}>Ajuste pendiente de verificar.</p>}
+            <button type="button" className={styles.bulkMaterialToggle} aria-pressed={applyToAll}
+              disabled={!firstStone} onClick={() => {
+                setApplyToAll(!applyToAll);
+                setPlateSelected(false);
+              }}>
+              Aplicar a todas las piedras
+            </button>
             {plateSelected && <>
               <fieldset>
                 <legend>Reemplazar placa con logotipo</legend>
@@ -258,8 +282,8 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
               <p role="status">{status === null ? "" : messages[status]}</p>
             </>}
             {!plateSelected && <>
-              {selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
-              <fieldset className={styles.catalog} disabled={selectedStone?.kind !== "stone"}>
+              {!applyToAll && selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
+              <fieldset className={styles.catalog} disabled={!applyToAll && selectedStone?.kind !== "stone"}>
                 <legend>{catalogLabel}</legend>
                 <div className={styles.materials}>
                   {materials.map(({ stone, color, textureUrl }) => (
@@ -267,10 +291,12 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                       key={stone.name}
                       className={styles.material}
                       type="button"
-                      aria-pressed={selectedStone?.kind === "stone" && selectedStone.name === stone.name}
+                      aria-pressed={currentMaterial?.kind === "stone" && currentMaterial.name === stone.name && currentMaterial.finish === stone.finish}
                       aria-label={`Usar ${stone.name.toLowerCase()}${stone.finish === "matte" ? " mate" : ""} · ${stone.diameterMm} mm`}
                       onClick={() => {
-                        if (selectedStoneIndex !== null && selectedStone?.name !== stone.name) {
+                        if (applyToAll) {
+                          applyPattern([stone]);
+                        } else if (selectedStoneIndex !== null && selectedStone?.name !== stone.name) {
                           replaceStone(selectedStoneIndex, stone);
                         }
                       }}
@@ -286,7 +312,9 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                   ))}
                 </div>
               </fieldset>
-              <p role="status">{stoneStatus === null ? "" : stoneMessages[stoneStatus]}</p>
+              <p role="status">{applyToAll
+                ? (patternStatus === null ? "" : patternMessages[patternStatus])
+                : (stoneStatus === null ? "" : stoneMessages[stoneStatus])}</p>
             </>}
             <section className={styles.keyboardPieces} aria-label="Piezas de la pulsera">
               <BraceletPieceList
@@ -300,6 +328,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           <div role="tabpanel" id="editor-panel-sizing"
             aria-labelledby="editor-tab-sizing" hidden={visibleTab !== "sizing"}>
             {renderSizing(() => {
+              setApplyToAll(false);
               setPlateSelected(false);
               setActiveTab("catalog");
               requestAnimationFrame(() => catalogTab.current?.focus());

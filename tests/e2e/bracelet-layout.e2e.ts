@@ -49,6 +49,8 @@ test("navigates catalog and summary by keyboard", async ({ page }) => {
   await expect(catalog).toBeFocused();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Aplicar a todas las piedras" })).toBeFocused();
+  await page.keyboard.press("Tab");
   const stone = page.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true });
   await expect(stone).toBeFocused();
   await page.keyboard.press("Enter");
