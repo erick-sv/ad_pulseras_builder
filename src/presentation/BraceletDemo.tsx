@@ -98,6 +98,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const catalogTab = useRef<HTMLButtonElement>(null);
   const [plateSelected, setPlateSelected] = useState(false);
   const [applyToAll, setApplyToAll] = useState(false);
+  const [showKeyboardPieces, setShowKeyboardPieces] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<EditorTab>("catalog");
   const wristSizeCm = useStore(braceletStore, (state) => state.wristSizeCm);
@@ -199,7 +200,10 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             stoneColors={stoneColors}
             selectedPieceIndex={selectedPieceIndex}
             preview={preview !== undefined}
-            onSelectPiece={preview ? undefined : selectPiece}
+            onSelectPiece={preview ? undefined : (index) => {
+              setShowKeyboardPieces(false);
+              selectPiece(index);
+            }}
           />
         </div>
         <section className={styles.editor} aria-label="Edición de la pulsera">
@@ -316,7 +320,8 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 ? (patternStatus === null ? "" : patternMessages[patternStatus])
                 : (stoneStatus === null ? "" : stoneMessages[stoneStatus])}</p>
             </>}
-            <section className={styles.keyboardPieces} aria-label="Piezas de la pulsera">
+            <section className={styles.keyboardPieces} aria-label="Piezas de la pulsera"
+              data-revealed={showKeyboardPieces ? "" : undefined} onFocus={() => setShowKeyboardPieces(true)}>
               <BraceletPieceList
                 pieces={pieces}
                 stoneColors={stoneColors}
@@ -329,6 +334,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             aria-labelledby="editor-tab-sizing" hidden={visibleTab !== "sizing"}>
             {renderSizing(() => {
               setApplyToAll(false);
+              setShowKeyboardPieces(false);
               setPlateSelected(false);
               setActiveTab("catalog");
               requestAnimationFrame(() => catalogTab.current?.focus());
