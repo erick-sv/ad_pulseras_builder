@@ -67,7 +67,7 @@ test("keeps the base-colored stone and working viewer if its texture fails", asy
   const canvas = page.locator("canvas");
   const select = page.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true });
   const amethyst = page.getByRole("button", { name: "Usar amatista · 8 mm", exact: true });
-  await select.click();
+  await select.press("Enter");
   await amethyst.click();
   await expect(amethyst.locator('[aria-hidden="true"]')).toHaveCSS("background-color", "rgb(135, 88, 172)");
   await expect(canvas).toHaveAttribute("data-camera-orientation", "16.000,65.000");
@@ -77,7 +77,7 @@ test("keeps the base-colored stone and working viewer if its texture fails", asy
   const loaded = page.waitForResponse((response) => response.url().endsWith("/tests/e2e/fixtures/textures/amatista.webp") && response.ok());
   await page.reload();
   await loaded;
-  await select.click();
+  await select.press("Enter");
   await amethyst.click();
   await expect(canvas).toHaveAttribute("data-camera-orientation", "16.000,65.000");
   await expect.poll(() => canvas.screenshot()).not.toEqual(fallback);
