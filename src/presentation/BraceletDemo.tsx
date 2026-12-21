@@ -174,7 +174,6 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
       <div className={`${styles.workspace} ${visibleTab === "catalog" ? styles.catalogWorkspace : ""}`}
         hidden={screen !== "builder"}>
         <div className={styles.viewer}>
-          <p className={styles.builderNotice}>Demostración · Talla y viabilidad de fabricación pendientes de validar.</p>
           <BraceletViewer
             active={screen === "builder" && !studioOpen}
             captureRef={captureThumbnail}

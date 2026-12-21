@@ -16,7 +16,7 @@ p.viewerHint {
 }
 
 .canvas {
-  height: clamp(18rem, 50vw, 28rem);
+  height: clamp(18rem, 55dvh, 34rem);
   min-width: 0;
 }
 
@@ -122,7 +122,7 @@ p.viewerHint {
   }
 
   .canvas {
-    height: clamp(14rem, 65vw, 25rem);
+    height: clamp(14rem, min(78vw, 62dvh), 29rem);
   }
 
   .controls {
