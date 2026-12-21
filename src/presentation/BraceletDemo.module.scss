@@ -884,7 +884,7 @@ button.bulkMaterialToggle {
   margin-block-start: 0.5rem;
 }
 
-.workspace:not(:has([data-viewer-unavailable]:not(canvas *))) .keyboardPieces:not(:focus-within) {
+.workspace:not(:has([data-viewer-unavailable]:not(canvas *))) .keyboardPieces:not([data-revealed]):not(:focus-within) {
   position: absolute;
   width: 1px;
   height: 1px;
