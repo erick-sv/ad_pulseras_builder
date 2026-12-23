@@ -70,11 +70,13 @@ for (const viewport of [
       canvas.width / canvas.getBoundingClientRect().width), { timeout: 15_000 }).toBeGreaterThan(1.4);
     await expect(studioCanvas).toBeInViewport({ ratio: 1 });
     await page.waitForLoadState("networkidle");
+    // Keep the validated frame as the baseline while textures finish loading.
+    let jasperPixels = 0;
     await expect.poll(async () => {
       const { jade, jasper } = await countStonePixels(studioCanvas);
+      jasperPixels = jasper;
       return jade > 40 && jasper > 40;
     }, { timeout: 15_000 }).toBe(true);
-    const withJasper = await countStonePixels(studioCanvas);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
 
     await page.keyboard.press("Escape");
@@ -88,12 +90,13 @@ for (const viewport of [
     await expect(selected).toHaveAttribute("aria-pressed", "true");
 
     await page.getByRole("button", { name: "Usar jade · 10 mm", exact: true }).click();
+    await expect(sequence.getByRole("button", { name: "Jade · 10 mm · Pieza 3", exact: true })).toHaveCount(1);
     await editorTab(page, "Resumen").click();
     await open.click();
     await page.waitForLoadState("networkidle");
     await expect.poll(async () => {
       const { jade, jasper } = await countStonePixels(studioCanvas);
-      return jade > 40 && jasper < withJasper.jasper;
+      return jade > 40 && jasper < jasperPixels;
     }, { timeout: 15_000 }).toBe(true);
     await close.click();
     await expect(open).toBeFocused();
