@@ -208,7 +208,12 @@ test("offers the 32 AD variants at 8 mm and keeps the selected size after a repl
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   await pieces.getByRole("button", { name: "Hematita plateada · 8 mm · Pieza 2", exact: true }).press("Enter");
   const catalog = page.getByRole("group", { name: "Materiales AD" });
+  await page.setViewportSize({ width: 320, height: 820 });
   await expect(catalog.getByRole("button")).toHaveCount(32);
+  const clippedNames = await catalog.getByRole("button").evaluateAll((buttons) =>
+    buttons.filter((button) => button.scrollWidth > button.clientWidth || button.scrollHeight > button.clientHeight)
+      .map((button) => button.innerText));
+  expect(clippedNames).toEqual([]);
   await expect(catalog.getByRole("button", { name: /· 8 mm$/ })).toHaveCount(32);
   await catalog.getByRole("button", { name: "Usar jade verde y rosa (persa) · 8 mm", exact: true }).click();
   await expect(pieces.getByRole("button", { name: "Jade verde y rosa (persa) · 8 mm · Pieza 2", exact: true })).toHaveCount(1);

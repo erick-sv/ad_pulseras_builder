@@ -70,10 +70,12 @@ test("fits textured material buttons on phones and tablets and preserves desktop
     const tiles = await materials.evaluateAll((buttons) => buttons.map((button) => ({
       y: button.getBoundingClientRect().top,
       fits: button.clientHeight >= 64 && button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight,
-      cover: button.firstElementChild?.clientHeight === button.clientHeight,
+      fullWidth: button.firstElementChild?.clientWidth === button.clientWidth,
+      below: button.children[1].getBoundingClientRect().top > button.children[0].getBoundingClientRect().bottom,
+      compact: parseFloat(getComputedStyle(button.children[1]).fontSize) <= 12,
     })));
     expect(tiles.filter(({ y }) => y === tiles[0].y)).toHaveLength(columns);
-    expect(tiles.every(({ fits, cover }) => fits && cover)).toBe(true);
+    expect(tiles.every(({ fits, fullWidth, below, compact }) => fits && fullWidth && below && compact)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
   await jasper.click();

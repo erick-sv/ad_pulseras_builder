@@ -15,7 +15,7 @@ La lista manuscrita del propietario aporta **32 variantes**. Se excluyó el reng
 | Aurora Glass | Azul y amarillo |
 | Otras | Piedra volcánica, peridoto, sugilita morada, unakita, prehnita, labradorita gris, cornalina, Brush Lemon Jade y piedra fosforescente |
 
-Las 29 texturas nuevas son aproximaciones procedurales. La hematita plateada, la piedra volcánica y la cornalina comparten los recursos de 10 mm. Los reflejos y colores son orientativos. La piedra fosforescente se representa bajo luz normal. Falta contrastar las texturas con muestras físicas.
+Las 32 variantes de 8 mm tienen texturas WebP propias generadas de forma procedural. La piedra volcánica usa además un mapa de relieve para los poros. Los reflejos y colores son orientativos. La piedra fosforescente se representa bajo luz normal. Falta contrastar las texturas con muestras físicas.
 
 ## Piedras de 10 mm
 
