@@ -933,12 +933,12 @@ button.bulkMaterialToggle {
     overflow: hidden;
     align-items: end;
     justify-items: stretch;
-    min-height: clamp(6rem, 27vw, 8rem);
-    padding: 1.625rem 0 0;
+    min-height: 68px;
+    padding: 1.25rem 0 0;
     border-radius: 0.75rem;
     color: white;
     text-align: center;
-    font-size: clamp(0.75rem, 3.5vw, 0.9375rem);
+    font-size: clamp(0.75rem, 3.3vw, 0.875rem);
     font-weight: 600;
     line-height: 1.2;
 
@@ -948,11 +948,12 @@ button.bulkMaterialToggle {
       &::after {
         content: "✓";
         position: absolute;
-        inset: 0.3125rem 0.3125rem auto auto;
+        inset: 0.125rem 0.1875rem auto auto;
+        font-size: 0.75rem;
         display: grid;
         place-items: center;
-        width: 1.25rem;
-        height: 1.25rem;
+        width: 1.0625rem;
+        height: 1.0625rem;
         border-radius: 50%;
         background: #f2cd79;
         color: #161411;
@@ -969,8 +970,9 @@ button.bulkMaterialToggle {
 
   .materialName {
     position: relative;
-    padding: 1.5rem 0.1875rem 0.5rem;
-    background: linear-gradient(transparent, #000a 1.5rem, #000d);
+    margin-top: -1rem;
+    padding: 1rem 0.1875rem 0.25rem;
+    background: linear-gradient(transparent, #000a 1rem, #000d);
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
@@ -983,10 +985,6 @@ button.bulkMaterialToggle {
 @media (768px <= width < 1200px) and (orientation: landscape) {
   .materials {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .material {
-    min-height: 6rem;
   }
 
   .catalogWorkspace {
