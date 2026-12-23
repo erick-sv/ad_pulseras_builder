@@ -184,7 +184,7 @@ test("loads the AD catalog from data and offers only the listed 10 mm stones", a
   await page.goto("/");
   await textureLoaded;
   const diameter = page.getByRole("combobox", { name: "Tamaño de piedra" });
-  await expect(diameter.locator('option[value="8"]')).toBeDisabled();
+  await expect(diameter.locator('option[value="8"]')).toBeEnabled();
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
   await diameter.selectOption("10");
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
@@ -198,4 +198,23 @@ test("loads the AD catalog from data and offers only the listed 10 mm stones", a
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   await expect(summary.getByText("Ágata negra · 10 mm · Mate · 19", { exact: true })).toBeVisible();
   await expect(summary.getByText("Jaspe dálmata · 10 mm · 1", { exact: true })).toBeVisible();
+});
+
+test("offers the 32 AD variants at 8 mm and keeps the selected size after a replacement", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("15");
+  const diameter = page.getByRole("combobox", { name: "Tamaño de piedra" });
+  await diameter.selectOption("8");
+  const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
+  await pieces.getByRole("button", { name: "Hematita plateada · 8 mm · Pieza 2", exact: true }).press("Enter");
+  const catalog = page.getByRole("group", { name: "Materiales AD" });
+  await expect(catalog.getByRole("button")).toHaveCount(32);
+  await expect(catalog.getByRole("button", { name: /· 8 mm$/ })).toHaveCount(32);
+  await catalog.getByRole("button", { name: "Usar jade verde y rosa (persa) · 8 mm", exact: true }).click();
+  await expect(pieces.getByRole("button", { name: "Jade verde y rosa (persa) · 8 mm · Pieza 2", exact: true })).toHaveCount(1);
+  await expect(pieces.getByRole("button", { name: /· 8 mm · Pieza / })).toHaveCount(21);
+  await editorTab(page, "Talla y diámetro").click();
+  await diameter.selectOption("10");
+  await expect(catalog.getByRole("button")).toHaveCount(23);
+  await expect(catalog.getByRole("button", { name: /· 8 mm$/ })).toHaveCount(0);
 });

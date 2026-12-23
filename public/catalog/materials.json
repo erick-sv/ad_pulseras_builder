@@ -171,5 +171,244 @@
     "textureUrl": "assets/materials/perlin-tourmaline.webp",
     "roughness": 0.23,
     "clearcoat": 0.42
+  },
+  {
+    "name": "Hematita plateada",
+    "diameterMm": 8,
+    "color": "#777982",
+    "textureUrl": "assets/materials/hematita-gris-plateada.webp",
+    "roughness": 0.23,
+    "metalness": 0.72,
+    "clearcoat": 0.1
+  },
+  {
+    "name": "Hematita dorada",
+    "diameterMm": 8,
+    "color": "#d9b352",
+    "textureUrl": "assets/materials/hematita-dorada.webp",
+    "roughness": 0.24,
+    "metalness": 0.72,
+    "clearcoat": 0.1
+  },
+  {
+    "name": "Hematita arcoíris",
+    "diameterMm": 8,
+    "color": "#39b5aa",
+    "textureUrl": "assets/materials/hematita-arcoiris.webp",
+    "roughness": 0.24,
+    "metalness": 0.72,
+    "clearcoat": 0.1
+  },
+  {
+    "name": "Ágata pavo real",
+    "diameterMm": 8,
+    "color": "#177374",
+    "textureUrl": "assets/materials/agata-pavo-real.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Piedra volcánica",
+    "diameterMm": 8,
+    "color": "#393735",
+    "textureUrl": "assets/materials/piedra-volcanica.webp",
+    "roughness": 0.88,
+    "bumpUrl": "assets/materials/piedra-volcanica-relieve.webp",
+    "clearcoat": 0
+  },
+  {
+    "name": "Ojo de gato azul",
+    "diameterMm": 8,
+    "color": "#4b96db",
+    "textureUrl": "assets/materials/ojo-gato-azul.webp",
+    "roughness": 0.18,
+    "clearcoat": 0.64
+  },
+  {
+    "name": "Ojo de gato rosa",
+    "diameterMm": 8,
+    "color": "#ed90b4",
+    "textureUrl": "assets/materials/ojo-gato-rosa.webp",
+    "roughness": 0.18,
+    "clearcoat": 0.64
+  },
+  {
+    "name": "Ojo de gato blanco",
+    "diameterMm": 8,
+    "color": "#e2e3e9",
+    "textureUrl": "assets/materials/ojo-gato-blanco.webp",
+    "roughness": 0.18,
+    "clearcoat": 0.64
+  },
+  {
+    "name": "Peridoto",
+    "diameterMm": 8,
+    "color": "#aabd47",
+    "textureUrl": "assets/materials/peridoto.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Jaspe sedimento marino",
+    "diameterMm": 8,
+    "color": "#167c80",
+    "textureUrl": "assets/materials/jaspe-sedimento-marino.webp",
+    "roughness": 0.33
+  },
+  {
+    "name": "Sugilita morada",
+    "diameterMm": 8,
+    "color": "#551982",
+    "textureUrl": "assets/materials/sugilita-morada.webp",
+    "roughness": 0.33
+  },
+  {
+    "name": "Jade limón",
+    "diameterMm": 8,
+    "color": "#e5d768",
+    "textureUrl": "assets/materials/jade-limon.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Jade verde oscuro",
+    "diameterMm": 8,
+    "color": "#24563d",
+    "textureUrl": "assets/materials/jade-verde-oscuro.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Jade serpentino",
+    "diameterMm": 8,
+    "color": "#95ac60",
+    "textureUrl": "assets/materials/jade-serpentino.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Jade azul",
+    "diameterMm": 8,
+    "color": "#3566af",
+    "textureUrl": "assets/materials/jade-azul.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Jade azul cielo",
+    "diameterMm": 8,
+    "color": "#96d4ef",
+    "textureUrl": "assets/materials/jade-azul-cielo.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Jade carmesí",
+    "diameterMm": 8,
+    "color": "#b51b3c",
+    "textureUrl": "assets/materials/jade-carmesi.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Jade blanco y rosa",
+    "diameterMm": 8,
+    "color": "#f0b6c6",
+    "textureUrl": "assets/materials/jade-blanco-rosa.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Jade verde y rosa (persa)",
+    "diameterMm": 8,
+    "color": "#77ac89",
+    "textureUrl": "assets/materials/jade-persa.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Unakita",
+    "diameterMm": 8,
+    "color": "#798846",
+    "textureUrl": "assets/materials/unakita.webp",
+    "roughness": 0.33
+  },
+  {
+    "name": "Prehnita",
+    "diameterMm": 8,
+    "color": "#a9c28a",
+    "textureUrl": "assets/materials/prehnita.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Cuarzo ahumado",
+    "diameterMm": 8,
+    "color": "#8b7464",
+    "textureUrl": "assets/materials/cuarzo-ahumado.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Jaspe beige",
+    "diameterMm": 8,
+    "color": "#c29c73",
+    "textureUrl": "assets/materials/jaspe-beige.webp",
+    "roughness": 0.33
+  },
+  {
+    "name": "Jaspe cebra",
+    "diameterMm": 8,
+    "color": "#302e2f",
+    "textureUrl": "assets/materials/jaspe-cebra.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Labradorita gris",
+    "diameterMm": 8,
+    "color": "#686e70",
+    "textureUrl": "assets/materials/labradorita-gris.webp",
+    "roughness": 0.18,
+    "clearcoat": 0.64
+  },
+  {
+    "name": "Cornalina",
+    "diameterMm": 8,
+    "color": "#ae4726",
+    "textureUrl": "assets/materials/cornalina.webp",
+    "roughness": 0.23,
+    "clearcoat": 0.42
+  },
+  {
+    "name": "Cuarzo rojo",
+    "diameterMm": 8,
+    "color": "#c55842",
+    "textureUrl": "assets/materials/cuarzo-rojo.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Ágata blanca",
+    "diameterMm": 8,
+    "color": "#e1dfdc",
+    "textureUrl": "assets/materials/agata-blanca.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Aurora Glass azul",
+    "diameterMm": 8,
+    "color": "#459ee3",
+    "textureUrl": "assets/materials/aurora-glass-azul.webp",
+    "roughness": 0.18,
+    "clearcoat": 0.64
+  },
+  {
+    "name": "Aurora Glass amarillo",
+    "diameterMm": 8,
+    "color": "#f7d352",
+    "textureUrl": "assets/materials/aurora-glass-amarillo.webp",
+    "roughness": 0.18,
+    "clearcoat": 0.64
+  },
+  {
+    "name": "Brush Lemon Jade",
+    "diameterMm": 8,
+    "color": "#ddd061",
+    "textureUrl": "assets/materials/brush-lemon-jade.webp",
+    "roughness": 0.24
+  },
+  {
+    "name": "Piedra fosforescente",
+    "diameterMm": 8,
+    "color": "#d2efd3",
+    "textureUrl": "assets/materials/piedra-fosforescente.webp",
+    "roughness": 0.24
   }
 ]

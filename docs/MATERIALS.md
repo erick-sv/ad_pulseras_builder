@@ -1,4 +1,23 @@
-# Catálogo AD · primera tanda de 10 mm
+# Catálogo AD
+
+## Piedras de 8 mm
+
+La lista manuscrita del propietario aporta **32 variantes**. Se excluyó el renglón tachado. La hematita plateada inicia los diseños de 8 mm por ser la primera en la lista.
+
+| Familia | Variantes de 8 mm |
+| --- | --- |
+| Hematita | Plateada, dorada y arcoíris |
+| Ágata | Pavo real (Peacock), blanca |
+| Ojo de gato (Cat’s Eye) | Azul, rosa y blanco |
+| Jade | Limón, verde oscuro, serpentino, azul, azul cielo, carmesí, blanco y rosa, verde y rosa (persa) |
+| Jaspe | Sedimento marino, beige (Tan Jasper), cebra |
+| Cuarzo | Ahumado, rojo |
+| Aurora Glass | Azul y amarillo |
+| Otras | Piedra volcánica, peridoto, sugilita morada, unakita, prehnita, labradorita gris, cornalina, Brush Lemon Jade y piedra fosforescente |
+
+Las 29 texturas nuevas son aproximaciones procedurales. La hematita plateada, la piedra volcánica y la cornalina comparten los recursos de 10 mm. Los reflejos y colores son orientativos. La piedra fosforescente se representa bajo luz normal. Falta contrastar las texturas con muestras físicas.
+
+## Piedras de 10 mm
 
 La lista procede de las dos fotografías enviadas por el propietario para la versión 0.2.1. Las variantes se ofrecen por separado en **Materiales AD · 10 mm**. Las 23 texturas WebP son recreaciones visuales generadas para este catálogo a partir de las descripciones. Sus vetas, colores y poros deben ajustarse con fotografías de las muestras físicas cuando estén disponibles.
 
@@ -26,4 +45,4 @@ El builder carga [materials.json](../public/catalog/materials.json) al abrirse. 
 
 Cada entrada incluye `name`, `diameterMm` (8 o 10), `color` hexadecimal, `textureUrl` en WebP y `roughness` de 0 a 1. Los campos opcionales `metalness` y `clearcoat` van de 0 a 1 y ajustan los reflejos. `bumpUrl` apunta a un WebP en escala de grises para simular relieve, como los poros de la piedra volcánica. Las combinaciones de nombre y diámetro son únicas. El primer material de cada diámetro se usa para generar el diseño inicial. El ágata negra de 10 mm usa `finish: "matte"`, conforme a la lista confirmada.
 
-El catálogo del cliente usa las 23 variantes de 10 mm de las fotos. La opción de 8 mm se habilita cuando el archivo contiene materiales para ese diámetro; su lista de AD queda pendiente.
+El catálogo contiene 55 variantes. Al elegir un diámetro se muestran únicamente las 32 de 8 mm o las 23 de 10 mm correspondientes.

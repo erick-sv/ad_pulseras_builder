@@ -1,6 +1,6 @@
 # Pendientes del builder
 
-- Confirmar la lista de materiales, variantes y acabados de 8 mm para habilitar ese diámetro.
+- Contrastar las 32 variantes de 8 mm con muestras físicas para ajustar color, vetas y brillo.
 - Comparar los 23 materiales de 10 mm con fotografías de las piedras reales y ajustar las texturas de referencia.
 - Validar físicamente las cantidades estimadas por talla y el ajuste con ambas placas.
 - Conectar el diseño exportado con pedidos reales, incluido el folio, la persistencia del pedido y la confirmación al cliente.
