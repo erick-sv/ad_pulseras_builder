@@ -10,6 +10,7 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 ## Personalización y espacio del builder
 
+- Evaluar botones de catálogo con la textura de cada piedra como fondo en móvil y tablet. Mostrar siempre el nombre en una o dos líneas sobre un degradado oscuro y marcar la selección con borde dorado y una palomita. En móvil, distribuir los botones en tres columnas. Mantener el diseño de escritorio sin cambios.
 - Confirmar los materiales de las dos referencias de Heriberto para reproducir sus combinaciones exactas. El generador inicial ya puede reflejar una mitad en la otra tomando la placa como referencia.
 
 ## Patrones de color para la vista inicial
