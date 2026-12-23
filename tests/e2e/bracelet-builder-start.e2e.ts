@@ -212,7 +212,7 @@ test("offers the 32 AD variants at 8 mm and keeps the selected size after a repl
   await expect(catalog.getByRole("button")).toHaveCount(32);
   const clippedNames = await catalog.getByRole("button").evaluateAll((buttons) =>
     buttons.filter((button) => button.scrollWidth > button.clientWidth || button.scrollHeight > button.clientHeight)
-      .map((button) => button.innerText));
+      .map((button) => button.textContent));
   expect(clippedNames).toEqual([]);
   await expect(catalog.getByRole("button", { name: /· 8 mm$/ })).toHaveCount(32);
   await catalog.getByRole("button", { name: "Usar jade verde y rosa (persa) · 8 mm", exact: true }).click();
