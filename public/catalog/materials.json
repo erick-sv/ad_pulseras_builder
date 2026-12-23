@@ -176,28 +176,28 @@
     "name": "Hematita plateada",
     "diameterMm": 8,
     "color": "#777982",
-    "textureUrl": "assets/materials/hematita-gris-plateada.webp",
-    "roughness": 0.23,
-    "metalness": 0.72,
-    "clearcoat": 0.1
+    "textureUrl": "assets/materials/hematita-plateada-8.webp",
+    "roughness": 0.21,
+    "metalness": 0.64,
+    "clearcoat": 0.23
   },
   {
     "name": "Hematita dorada",
     "diameterMm": 8,
     "color": "#d9b352",
     "textureUrl": "assets/materials/hematita-dorada.webp",
-    "roughness": 0.24,
-    "metalness": 0.72,
-    "clearcoat": 0.1
+    "roughness": 0.21,
+    "metalness": 0.64,
+    "clearcoat": 0.23
   },
   {
     "name": "Hematita arcoíris",
     "diameterMm": 8,
     "color": "#39b5aa",
     "textureUrl": "assets/materials/hematita-arcoiris.webp",
-    "roughness": 0.24,
-    "metalness": 0.72,
-    "clearcoat": 0.1
+    "roughness": 0.21,
+    "metalness": 0.64,
+    "clearcoat": 0.23
   },
   {
     "name": "Ágata pavo real",
@@ -210,9 +210,9 @@
     "name": "Piedra volcánica",
     "diameterMm": 8,
     "color": "#393735",
-    "textureUrl": "assets/materials/piedra-volcanica.webp",
+    "textureUrl": "assets/materials/lava-8.webp",
     "roughness": 0.88,
-    "bumpUrl": "assets/materials/piedra-volcanica-relieve.webp",
+    "bumpUrl": "assets/materials/lava-relieve-8.webp",
     "clearcoat": 0
   },
   {
@@ -363,7 +363,7 @@
     "name": "Cornalina",
     "diameterMm": 8,
     "color": "#ae4726",
-    "textureUrl": "assets/materials/cornalina.webp",
+    "textureUrl": "assets/materials/cornalina-8.webp",
     "roughness": 0.23,
     "clearcoat": 0.42
   },
