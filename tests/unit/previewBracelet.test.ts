@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createPreviewBracelet } from "../../src/catalog/previewBracelet";
+import { createPreviewBracelet, createStoneDesign } from "../../src/catalog/previewBracelet";
 import type { StoneMaterial } from "../../src/catalog/stoneCatalog";
 import { logoPlates } from "../../src/domain/replaceLogoPlate";
 
@@ -30,4 +30,24 @@ test("can choose a different distribution and supports a catalog with one materi
   expect(createPreviewBracelet([catalog[0]], () => 0.9)).toEqual([
     logoPlates.chica, ...Array.from({ length: 20 }, () => catalog[0].stone),
   ]);
+});
+
+test("varies block lengths and never returns the current design when alternatives exist", () => {
+  const catalog = ["Ágata negra", "Ágata amarillo miel", "Hematita gris plateada"]
+    .map((name) => material(name, 10));
+  let seed = 42;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const seen = new Set<string>();
+  let current = createStoneDesign(catalog, 19, random);
+  for (let index = 0; index < 40; index++) {
+    const next = createStoneDesign(catalog, 19, random, current);
+    expect(next).toHaveLength(19);
+    expect(next).not.toEqual(current);
+    seen.add(next.map(({ name }) => name).join("|"));
+    current = next;
+  }
+  expect(seen.size).toBeGreaterThan(15);
+
+  const fixed = createStoneDesign(catalog, 19, () => 0);
+  expect(createStoneDesign(catalog, 19, () => 0, fixed)).not.toEqual(fixed);
 });
