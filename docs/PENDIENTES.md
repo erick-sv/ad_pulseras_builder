@@ -10,6 +10,8 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 ## Personalización y espacio del builder
 
+- Reducir al mínimo la distancia entre el visor 3D y las muestras de materiales: retirar el título «Materiales AD», reubicar «Aplicar a todas las piedras» y «Generar otro diseño» en la parte inferior y reducir la altura de las pestañas «Medidas», «Catálogo» y «Resumen». Presentar tres renders de alternativas al propietario y esperar su aprobación antes de implementar cualquier cambio visual. La ubicación precisa y dimensiones quedan pendientes de aprobación.
+
 - Reubicar el botón para cambiar el fondo del builder fuera del visor 3D, conservando su funcionalidad actual. Ubicación exacta pendiente de definir.
 - Quitar el botón «Centrar pulsera» y ampliar el área del visor 3D para aprovechar el espacio liberado, sin dejar espacio vacío. Revisar el impacto sobre el retorno al encuadre completo de RF-002 antes de implementar.
 
