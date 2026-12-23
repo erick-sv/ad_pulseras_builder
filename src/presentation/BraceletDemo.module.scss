@@ -924,29 +924,57 @@ button.bulkMaterialToggle {
   }
 
   .materials {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.375rem;
   }
 
-  .material {
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    align-items: center;
-    gap: 0.375rem;
-    min-height: 44px;
-    padding: 0.25rem 0.375rem;
-    font-size: 0.8125rem;
-    line-height: 1.2;
-  }
+  .editor .material {
+    position: relative;
+    overflow: hidden;
+    align-items: end;
+    justify-items: stretch;
+    min-height: 68px;
+    padding: 1.25rem 0 0;
+    border-radius: 0.75rem;
+    color: white;
+    text-align: center;
+    font-size: clamp(0.75rem, 3.3vw, 0.875rem);
+    font-weight: 600;
+    line-height: 1.12;
 
-  .materialName {
-    overflow-wrap: anywhere;
+    &[aria-pressed="true"] {
+      border-color: #f2cd79;
+
+      &::after {
+        content: "✓";
+        position: absolute;
+        inset: 0.125rem 0.1875rem auto auto;
+        font-size: 0.75rem;
+        display: grid;
+        place-items: center;
+        width: 1.0625rem;
+        height: 1.0625rem;
+        border-radius: 50%;
+        background: #f2cd79;
+        color: #161411;
+        box-shadow: 0 1px 4px #0008;
+      }
+    }
   }
 
   .material .swatch {
-    width: 1.5rem;
-    height: 1.5rem;
-    min-height: 0;
-    border-radius: 50%;
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  .materialName {
+    position: relative;
+    margin-top: -1rem;
+    padding: 1rem 0.1875rem 0.25rem;
+    background: linear-gradient(transparent, #000a 1rem, #000d);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   .material .diameter {
@@ -955,6 +983,10 @@ button.bulkMaterialToggle {
 }
 
 @media (768px <= width < 1200px) and (orientation: landscape) {
+  .materials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .catalogWorkspace {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     align-items: start;

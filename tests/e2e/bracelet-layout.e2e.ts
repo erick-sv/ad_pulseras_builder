@@ -59,3 +59,26 @@ test("navigates catalog and summary by keyboard", async ({ page }) => {
   await expect(stone).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Usar jade · 8 mm" })).toBeEnabled();
 });
+
+test("fits textured material buttons on phones and tablets and preserves desktop swatches", async ({ page }) => {
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
+  await page.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true }).press("Enter");
+  const materials = page.getByRole("group", { name: "Catálogo de demostración" }).getByRole("button");
+  const jasper = page.getByRole("button", { name: "Usar jaspe rojo · 8 mm", exact: true });
+  for (const [width, height, columns] of [[320, 720, 3], [390, 844, 3], [768, 1024, 3], [1024, 768, 2]]) {
+    await page.setViewportSize({ width, height });
+    const tiles = await materials.evaluateAll((buttons) => buttons.map((button) => ({
+      y: button.getBoundingClientRect().top,
+      fits: button.clientHeight >= 64 && button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight,
+      cover: button.firstElementChild?.clientHeight === button.clientHeight,
+    })));
+    expect(tiles.filter(({ y }) => y === tiles[0].y)).toHaveLength(columns);
+    expect(tiles.every(({ fits, cover }) => fits && cover)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await jasper.click();
+  await expect(jasper).toHaveAttribute("aria-pressed", "true");
+  await expect(jasper.getByText("Jaspe rojo", { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(jasper.getByText("8 mm", { exact: true })).toBeVisible();
+});
