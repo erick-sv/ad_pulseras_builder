@@ -928,7 +928,7 @@ button.bulkMaterialToggle {
     gap: 0.375rem;
   }
 
-  .material {
+  .editor .material {
     position: relative;
     overflow: hidden;
     align-items: end;
@@ -940,7 +940,7 @@ button.bulkMaterialToggle {
     text-align: center;
     font-size: clamp(0.75rem, 3.3vw, 0.875rem);
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.12;
 
     &[aria-pressed="true"] {
       border-color: #f2cd79;

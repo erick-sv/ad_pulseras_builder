@@ -69,7 +69,7 @@ test("fits textured material buttons on phones and tablets and preserves desktop
     await page.setViewportSize({ width, height });
     const tiles = await materials.evaluateAll((buttons) => buttons.map((button) => ({
       y: button.getBoundingClientRect().top,
-      fits: button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight,
+      fits: button.clientHeight >= 64 && button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight,
       cover: button.firstElementChild?.clientHeight === button.clientHeight,
     })));
     expect(tiles.filter(({ y }) => y === tiles[0].y)).toHaveLength(columns);
