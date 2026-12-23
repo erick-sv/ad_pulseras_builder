@@ -11,6 +11,7 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 ## Personalización y espacio del builder
 
 - Reubicar el botón para cambiar el fondo del builder fuera del visor 3D, conservando su funcionalidad actual. Ubicación exacta pendiente de definir.
+- Quitar el botón «Centrar pulsera» y ampliar el área del visor 3D para aprovechar el espacio liberado, sin dejar espacio vacío. Revisar el impacto sobre el retorno al encuadre completo de RF-002 antes de implementar.
 
 - Confirmar los materiales de las dos referencias de Heriberto para reproducir sus combinaciones exactas. El generador inicial ya puede reflejar una mitad en la otra tomando la placa como referencia.
 
