@@ -200,6 +200,41 @@ test("loads the AD catalog from data and offers only the listed 10 mm stones", a
   await expect(summary.getByText("Jaspe dálmata · 10 mm · 1", { exact: true })).toBeVisible();
 });
 
+test("loads distinct 8 mm textures and relief maps independently of 10 mm assets", async ({ page }) => {
+  const catalogResponse = page.waitForResponse("**/catalog/materials.json");
+  await page.goto("/");
+  const response = await catalogResponse;
+  expect(response.ok()).toBe(true);
+  type Material = { name: string; diameterMm: number; textureUrl: string; bumpUrl?: string };
+  const catalog: Material[] = await response.json();
+  const small = catalog.filter((material) => material.diameterMm === 8);
+  const large = catalog.filter((material) => material.diameterMm === 10);
+  expect(small).toHaveLength(32);
+  expect(large).toHaveLength(23);
+  expect(new Set(small.map((material) => material.textureUrl)).size).toBe(32);
+  expect(small.find((material) => material.name === "Piedra volcánica")?.bumpUrl).toMatch(/\.webp$/);
+
+  const maps = ({ textureUrl, bumpUrl }: Material) => bumpUrl ? [textureUrl, bumpUrl] : [textureUrl];
+  const largeMaps = new Set(large.flatMap(maps));
+  const smallMaps = small.flatMap(maps);
+  expect(smallMaps.filter((path) => largeMaps.has(path))).toEqual([]);
+
+  const failed = await page.evaluate(async (paths) => {
+    const results = await Promise.all(paths.map(async (path) => {
+      const image = new Image();
+      image.src = new URL(path, document.baseURI).href;
+      try {
+        await image.decode();
+        return null;
+      } catch {
+        return path;
+      }
+    }));
+    return results.filter(Boolean);
+  }, [...smallMaps, ...largeMaps]);
+  expect(failed).toEqual([]);
+});
+
 test("offers the 32 AD variants at 8 mm and keeps the selected size after a replacement", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("15");
