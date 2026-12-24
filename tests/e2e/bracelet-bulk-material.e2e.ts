@@ -11,6 +11,10 @@ test("applies one material to every stone and keeps the plate, size and individu
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const initialCount = await pieces.getByRole("button", { name: /· 10 mm · Pieza / }).count();
   expect(initialCount).toBeGreaterThan(0);
+  // Exercise the retained action only in this test while placement is pending.
+  const action = page.getByText("Aplicar a todas las piedras", { exact: true });
+  await expect(action).toBeHidden();
+  await action.evaluate((button) => button.parentElement!.removeAttribute("hidden"));
   const bulk = page.getByRole("button", { name: "Aplicar a todas las piedras" });
   const pink = page.getByRole("button", { name: "Usar ágata rosa · 10 mm" });
   await expect(pink).toBeDisabled();
@@ -20,7 +24,7 @@ test("applies one material to every stone and keeps the plate, size and individu
   await expect(pink).toHaveAttribute("aria-pressed", "true");
 
   await expect(pieces.getByRole("button", { name: /^Ágata rosa · 10 mm · Pieza / })).toHaveCount(initialCount);
-  await expect(pieces.getByRole("listitem").first()).toHaveText("Placa chica");
+  await expect(pieces.getByRole("listitem").first()).toHaveText("Placa chica .925");
   await expect(editorTab(page, "Talla y diámetro")).toContainText("20 cm");
   await pieces.getByRole("button", { name: "Ágata rosa · 10 mm · Pieza 2", exact: true }).press("Enter");
   await expect(bulk).toHaveAttribute("aria-pressed", "false");

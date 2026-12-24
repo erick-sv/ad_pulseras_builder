@@ -1,7 +1,9 @@
+import { plateLabel } from "./plateLabel";
+import { materialLabel } from "./materialLabel";
 import { createStoneDesign } from "../catalog/previewBracelet";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
-import { getBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
+import { getBraceletPrice, goldBraceletPrice, smallGoldBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
 import type { StoneMaterial } from "../catalog/stoneCatalog";
 import { addBracelet, changeBraceletQuantity, readBraceletCart, saveBraceletCart, type CartItem } from "../application/braceletCart";
 import type { createBraceletStore } from "../application/braceletStore";
@@ -65,6 +67,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const addButton = useRef<HTMLButtonElement>(null);
   const cartButton = useRef<HTMLButtonElement>(null);
   const [items, setItems] = useState(readBraceletCart);
+  const [darkBackground, setDarkBackground] = useState(true);
   const [screen, setScreen] = useState<"builder" | "cart" | "checkout">("builder");
   const [checkoutSubtotal, setCheckoutSubtotal] = useState(0);
   const [cartMessage, setCartMessage] = useState("");
@@ -159,7 +162,6 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   ), [catalog, displayedDiameter]);
   const verifiedFit = wristSizeCm !== null &&
     matchesComfortableWristReference(pieces, wristSizeCm, stoneDiameterMm);
-  const unverifiedFit = previewPieces && wristSizeCm !== null && !verifiedFit;
   const visibleTab = preview ? "sizing" : activeTab;
   const configuration = wristSizeCm === null ? undefined : {
     schemaVersion: 1,
@@ -167,7 +169,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
     pieces: pieces.map((piece, index) => piece.kind === "stone"
       ? { position: index + 1, kind: piece.kind, material: piece.name, diameterMm: piece.diameterMm,
         finish: piece.finish ?? "original" }
-      : { position: index + 1, kind: piece.kind, name: piece.name, material: "Plata",
+      : { position: index + 1, kind: piece.kind, name: plateLabel(piece.name), material: (piece.name === logoPlates.oro.name || piece.name === logoPlates.oroChica.name) ? "Oro 14" : "Plata .925",
         dimensionsMm: piece.dimensionsMm }),
   };
   const configurationUrl = configuration && visibleTab === "summary"
@@ -187,6 +189,14 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
       <header className={styles.topBar} data-builder={screen === "builder" ? "" : undefined}>
         <img className={styles.topBarMark} src={brandMark} alt="AD" width="44" height="21" />
         <h1>Configurador de pulseras</h1>
+        {screen === "builder" && !preview && (
+          <button className={styles.backgroundControl} type="button" role="switch"
+            aria-label="Fondo gris" title="Fondo gris" aria-checked={darkBackground}
+            onClick={() => setDarkBackground((current) => !current)}>
+            <span className={styles.backgroundLabel}>Fondo gris</span>
+            <span className={styles.switchTrack} aria-hidden="true" />
+          </button>
+        )}
         <button className={styles.cartToggle} type="button" ref={cartButton}
           aria-label={`Carrito, ${cartQuantity} ${cartQuantity === 1 ? "artículo" : "artículos"}`}
           aria-current={screen === "cart" ? "page" : undefined} onClick={() => setScreen("cart")}>
@@ -205,6 +215,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
         hidden={screen !== "builder"}>
         <div className={styles.viewer}>
           <BraceletViewer
+            darkBackground={darkBackground}
             active={screen === "builder" && !studioOpen}
             captureRef={captureThumbnail}
             pieces={preview ?? pieces}
@@ -268,23 +279,22 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             hidden={visibleTab !== "catalog"}
             tabIndex={selectedPieceIndex === null ? 0 : undefined}
           >
-            {unverifiedFit && <p className={styles.fitNotice}>Ajuste pendiente de verificar.</p>}
             {plateSelected && <>
-              <fieldset>
-                <legend>Reemplazar placa con logotipo</legend>
-                <p id="plate-price-note">La placa chica está incluida. Cambiar a la grande aumenta el precio en {formatPesos(largePlateSurcharge)} MXN.</p>
-                <div className={styles.plateOptions}>
+              <fieldset aria-label="Reemplazar placa con logotipo">
+                <div className={`${styles.materials} ${styles.plateOptions}`}>
                   {plates.map((plate) => {
-                    const small = plate === logoPlates.chica;
+                    const small = plate === logoPlates.chica || plate === logoPlates.oroChica;
+                    const gold = plate === logoPlates.oro || plate === logoPlates.oroChica;
                     return (
-                      <button key={plate.name} type="button" aria-label={`Usar ${plate.name.toLowerCase()}`}
-                        aria-pressed={activePlate === plate} aria-describedby="plate-price-note"
+                      <button key={plate.name} type="button" aria-label={`Usar ${plateLabel(plate.name).toLowerCase()}`}
+                        aria-pressed={activePlate === plate}
                         onClick={() => replacePlate(plate)}>
-                        <span className={small ? styles.smallPlatePreview : styles.largePlatePreview} aria-hidden="true">
+                        <span className={small ? styles.smallPlatePreview : styles.largePlatePreview} data-gold={gold || undefined} aria-hidden="true">
                           <img src={small ? import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg" : brandMark} alt="" />
                         </span>
-                        <span>{plate.name}</span>
-                        <small>{small ? "Incluida" : `+${formatPesos(largePlateSurcharge)} MXN`}</small>
+                        <span>{plateLabel(plate.name)}</span>
+                        {gold && <small>{formatPesos(small ? smallGoldBraceletPrice : goldBraceletPrice)} MXN en total</small>}
+                        {!gold && !small && <small>+{formatPesos(largePlateSurcharge)} MXN</small>}
                       </button>
                     );
                   })}
@@ -293,7 +303,6 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
               <p role="status">{status === null ? "" : messages[status]}</p>
             </>}
             {!plateSelected && <>
-              {!applyToAll && selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
               <fieldset className={styles.catalog} disabled={!applyToAll && selectedStone?.kind !== "stone"}>
                 <legend className={styles.visuallyHidden}>{catalogLabel}</legend>
                 <div className={styles.materials}>
@@ -303,7 +312,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                       className={styles.material}
                       type="button"
                       aria-pressed={currentMaterial?.kind === "stone" && currentMaterial.name === stone.name && currentMaterial.finish === stone.finish}
-                      aria-label={`Usar ${stone.name.toLowerCase()}${stone.finish === "matte" ? " mate" : ""} · ${stone.diameterMm} mm`}
+                      aria-label={`Usar ${materialLabel(stone.name).toLowerCase()}${stone.finish === "matte" ? " mate" : ""} · ${stone.diameterMm} mm`}
                       onClick={() => {
                         if (applyToAll) {
                           applyPattern([stone]);
@@ -317,7 +326,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                         style={{ backgroundColor: color, backgroundImage: `url("${import.meta.env.BASE_URL + textureUrl}")` }}
                         aria-hidden="true"
                       />
-                      <span className={styles.materialName}>{stone.name}{stone.finish === "matte" ? " mate" : ""}</span>
+                      <span className={styles.materialName}>{materialLabel(stone.name)}{stone.finish === "matte" ? " mate" : ""}</span>
                       <span className={styles.diameter}>{stone.diameterMm} mm</span>
                     </button>
                   ))}
@@ -327,7 +336,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 ? (patternStatus === null ? "" : patternMessages[patternStatus])
                 : (stoneStatus === null ? "" : stoneMessages[stoneStatus])}</p>
             </>}
-            <div className={styles.materialActions}>
+            <div className={styles.materialActions} hidden>
               <button type="button" className={styles.bulkMaterialToggle} aria-pressed={applyToAll}
                 disabled={!firstStone} onClick={() => {
                   setApplyToAll(!applyToAll);

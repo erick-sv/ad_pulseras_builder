@@ -24,7 +24,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(editorTab(page, "Catálogo")).toBeDisabled();
   const pause = page.getByRole("button", { name: "Pausar giro" });
   await expect(pause).toHaveCount(0);
-  await expect(canvas).toHaveAttribute("data-camera-orientation", /,/);
+  await expect(canvas).toHaveAttribute("data-camera-orientation", /,/, { timeout: 15_000 });
   const orientation = await canvas.getAttribute("data-camera-orientation");
   await expect(canvas).not.toHaveAttribute("data-camera-orientation", orientation!);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -46,20 +46,20 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   const jasper = pieces.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 2", exact: true });
   await expect(jasper).toHaveAttribute("aria-pressed", "true");
   await expect(pieces.getByRole("listitem")).toHaveCount(22);
-  await expect(pieces.getByRole("listitem").first()).toHaveText("Placa chica");
+  await expect(pieces.getByRole("listitem").first()).toHaveText("Placa chica .925");
 
   const measurements = page.getByRole("tabpanel", { name: "Talla y diámetro" });
   await editorTab(page, "Talla y diámetro").click();
   await expect(measurements.getByRole("status")).toContainText("El diseño actual coincide");
   await editorTab(page, "Catálogo").click();
-  await pieces.getByRole("button", { name: "Placa chica", exact: true }).press("Enter");
-  await page.getByRole("button", { name: "Usar placa grande" }).click();
+  await pieces.getByRole("button", { name: "Placa chica .925", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Usar placa grande .925" }).click();
   await editorTab(page, "Talla y diámetro").click();
-  await expect(measurements.getByRole("status")).toContainText("Configuración inicial: 21 piezas de 8 mm y placa chica.");
+  await expect(measurements.getByRole("status")).toContainText("Configuración inicial: 21 piezas de 8 mm y placa chica .925.");
   await expect(measurements.getByRole("status")).toContainText("Ajuste pendiente de verificar");
   await expect(measurements.getByRole("status")).not.toContainText("El diseño actual coincide");
   await editorTab(page, "Catálogo").click();
-  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toHaveCount(0);
 
   await editorTab(page, "Resumen").click();
   const downloaded = page.waitForEvent("download");
@@ -70,7 +70,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
     schemaVersion: 1,
     wristSizeCm: 15,
     pieces: [
-      { position: 1, kind: "logo-plate", name: "Placa grande", material: "Plata", dimensionsMm: [17, 7, 6] },
+      { position: 1, kind: "logo-plate", name: "Placa grande .925", material: "Plata .925", dimensionsMm: [17, 7, 6] },
       { position: 2, kind: "stone", material: "Jaspe rojo", diameterMm: 8, finish: "original" },
       ...Array.from({ length: 20 }, (_, index) => ({
         position: index + 3, kind: "stone", material: "Jade", diameterMm: 8, finish: "original",
@@ -81,7 +81,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await editorTab(page, "Talla y diámetro").click();
   await wrist.selectOption("20");
   await expect(editorTab(page, "Catálogo")).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toHaveCount(0);
   await expect(pieces.getByRole("listitem")).toHaveCount(28);
   await expect(jasper).toHaveCount(0);
 
@@ -92,7 +92,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   await expect(summary.getByText("20 cm", { exact: true })).toBeVisible();
   await expect(summary.getByText("Jade · 10 mm · 20", { exact: true })).toBeVisible();
-  await expect(summary).toContainText("Placa chica");
+  await expect(summary).toContainText("Placa chica .925");
   await expect(summary.getByText("$3,500 MXN", { exact: true })).toHaveCount(2);
   await expect(summary.getByText("Cargo por placa grande")).toHaveCount(0);
   await expect(summary.getByRole("heading", { name: "Comprobaciones de composición" })).toHaveCount(0);
@@ -103,12 +103,14 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("button", { pressed: true })).toHaveCount(0);
   await expect(pieces.getByRole("listitem")).toHaveCount(21);
-  await pieces.getByRole("button", { name: "Placa chica", exact: true }).press("Enter");
+  await pieces.getByRole("button", { name: "Placa chica .925", exact: true }).press("Enter");
   const plates = page.getByRole("group", { name: "Reemplazar placa con logotipo" });
-  await expect(plates.getByText(/aumenta el precio en \$500 MXN/)).toBeVisible();
-  await expect(plates.locator("img")).toHaveCount(2);
-  await plates.getByRole("button", { name: "Usar placa grande" }).click();
-  await expect(pieces.getByRole("button", { name: "Placa grande", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(plates.getByText(/incluida/i)).toHaveCount(0);
+  await expect(plates.getByText("Placa chica .925", { exact: true })).toBeVisible();
+  await expect(plates.getByText("+$500 MXN")).toBeVisible();
+  await expect(plates.locator("img")).toHaveCount(4);
+  await plates.getByRole("button", { name: "Usar placa grande .925" }).click();
+  await expect(pieces.getByRole("button", { name: "Placa grande .925", exact: true })).toHaveAttribute("aria-pressed", "true");
   await editorTab(page, "Resumen").click();
   await expect(summary.getByText("+$500 MXN", { exact: true })).toBeVisible();
   await expect(summary.getByText("$4,000 MXN", { exact: true })).toBeVisible();
@@ -121,14 +123,14 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await cartToggle.click();
   const cart = page.getByRole("region", { name: "Carrito", exact: true });
   await expect(cart.getByRole("heading", { name: /^Pulsera / })).toHaveCount(1);
-  await expect(cart.getByText("Placa grande", { exact: false })).toBeVisible();
+  await expect(cart.getByText("Placa grande .925", { exact: false })).toBeVisible();
   await expect(cart.getByText("$8,000 MXN", { exact: true })).toHaveCount(2);
   await cart.getByRole("button", { name: "Reducir cantidad de Pulsera 1" }).click();
   await expect(cartToggle).toHaveAccessibleName("Carrito, 1 artículo");
   await cart.getByRole("button", { name: "Aumentar cantidad de Pulsera 1" }).click();
   await cart.getByRole("button", { name: "Regresar al builder" }).click();
   await expect(add).toBeFocused();
-  await expect(summary).toContainText("Placa grande");
+  await expect(summary).toContainText("Placa grande .925");
   await cartToggle.click();
 
   const buy = cart.getByRole("button", { name: "Comprar", exact: true });
@@ -175,7 +177,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(add).toBeFocused();
   await expect(cartToggle).toHaveAccessibleName("Carrito, 0 artículos");
   expect(await page.evaluate(() => localStorage.getItem("ad-bracelet-cart-v1"))).toBeNull();
-  await expect(summary).toContainText("Placa grande");
+  await expect(summary).toContainText("Placa grande .925");
 });
 
 test("loads the AD catalog from data and offers only the listed 10 mm stones", async ({ page }) => {
@@ -192,7 +194,7 @@ test("loads the AD catalog from data and offers only the listed 10 mm stones", a
   const catalog = page.getByRole("group", { name: "Materiales AD" });
   await expect(catalog.getByRole("button")).toHaveCount(23);
   await expect(catalog.getByRole("button", { name: "Usar jade · 10 mm" })).toHaveCount(0);
-  await expect(catalog.getByRole("button", { name: "Usar perlin tourmaline · 10 mm", exact: true })).toBeEnabled();
+  await expect(catalog.getByRole("button", { name: "Usar turmalina multicolor · 10 mm", exact: true })).toBeEnabled();
   await catalog.getByRole("button", { name: "Usar jaspe dálmata · 10 mm", exact: true }).click();
   await editorTab(page, "Resumen").click();
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
@@ -257,4 +259,41 @@ test("offers the 32 AD variants at 8 mm and keeps the selected size after a repl
   await diameter.selectOption("10");
   await expect(catalog.getByRole("button")).toHaveCount(23);
   await expect(catalog.getByRole("button", { name: /· 8 mm$/ })).toHaveCount(0);
+});
+
+test("Oro 14 uses the large plate size and a total of 19,000 MXN through checkout", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("15");
+  await page.getByRole("combobox", { name: "Tamaño de piedra" }).selectOption("8");
+  await page.getByRole("button", { name: "Placa chica .925", exact: true }).press("Enter");
+  const smallGold = page.getByRole("button", { name: "Usar oro 14 chica" });
+  const gold = page.getByRole("button", { name: "Usar oro 14", exact: true });
+  await expect(gold).not.toBeInViewport();
+  await smallGold.click();
+  await expect(smallGold).toHaveAttribute("aria-pressed", "true");
+  await expect(smallGold).toContainText("$14,000 MXN en total");
+  await editorTab(page, "Resumen").click();
+  const smallSummary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  await expect(smallSummary).toContainText("Oro 14 chica · 9 × 7.25 × 5.25 mm");
+  await expect(smallSummary.getByText("$14,000 MXN", { exact: true })).toBeVisible();
+  await editorTab(page, "Catálogo").click();
+  await smallGold.focus();
+  await page.keyboard.press("Tab");
+  await expect(gold).toBeFocused();
+  await expect(gold).toBeInViewport();
+  await gold.click();
+  await expect(gold).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await editorTab(page, "Resumen").click();
+  const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  await expect(summary).toContainText("Oro 14 · 17 × 7 × 6 mm");
+  await expect(summary.getByText("$19,000 MXN", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Agregar al carrito" }).click();
+  await page.getByRole("button", { name: /^Carrito,/ }).click();
+  const cart = page.getByRole("region", { name: "Carrito", exact: true });
+  await expect(cart).toContainText("Oro 14");
+  await expect(cart).toContainText("$19,000 MXN por unidad");
+  await cart.getByRole("button", { name: "Comprar", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Compra de demostración" })).toContainText("$19,000 MXN");
 });

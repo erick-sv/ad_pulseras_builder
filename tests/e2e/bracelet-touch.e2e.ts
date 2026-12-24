@@ -11,7 +11,12 @@ test("rotates freely and zooms with touch without exposing angle buttons", async
   await expect(canvas).toHaveAttribute("data-camera-orientation", "16.000,65.000", { timeout: 15_000 });
   await expect(page.getByRole("button", { name: /^Vistas ·/ })).toHaveCount(0);
   await expect(page.getByRole("group", { name: "Ángulos de la pulsera" })).toHaveCount(0);
-  await expect(page.getByRole("switch", { name: "Fondo gris" })).toBeVisible();
+  const background = page.locator("header").getByRole("switch", { name: "Fondo gris" });
+  await expect(background).toBeChecked();
+  await background.tap();
+  await expect(background).not.toBeChecked();
+  await background.tap();
+  await expect(background).toBeChecked();
   await canvas.scrollIntoViewIfNeeded();
   const bounds = (await canvas.boundingBox())!;
   const touch = await page.context().newCDPSession(page);
