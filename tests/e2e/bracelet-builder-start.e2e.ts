@@ -108,7 +108,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(plates.getByText(/incluida/i)).toHaveCount(0);
   await expect(plates.getByText("Placa chica .925", { exact: true })).toBeVisible();
   await expect(plates.getByText("+$500 MXN")).toBeVisible();
-  await expect(plates.locator("img")).toHaveCount(2);
+  await expect(plates.locator("img")).toHaveCount(4);
   await plates.getByRole("button", { name: "Usar placa grande .925" }).click();
   await expect(pieces.getByRole("button", { name: "Placa grande .925", exact: true })).toHaveAttribute("aria-pressed", "true");
   await editorTab(page, "Resumen").click();
@@ -273,6 +273,12 @@ test("Oro 14 uses the large plate size and a total of 19,000 MXN through checkou
   await smallGold.click();
   await expect(smallGold).toHaveAttribute("aria-pressed", "true");
   await expect(smallGold).toContainText("$14,000 MXN en total");
+  await editorTab(page, "Resumen").click();
+  const smallSummary = page.getByRole("region", { name: "Resumen de la pulsera" });
+  await expect(smallSummary).toContainText("Oro 14 chica · 9 × 7.25 × 5.25 mm");
+  await expect(smallSummary.getByText("$14,000 MXN", { exact: true })).toBeVisible();
+  await editorTab(page, "Catálogo").click();
+  await smallGold.focus();
   await page.keyboard.press("Tab");
   await expect(gold).toBeFocused();
   await expect(gold).toBeInViewport();
