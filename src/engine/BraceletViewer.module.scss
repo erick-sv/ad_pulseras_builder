@@ -10,7 +10,7 @@
 }
 
 .canvas {
-  height: clamp(20rem, calc(55dvh + 2rem), 36rem);
+  height: clamp(20rem, calc(55dvh + 4.75rem), 38.75rem);
   min-width: 0;
 }
 
@@ -43,53 +43,6 @@
   color: #101010;
 }
 
-.backgroundControl {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-width: 44px;
-  min-height: 44px;
-  padding-inline: 0.5rem;
-  border: 1px solid #383838;
-  border-radius: 0.375rem;
-  background: #292929;
-  color: #f5f5f5;
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.switchTrack {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  width: 2.125rem;
-  height: 1.25rem;
-  padding-inline: 0.1875rem;
-  box-sizing: border-box;
-  border: 1px solid #a3a3a3;
-  border-radius: 1rem;
-
-  &::before {
-    content: "";
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 50%;
-    background: #f5f5f5;
-  }
-}
-
-.backgroundControl[aria-checked="true"] .switchTrack {
-  justify-content: flex-end;
-  border-color: #c6a66b;
-  background: #c6a66b;
-
-  &::before {
-    background: #101010;
-  }
-}
-
 .viewsToggle {
   display: none;
   min-height: 44px;
@@ -103,8 +56,7 @@
 }
 
 .viewsToggle:focus-visible,
-.views button:focus-visible,
-.backgroundControl:focus-visible {
+.views button:focus-visible {
   outline: 2px solid #f5f5f5;
   outline-offset: 2px;
 }
@@ -116,7 +68,7 @@
   }
 
   .canvas {
-    height: calc(clamp(14rem, min(78vw, 62dvh), 29rem) + clamp(0.75rem, 6dvh, 3rem));
+    height: calc(clamp(14rem, min(78vw, 62dvh), 29rem) + clamp(0.75rem, 6dvh, 3rem) + min(2.75rem, 6dvh));
   }
 
   .controls {

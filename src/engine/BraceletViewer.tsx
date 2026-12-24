@@ -1,6 +1,6 @@
 import { Environment, Lightformer, OrbitControls, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
-import { Component, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from "react";
+import { Component, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from "react";
 import { BackSide, MathUtils, PCFShadowMap, PerspectiveCamera, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, Vector3, type DirectionalLight, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
 import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
@@ -20,6 +20,7 @@ interface BraceletDesign {
 }
 
 interface BraceletViewerProps extends BraceletDesign {
+  readonly darkBackground: boolean;
   readonly selectedPieceIndex: number | null;
   readonly focusSelectedStone?: boolean;
   readonly pieceSelectionVersion?: number;
@@ -513,7 +514,7 @@ export function BraceletStudio(props: BraceletDesign) {
   );
 }
 
-export function BraceletViewer({ preview = false, active = true, captureRef, focusSelectedStone = false, pieceSelectionVersion = 0, ...props }: BraceletViewerProps) {
+export function BraceletViewer({ darkBackground, preview = false, active = true, captureRef, focusSelectedStone = false, pieceSelectionVersion = 0, ...props }: BraceletViewerProps) {
   const root = useRef<RootState | null>(null);
   const thumbnailReady = useRef(false);
   useImperativeHandle(captureRef, () => () =>
@@ -532,7 +533,6 @@ export function BraceletViewer({ preview = false, active = true, captureRef, foc
     setViewsOpen(false);
     viewsButton.current?.focus();
   }
-  const [darkBackground, setDarkBackground] = useState(true);
   const [introInteracted, setIntroInteracted] = useState(false);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false,
@@ -540,21 +540,30 @@ export function BraceletViewer({ preview = false, active = true, captureRef, foc
   const freeOrbit = useSyncExternalStore(
     subscribeToTouchPointer, () => window.matchMedia(touchPointerQuery).matches, () => false,
   );
-  const backgroundControl = (
-    <button className={styles.backgroundControl} type="button" role="switch"
-      aria-checked={darkBackground} onClick={() => setDarkBackground((current) => !current)}>
-      Fondo gris
-      <span className={styles.switchTrack} aria-hidden="true" />
-    </button>
-  );
+  const restoreFrame = useCallback(() => {
+    if (!active || preview) return;
+    setDismissedSelection(pieceSelectionVersion);
+    setFitRequest((request) => request + 1);
+  }, [active, preview, pieceSelectionVersion]);
+
+  useEffect(() => {
+    if (!active || preview) return;
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented || event.repeat) return;
+      if (viewsOpen) closeViews();
+      else restoreFrame();
+    }
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [active, preview, restoreFrame, viewsOpen]);
 
   return (
-    <section aria-label="Visor 3D">
-      <div className={preview ? styles.previewLayout : styles.layout}>
+    <section aria-label="Visor 3D" aria-description={preview ? undefined : "Toca el fondo o pulsa Escape para recuperar el encuadre completo."}>
+      <div className={preview || freeOrbit ? styles.previewLayout : styles.layout}>
         <div className={styles.canvas} onPointerDownCapture={preview && freeOrbit
           ? () => setIntroInteracted(true) : undefined}>
           <ViewerErrorBoundary>
-            <Canvas onPointerMissed={() => setDismissedSelection(pieceSelectionVersion)}
+            <Canvas onPointerMissed={restoreFrame}
               camera={cameraOptions} dpr={[1, 1.5]} frameloop={active ? "demand" : "never"} fallback={unavailable}
               onCreated={(state) => { root.current = state; }}>
               <BraceletScene {...props} preview={preview} thumbnailReady={thumbnailReady}
@@ -565,7 +574,7 @@ export function BraceletViewer({ preview = false, active = true, captureRef, foc
             </Canvas>
           </ViewerErrorBoundary>
         </div>
-        {!preview && (freeOrbit ? <div className={styles.controls}>{backgroundControl}</div> : (
+        {!preview && !freeOrbit && (
           <div className={styles.controls} onKeyDown={(event) => {
             if (event.key === "Escape" && viewsOpen) {
               event.stopPropagation();
@@ -593,18 +602,10 @@ export function BraceletViewer({ preview = false, active = true, captureRef, foc
                 </button>
               ))}
             </div>
-            {backgroundControl}
             </div>
           </div>
-        ))}
+        )}
       </div>
-      {focusPosition && (
-        <button className={styles.backgroundControl} type="button"
-          onClick={() => {
-            setDismissedSelection(pieceSelectionVersion);
-            setFitRequest((request) => request + 1);
-          }}>Centrar pulsera</button>
-      )}
     </section>
   );
 }

@@ -12,8 +12,7 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 - PR #70 · DS-008. Tras la revisión de AG-011 sobre `7624582`, el propietario aprobó el plan correctivo (AR-004) para sustituir la cuadrícula por un carrusel horizontal en móvil, tablet y escritorio y conservar el rediseño. Validar visualmente la distancia al visor, las acciones bajo las muestras y la altura de las pestañas. La aprobación del plan no autoriza el merge.
 
-- Reubicar el botón para cambiar el fondo del builder fuera del visor 3D, conservando su funcionalidad actual. Ubicación exacta pendiente de definir.
-- Quitar el botón «Centrar pulsera» y ampliar el área del visor 3D para aprovechar el espacio liberado, sin dejar espacio vacío. Revisar el impacto sobre el retorno al encuadre completo de RF-002 antes de implementar.
+- RF-002 y DS-008. El propietario aprobó mover el interruptor de fondo junto al carrito, ampliar el visor y sustituir «Centrar pulsera» por un toque en el fondo o Escape. Validar el encuadre y la barra superior en móvil, tablet y escritorio.
 
 - Confirmar los materiales de las dos referencias de Heriberto para reproducir sus combinaciones exactas. El generador inicial ya puede reflejar una mitad en la otra tomando la placa como referencia.
 

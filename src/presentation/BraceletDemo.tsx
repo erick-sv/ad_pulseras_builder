@@ -65,6 +65,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const addButton = useRef<HTMLButtonElement>(null);
   const cartButton = useRef<HTMLButtonElement>(null);
   const [items, setItems] = useState(readBraceletCart);
+  const [darkBackground, setDarkBackground] = useState(true);
   const [screen, setScreen] = useState<"builder" | "cart" | "checkout">("builder");
   const [checkoutSubtotal, setCheckoutSubtotal] = useState(0);
   const [cartMessage, setCartMessage] = useState("");
@@ -187,6 +188,14 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
       <header className={styles.topBar} data-builder={screen === "builder" ? "" : undefined}>
         <img className={styles.topBarMark} src={brandMark} alt="AD" width="44" height="21" />
         <h1>Configurador de pulseras</h1>
+        {screen === "builder" && !preview && (
+          <button className={styles.backgroundControl} type="button" role="switch"
+            aria-label="Fondo gris" title="Fondo gris" aria-checked={darkBackground}
+            onClick={() => setDarkBackground((current) => !current)}>
+            <span className={styles.backgroundLabel}>Fondo gris</span>
+            <span className={styles.switchTrack} aria-hidden="true" />
+          </button>
+        )}
         <button className={styles.cartToggle} type="button" ref={cartButton}
           aria-label={`Carrito, ${cartQuantity} ${cartQuantity === 1 ? "artículo" : "artículos"}`}
           aria-current={screen === "cart" ? "page" : undefined} onClick={() => setScreen("cart")}>
@@ -205,6 +214,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
         hidden={screen !== "builder"}>
         <div className={styles.viewer}>
           <BraceletViewer
+            darkBackground={darkBackground}
             active={screen === "builder" && !studioOpen}
             captureRef={captureThumbnail}
             pieces={preview ?? pieces}
