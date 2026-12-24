@@ -11,7 +11,7 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   const sizeTab = editorTab(page, "Talla y diámetro");
   await expect(sizeTab.getByText("20 cm · 10 mm", { exact: true })).toBeVisible();
   expect((await sizeTab.boundingBox())!.height).toBe(44);
-  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toHaveCount(0);
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   await expect(pieces).toHaveCSS("clip-path", "inset(50%)");
   await pieces.getByRole("button", { name: "Ágata negra · 10 mm · Pieza 2", exact: true }).press("Enter");
@@ -23,8 +23,12 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   expect(box.height).toBeLessThan(160);
   const sample = (await material.locator("span").first().boundingBox())!;
   expect(sample.width).toBeCloseTo(sample.height);
-  const apply = page.getByRole("button", { name: "Aplicar a todas las piedras" });
-  expect((await apply.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height);
+  await expect(material.locator("span").first()).toHaveCSS("background-image", /url\(/);
+  await expect(materials.getByText("Ágata mixta", { exact: true })).toBeVisible();
+  await expect(materials.getByText(/Dragon Vein|Mixed|Perlin Tourmaline/)).toHaveCount(0);
+  await expect(page.getByText("Selecciona una pieza para cambiarla.")).toHaveCount(0);
+  await expect(page.getByText("Aplicar a todas las piedras")).toBeHidden();
+  await expect(page.getByText("Generar otro diseño")).toBeHidden();
   await expect(page.getByRole("heading", { name: "Visor 3D" })).toHaveCount(0);
   const canvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");
   const toggle = page.getByRole("button", { name: /^Vistas ·/ });

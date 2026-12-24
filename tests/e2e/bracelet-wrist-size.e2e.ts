@@ -85,6 +85,6 @@ test("replaces either sample plate by keyboard without changing its stones or vi
     await expect(size).toHaveValue(wrist);
     await expect(canvas).toHaveAttribute("data-camera-orientation", orientation);
     await editorTab(page, "Resumen").click();
-    await expect(summary).toContainText(`${plate} · ${dimensions} mm`);
+    await expect(summary).toContainText(`${plate} · Plata .925 · ${dimensions} mm`);
   }
 });

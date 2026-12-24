@@ -1,3 +1,4 @@
+import { materialLabel } from "./materialLabel";
 import { summarizeBracelet } from "../domain/braceletSummary";
 import { braceletBasePrice, getBraceletPrice } from "../domain/braceletPrice";
 import type { BraceletPiece } from "../domain/replaceLogoPlate";
@@ -34,14 +35,14 @@ export function BraceletSummary({ pieces, wristSizeCm }: {
                 <ul>
                   {composition.materials.map(({ name, diameterMm, finish, count }) => (
                     <li key={JSON.stringify([name, diameterMm, finish])}>
-                      {name} · {diameterMm} mm{finish === "matte" ? " · Mate" : ""} · {count}
+                      {materialLabel(name)} · {diameterMm} mm{finish === "matte" ? " · Mate" : ""} · {count}
                     </li>
                   ))}
                 </ul>
               )}
             </dd>
             <dt>Placa</dt>
-            <dd>{composition.plates.map(({ name, dimensionsMm }) => `${name} · ${dimensionsMm.join(" × ")} mm`).join(", ") || "Sin placa"}</dd>
+            <dd>{composition.plates.map(({ name, dimensionsMm }) => `${name} · Plata .925 · ${dimensionsMm.join(" × ")} mm`).join(", ") || "Sin placa"}</dd>
           </dl>
         </section>
 

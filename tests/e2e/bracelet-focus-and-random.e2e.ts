@@ -33,6 +33,10 @@ test("focuses a selected stone and generates a new design without changing the b
   await expect(canvas).toHaveAttribute("data-camera-aim", "0.000,0.000,0.000");
   await expect(stone).toHaveAttribute("aria-pressed", "true");
   const before = await stones.count();
+  // Exercise the retained action only in this test while placement is pending.
+  const action = page.getByText("Generar otro diseño", { exact: true });
+  await expect(action).toBeHidden();
+  await action.evaluate((button) => button.parentElement!.removeAttribute("hidden"));
   await page.getByRole("button", { name: "Generar otro diseño" }).click();
   await expect(stones).toHaveCount(before);
   await expect(pieces.getByRole("button", { name: /^Ágata negra ·/ })).not.toHaveCount(before);

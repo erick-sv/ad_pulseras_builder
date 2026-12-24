@@ -59,7 +59,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(measurements.getByRole("status")).toContainText("Ajuste pendiente de verificar");
   await expect(measurements.getByRole("status")).not.toContainText("El diseño actual coincide");
   await editorTab(page, "Catálogo").click();
-  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toHaveCount(0);
 
   await editorTab(page, "Resumen").click();
   const downloaded = page.waitForEvent("download");
@@ -70,7 +70,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
     schemaVersion: 1,
     wristSizeCm: 15,
     pieces: [
-      { position: 1, kind: "logo-plate", name: "Placa grande", material: "Plata", dimensionsMm: [17, 7, 6] },
+      { position: 1, kind: "logo-plate", name: "Placa grande", material: "Plata .925", dimensionsMm: [17, 7, 6] },
       { position: 2, kind: "stone", material: "Jaspe rojo", diameterMm: 8, finish: "original" },
       ...Array.from({ length: 20 }, (_, index) => ({
         position: index + 3, kind: "stone", material: "Jade", diameterMm: 8, finish: "original",
@@ -81,7 +81,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await editorTab(page, "Talla y diámetro").click();
   await wrist.selectOption("20");
   await expect(editorTab(page, "Catálogo")).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Ajuste pendiente de verificar.", { exact: true })).toHaveCount(0);
   await expect(pieces.getByRole("listitem")).toHaveCount(28);
   await expect(jasper).toHaveCount(0);
 
@@ -105,7 +105,9 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(pieces.getByRole("listitem")).toHaveCount(21);
   await pieces.getByRole("button", { name: "Placa chica", exact: true }).press("Enter");
   const plates = page.getByRole("group", { name: "Reemplazar placa con logotipo" });
-  await expect(plates.getByText(/aumenta el precio en \$500 MXN/)).toBeVisible();
+  await expect(plates.getByText(/incluida/i)).toHaveCount(0);
+  await expect(plates.getByText("Plata .925", { exact: true })).toBeVisible();
+  await expect(plates.getByText("Plata .925 · +$500 MXN")).toBeVisible();
   await expect(plates.locator("img")).toHaveCount(2);
   await plates.getByRole("button", { name: "Usar placa grande" }).click();
   await expect(pieces.getByRole("button", { name: "Placa grande", exact: true })).toHaveAttribute("aria-pressed", "true");

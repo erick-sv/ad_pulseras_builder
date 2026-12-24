@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- RF-005 y DS-008. El catálogo conserva las muestras móviles con nombres en español y oculta temporalmente las acciones de grupo y generación. Se retiran los avisos redundantes del catálogo. Las placas se identifican como Plata .925 y la grande conserva el recargo visible.
+
 - RF-002 y DS-008. El visor gana altura. El interruptor de fondo pasa junto al carrito. Para recuperar el encuadre completo, toca el fondo del visor o pulsa Escape.
 
 - PR #70 · DS-008. El catálogo muestra las texturas en un carrusel horizontal con nombres y selección dorada. Las acciones de edición pasan debajo de las muestras y los botones se redondean.

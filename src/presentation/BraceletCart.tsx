@@ -1,3 +1,4 @@
+import { materialLabel } from "./materialLabel";
 import { useEffect, useRef } from "react";
 import type { CartItem } from "../application/braceletCart";
 import { getBraceletPrice } from "../domain/braceletPrice";
@@ -39,7 +40,7 @@ export function BraceletCart({ items, subtotal, onBack, onCheckout, onChangeQuan
                     <ul className={styles.cartMaterials}>
                       {composition.materials.map(({ name, diameterMm, finish, count }) => (
                         <li key={JSON.stringify([name, diameterMm, finish])}>
-                          {name} · {diameterMm} mm{finish === "matte" ? " · Mate" : ""} · {count}
+                          {materialLabel(name)} · {diameterMm} mm{finish === "matte" ? " · Mate" : ""} · {count}
                         </li>
                       ))}
                     </ul>
