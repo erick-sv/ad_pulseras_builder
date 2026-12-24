@@ -86,6 +86,9 @@ Si un agente encuentra un error, debe reportarlo y devolver la tarea al responsa
 - Uso eficiente de Codex: aplicar los pasos y formatos breves en inglés descritos en [el plan de trabajo](docs/PENDIENTES.md#forma-de-trabajo-en-codex).
 - Reportes de agentes: en el Pull Request correspondiente. AG-011 entrega su revisión en la sesión de solo lectura; el propietario o un operador autorizado expresamente con acceso a GitHub transcribe el reporte al PR, identificando su procedencia y sin atribuir a AG-011 una aprobación formal de GitHub. No se concede permiso de escritura al agente revisor.
 
+
+- Modalidad operativa aprobada por el propietario: ChatGPT actúa como operador autorizado de GitHub para coordinar e implementar cambios, corregir defectos, crear ramas, commits y PRs. Codex se encarga de las validaciones técnicas y AG-011 de la revisión independiente en una sesión read-only separada. Esta distribución no elimina AR-001 a AR-012, los límites de los agentes, la aprobación previa del plan ni la autorización humana de merge. Ver [flujo operativo](docs/PENDIENTES.md#flujo-chatgpt-y-codex).
+
 ## Reglas de Git aprobadas
 
 - GR-001 — Proteger main: no permitir cambios directos.
