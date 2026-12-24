@@ -63,8 +63,8 @@ function BraceletMeasurements({ store, catalog, onConfigured, verifiedFit }: {
       </div>
       <p role="status">
         {estimate && (
-          `Configuración inicial: ${estimate.stoneCount} piezas de ${diameter} mm y placa chica .925. ` +
-          (verifiedFit ? "El diseño actual coincide con una muestra física en cantidad, diámetro y placa."
+          `Configuración inicial: ${estimate.stoneCount} piezas de ${diameter} mm y Plata .925 8mm. ` +
+          (verifiedFit ? "El diseño actual coincide con una muestra física en cantidad, diámetro y pieza con logotipo."
             : "Ajuste pendiente de verificar para esta configuración.")
         )}
       </p>

@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
 import { Component, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from "react";
 import { BackSide, MathUtils, PCFShadowMap, PerspectiveCamera, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, Vector3, type DirectionalLight, type Texture } from "three";
 import styles from "./BraceletViewer.module.scss";
-import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
+import { logoPlates, plateVariant, type BraceletPiece } from "../domain/replaceLogoPlate";
 
 interface StoneSurface {
   readonly url: string;
@@ -278,8 +278,8 @@ const stoneReflections = (
 const smallPlateBackMark = "small-plate-back";
 const smallPlateSilver = "small-plate-silver";
 function plateTextureKey(name: string) {
-  if (name === logoPlates.oroChica.name) return logoPlates.chica.name;
-  if (name === logoPlates.oro.name) return logoPlates.grande.name;
+  if (name === logoPlates.oroChica.name || name === logoPlates.blancoChica.name) return logoPlates.chica.name;
+  if (name === logoPlates.oro.name || name === logoPlates.blanco.name) return logoPlates.grande.name;
   return name;
 }
 
@@ -380,6 +380,8 @@ function BraceletScene({
           const [length, width, height] = piece.dimensionsMm;
           const key = plateTextureKey(piece.name);
           const engraving = textures[key];
+          const { metal } = plateVariant(piece.name);
+          const tint = metal === "Oro 14k Blanco" ? "#f4f1e7" : metal === "Oro 14k Amarillo" ? "#e5b65b" : "#d4d8dc";
           const markAspect = key === logoPlates.chica.name ? 192 / 144 : 512 / 244;
           const isSmallPlate = key === logoPlates.chica.name;
           const backEngraving = isSmallPlate ? textures[smallPlateBackMark] : undefined;
@@ -398,7 +400,7 @@ function BraceletScene({
 
               <RoundedBox args={[0.95, isSmallPlate ? 0.66 : 0.58, 0.19]} radius={0.045} smoothness={2} castShadow={studio}>
                 <meshStandardMaterial key={silverGrain ? "grain" : "plain"}
-                  color={key !== piece.name ? "#e5b65b" : "#d4d8dc"} metalness={0.86} roughness={isSmallPlate ? 0.36 : 0.3}
+                  color={tint} metalness={0.86} roughness={isSmallPlate ? 0.36 : 0.3}
                   bumpMap={silverGrain} bumpScale={0.008} />
               </RoundedBox>
               {index === selectedPieceIndex && (

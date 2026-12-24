@@ -50,7 +50,7 @@ test("renders nine textured demo stones and supports editing at both diameters",
     await expect(catalog.getByRole("button", { name: `Usar ${name} · 10 mm`, exact: true })).toBeVisible();
   }
   await expect(pieces.getByRole("button", { name: /Jade · 10 mm · Pieza/ })).toHaveCount(19);
-  await expect(pieces.getByRole("listitem").first()).toHaveText("Placa grande .925");
+  await expect(pieces.getByRole("listitem").first()).toHaveText("Plata .925 16mm");
   await pieces.getByRole("button", { name: "Jade · 10 mm · Pieza 2", exact: true }).press("Enter");
   await page.getByRole("button", { name: "Usar amatista · 10 mm", exact: true }).click();
   await expect(pieces.getByRole("button", { name: "Amatista · 10 mm · Pieza 2", exact: true })).toHaveAttribute("aria-pressed", "true");

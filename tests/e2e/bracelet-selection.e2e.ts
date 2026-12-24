@@ -80,7 +80,7 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
 
   await first.focus();
   await page.keyboard.press("Tab");
-  await expect(pieces.getByRole("button", { name: "Placa chica .925", exact: true })).toBeFocused();
+  await expect(pieces.getByRole("button", { name: "Plata .925 8mm", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(third).toBeFocused();
   await page.keyboard.press("Enter");
@@ -96,11 +96,11 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
 
   const platePoint = await stoneProjection(canvas, 1, 42);
   await canvas.click({ position: { x: platePoint.x, y: platePoint.y } });
-  await expect(pieces.getByRole("button", { name: "Placa chica .925", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Usar placa grande .925" }).click();
+  await expect(pieces.getByRole("button", { name: "Plata .925 8mm", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Usar plata .925 16mm" }).click();
   await editorTab(page, "Catálogo").click();
-  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa grande .925");
-  await expect(pieces.getByRole("button", { name: "Placa grande .925", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Plata .925 16mm");
+  await expect(pieces.getByRole("button", { name: "Plata .925 16mm", exact: true })).toHaveAttribute("aria-pressed", "true");
   await third.press("Enter");
   await expect(third).toHaveAttribute("aria-pressed", "true");
   await expect(first).toHaveAttribute("aria-pressed", "false");
@@ -157,7 +157,7 @@ test("changes the selected stone material without moving the camera or other pie
   await expect(pieces.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 3", pressed: true }))
     .toBeVisible();
   await expect(pieces.getByRole("listitem")).toHaveCount(3);
-  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Placa chica .925");
+  await expect(pieces.getByRole("listitem").nth(1)).toHaveText("Plata .925 8mm");
   await expect(pieces.getByRole("button", { name: "Jade · 8 mm · Pieza 1" })).toBeVisible();
   await expect(canvas).toHaveAttribute(orientation, "16.000,65.000");
   await expect.poll(async () => {

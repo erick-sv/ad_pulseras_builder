@@ -39,24 +39,24 @@ test("replaces either sample plate by keyboard without changing its stones or vi
   test.setTimeout(60_000);
   await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   const size = page.getByRole("combobox", { name: "Circunferencia de muñeca" });
-  const selector = page.getByRole("group", { name: "Reemplazar placa con logotipo" });
-  const small = selector.getByRole("button", { name: "Usar placa chica .925" });
-  const large = selector.getByRole("button", { name: "Usar placa grande .925" });
+  const selector = page.getByRole("group", { name: "Reemplazar pieza con logotipo" });
+  const small = selector.getByRole("button", { name: "Usar plata .925 8mm" });
+  const large = selector.getByRole("button", { name: "Usar plata .925 16mm" });
   const list = page.getByRole("region", { name: "Piezas de la pulsera", includeHidden: true });
   const rows = list.getByRole("listitem", { includeHidden: true });
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
   const canvas = page.locator("canvas");
   const orientation = "42.000,65.000";
 
-  await list.getByRole("button", { name: "Placa chica .925", exact: true }).press("Enter");
+  await list.getByRole("button", { name: "Plata .925 8mm", exact: true }).press("Enter");
   await expect(small).toHaveAttribute("aria-pressed", "true");
-  await expect(rows.nth(1)).toHaveText("Placa chica .925");
+  await expect(rows.nth(1)).toHaveText("Plata .925 8mm");
   await page.getByRole("button", { name: "Derecha", exact: true }).click();
   await expect(canvas).toHaveAttribute("data-camera-orientation", orientation, { timeout: 10_000 });
 
   for (const [wrist, diameter, active, alternate, plate, dimensions] of [
-    ["15", 8, small, large, "Placa grande .925", "17 × 7 × 6"],
-    ["20", 10, large, small, "Placa chica .925", "9 × 7.25 × 5.25"],
+    ["15", 8, small, large, "Plata .925 16mm", "17 × 7 × 6"],
+    ["20", 10, large, small, "Plata .925 8mm", "9 × 7.25 × 5.25"],
   ] as const) {
     await editorTab(page, "Talla y diámetro").click();
     await size.selectOption(wrist);
@@ -66,7 +66,7 @@ test("replaces either sample plate by keyboard without changing its stones or vi
     await selected.press("Enter");
     const before = await rows.allTextContents();
 
-    const currentPlate = list.getByRole("button", { name: wrist === "15" ? "Placa chica .925" : "Placa grande .925", exact: true });
+    const currentPlate = list.getByRole("button", { name: wrist === "15" ? "Plata .925 8mm" : "Plata .925 16mm", exact: true });
     await currentPlate.press("Enter");
     await expect(active).toHaveAttribute("aria-pressed", "true");
     await editorTab(page, "Resumen").click();

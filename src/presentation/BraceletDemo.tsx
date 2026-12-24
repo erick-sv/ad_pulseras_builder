@@ -7,7 +7,7 @@ import { getBraceletPrice, goldBraceletPrice, smallGoldBraceletPrice, largePlate
 import type { StoneMaterial } from "../catalog/stoneCatalog";
 import { addBracelet, changeBraceletQuantity, readBraceletCart, saveBraceletCart, type CartItem } from "../application/braceletCart";
 import type { createBraceletStore } from "../application/braceletStore";
-import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
+import { logoPlates, plateVariant, type BraceletPiece } from "../domain/replaceLogoPlate";
 import { matchesComfortableWristReference } from "../domain/wristSizeReferences";
 import { BraceletStudio, BraceletViewer } from "../engine/BraceletViewer";
 import { BraceletCart } from "./BraceletCart";
@@ -39,16 +39,16 @@ const stoneMessages = {
 
 const patternMessages = {
   applied: "Material aplicado a todas las piedras.",
-  "invalid-plate-count": "La pulsera debe tener exactamente una placa con logotipo.",
+  "invalid-plate-count": "La pulsera debe tener exactamente una pieza con logotipo.",
   "no-stones": "La pulsera todavía no tiene piedras.",
   "different-diameter": stoneMessages["different-diameter"],
   "incompatible-finish": incompatibleFinishMessage,
 };
 
 const messages = {
-  replaced: "Placa reemplazada.",
-  "invalid-plate-count": "La pulsera debe tener exactamente una placa con logotipo.",
-  "unknown-plate": "Selecciona una placa del catálogo.",
+  replaced: "Pieza reemplazada.",
+  "invalid-plate-count": "La pulsera debe tener exactamente una pieza con logotipo.",
+  "unknown-plate": "Selecciona una pieza del catálogo.",
   unchanged: "",
 };
 
@@ -169,7 +169,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
     pieces: pieces.map((piece, index) => piece.kind === "stone"
       ? { position: index + 1, kind: piece.kind, material: piece.name, diameterMm: piece.diameterMm,
         finish: piece.finish ?? "original" }
-      : { position: index + 1, kind: piece.kind, name: plateLabel(piece.name), material: (piece.name === logoPlates.oro.name || piece.name === logoPlates.oroChica.name) ? "Oro 14" : "Plata .925",
+      : { position: index + 1, kind: piece.kind, name: plateLabel(piece.name), material: plateVariant(piece.name).metal,
         dimensionsMm: piece.dimensionsMm }),
   };
   const configurationUrl = configuration && visibleTab === "summary"
@@ -280,16 +280,16 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             tabIndex={selectedPieceIndex === null ? 0 : undefined}
           >
             {plateSelected && <>
-              <fieldset aria-label="Reemplazar placa con logotipo">
+              <fieldset aria-label="Reemplazar pieza con logotipo">
                 <div className={`${styles.materials} ${styles.plateOptions}`}>
                   {plates.map((plate) => {
-                    const small = plate === logoPlates.chica || plate === logoPlates.oroChica;
-                    const gold = plate === logoPlates.oro || plate === logoPlates.oroChica;
+                    const { small, metal } = plateVariant(plate.name);
+                    const gold = metal !== "Plata .925";
                     return (
                       <button key={plate.name} type="button" aria-label={`Usar ${plateLabel(plate.name).toLowerCase()}`}
                         aria-pressed={activePlate === plate}
                         onClick={() => replacePlate(plate)}>
-                        <span className={small ? styles.smallPlatePreview : styles.largePlatePreview} data-gold={gold || undefined} aria-hidden="true">
+                        <span className={small ? styles.smallPlatePreview : styles.largePlatePreview} data-gold={gold || undefined} data-white={metal === "Oro 14k Blanco" || undefined} aria-hidden="true">
                           <img src={small ? import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg" : brandMark} alt="" />
                         </span>
                         <span>{plateLabel(plate.name)}</span>

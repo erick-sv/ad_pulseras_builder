@@ -2,7 +2,7 @@ import { plateLabel } from "./plateLabel";
 import { materialLabel } from "./materialLabel";
 import { summarizeBracelet } from "../domain/braceletSummary";
 import { braceletBasePrice, getBraceletPrice } from "../domain/braceletPrice";
-import { logoPlates, type BraceletPiece } from "../domain/replaceLogoPlate";
+import type { BraceletPiece } from "../domain/replaceLogoPlate";
 import type { WristSizeCm } from "../domain/wristSize";
 import styles from "./BraceletDemo.module.scss";
 
@@ -42,8 +42,8 @@ export function BraceletSummary({ pieces, wristSizeCm }: {
                 </ul>
               )}
             </dd>
-            <dt>Placa</dt>
-            <dd>{composition.plates.map(({ name, dimensionsMm }) => `${plateLabel(name)} · ${dimensionsMm.join(" × ")} mm`).join(", ") || "Sin placa"}</dd>
+            <dt>Pieza con logotipo</dt>
+            <dd>{composition.plates.map(({ name, dimensionsMm }) => `${plateLabel(name)} · ${dimensionsMm.join(" × ")} mm`).join(", ") || "Sin pieza"}</dd>
           </dl>
         </section>
 
@@ -56,7 +56,7 @@ export function BraceletSummary({ pieces, wristSizeCm }: {
             </div>
             {surcharge > 0 && (
               <div className={styles.summaryPriceRow}>
-                <dt>{composition.plates.some(({ name }) => name === logoPlates.oro.name || name === logoPlates.oroChica.name) ? "Cargo por Oro 14" : "Cargo por placa grande"}</dt>
+                <dt>Cargo por pieza con logotipo</dt>
                 <dd>+{formatPesos(surcharge)} MXN</dd>
               </div>
             )}

@@ -20,7 +20,18 @@ export const logoPlates = {
   grande: { kind: "logo-plate", name: "Placa grande", dimensionsMm: [17, 7, 6] },
   oroChica: { kind: "logo-plate", name: "Oro 14 chica", dimensionsMm: [9, 7.25, 5.25] },
   oro: { kind: "logo-plate", name: "Oro 14", dimensionsMm: [17, 7, 6] },
+  blancoChica: { kind: "logo-plate", name: "Oro 14k Blanco 8mm", dimensionsMm: [9, 7.25, 5.25] },
+  blanco: { kind: "logo-plate", name: "Oro 14k Blanco 16mm", dimensionsMm: [17, 7, 6] },
 } as const satisfies Record<string, LogoPlate>;
+
+// Existing names are persistence keys for previously saved carts.
+export function plateVariant(name: string) {
+  const small = name === logoPlates.chica.name || name === logoPlates.oroChica.name || name === logoPlates.blancoChica.name;
+  const metal = name === logoPlates.blanco.name || name === logoPlates.blancoChica.name ? "Oro 14k Blanco"
+    : name === logoPlates.oro.name || name === logoPlates.oroChica.name ? "Oro 14k Amarillo"
+    : "Plata .925";
+  return { small, metal };
+}
 
 type ReplacementResult =
   | { readonly status: "replaced"; readonly pieces: readonly BraceletPiece[] }
