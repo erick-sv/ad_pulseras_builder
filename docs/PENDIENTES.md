@@ -64,3 +64,12 @@ Checks: <passed / failed / not run> | Blocker: <none or specific>
 ```
 
 Una revisión técnica sigue siendo independiente y el dictamen se vincula al SHA revisado. Los formatos breves conservan los bloqueos, las pruebas pendientes y las reglas de integración de AGENTS.md.
+
+## Flujo ChatGPT y Codex
+
+- ChatGPT: consultar el repositorio, preparar el plan, obtener validación arquitectónica y aprobación del propietario, implementar dentro del alcance autorizado, documentar trazabilidad y publicar commits y PRs en ramas independientes. No atribuir trabajo a agentes que no se hayan ejecutado.
+- Codex: validar el SHA publicado con Node 24, lint, typecheck, build, pruebas unitarias y E2E según GR-006. Reportar evidencia, fallos y bloqueos; devolver defectos a ChatGPT para su corrección.
+- AG-011: revisión independiente en sesión read-only separada, vinculada al SHA exacto; no escribir ni aprobar formalmente en GitHub. El operador autorizado transcribe el reporte con su procedencia.
+- Propietario: aprobar planes y autorizar explícitamente cada merge. POL-001 y las reglas de AGENTS.md permanecen vigentes.
+- No sobrescribir cambios locales no publicados; sincronizarlos de forma segura antes de continuar. No considerar aprobadas pruebas no ejecutadas. Revalidar los cambios posteriores a un SHA revisado.
+- Pendiente: configurar el check obligatorio Validate builder en main y verificar las restricciones administrativas restantes.
