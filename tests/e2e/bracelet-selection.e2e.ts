@@ -137,7 +137,7 @@ test("changes the selected stone material without moving the camera or other pie
   await expect.poll(async () => (await sampleStone(page, canvas, 2, 16)).redMinusGreen)
     .toBeLessThan(0);
 
-  await expect(green).toHaveCSS("border-top-color", "rgb(198, 166, 107)");
+  await expect(green.locator('[aria-hidden="true"]')).toHaveCSS("box-shadow", /rgb\(198, 166, 107\).*2px/);
   await green.focus();
   await page.keyboard.press("Tab");
   await expect(terracotta).toBeFocused();
@@ -145,14 +145,14 @@ test("changes the selected stone material without moving the camera or other pie
 
   await expect(terracotta).toHaveAttribute("aria-pressed", "true");
   await expect(terracotta).toBeFocused();
-  await expect(terracotta).toHaveCSS("border-top-color", "rgb(198, 166, 107)");
-  await expect(terracotta).toHaveCSS("border-top-width", "2px");
+  await expect(terracotta.locator('[aria-hidden="true"]')).toHaveCSS("box-shadow", /rgb\(198, 166, 107\).*2px/);
+  await expect(terracotta.locator("span").nth(1)).toHaveCSS("background-color", "rgb(198, 166, 107)");
   await expect(terracotta).toHaveCSS("outline-style", "solid");
   await expect(terracotta).toHaveCSS("outline-width", "2px");
   await expect(terracotta).toHaveCSS("outline-color", "rgb(245, 245, 245)");
   await expect(terracotta).toHaveCSS("outline-offset", "2px");
   await expect(green).toHaveAttribute("aria-pressed", "false");
-  await expect(green).toHaveCSS("border-top-color", "rgb(56, 56, 56)");
+  await expect(green.locator("span").nth(1)).toHaveCSS("background-color", "rgb(41, 41, 41)");
   await editorTab(page, "Catálogo").click();
   await expect(pieces.getByRole("button", { name: "Jaspe rojo · 8 mm · Pieza 3", pressed: true }))
     .toBeVisible();
