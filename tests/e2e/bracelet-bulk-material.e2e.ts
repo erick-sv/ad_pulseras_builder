@@ -24,7 +24,7 @@ test("applies one material to every stone and keeps the plate, size and individu
   await expect(pink).toHaveAttribute("aria-pressed", "true");
 
   await expect(pieces.getByRole("button", { name: /^Ágata rosa · 10 mm · Pieza / })).toHaveCount(initialCount);
-  await expect(pieces.getByRole("listitem").first()).toHaveText("Placa chica");
+  await expect(pieces.getByRole("listitem").first()).toHaveText("Placa chica .925");
   await expect(editorTab(page, "Talla y diámetro")).toContainText("20 cm");
   await pieces.getByRole("button", { name: "Ágata rosa · 10 mm · Pieza 2", exact: true }).press("Enter");
   await expect(bulk).toHaveAttribute("aria-pressed", "false");

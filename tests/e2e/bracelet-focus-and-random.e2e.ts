@@ -40,6 +40,6 @@ test("focuses a selected stone and generates a new design without changing the b
   await page.getByRole("button", { name: "Generar otro diseño" }).click();
   await expect(stones).toHaveCount(before);
   await expect(pieces.getByRole("button", { name: /^Ágata negra ·/ })).not.toHaveCount(before);
-  await expect(pieces.getByRole("listitem").first()).toHaveText("Placa chica");
+  await expect(pieces.getByRole("listitem").first()).toHaveText("Placa chica .925");
   await expect(editorTab(page, "Talla y diámetro")).toContainText("20 cm · 10 mm");
 });

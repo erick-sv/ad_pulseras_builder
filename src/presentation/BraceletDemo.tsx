@@ -1,8 +1,9 @@
+import { plateLabel } from "./plateLabel";
 import { materialLabel } from "./materialLabel";
 import { createStoneDesign } from "../catalog/previewBracelet";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
-import { getBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
+import { getBraceletPrice, goldBraceletPrice, smallGoldBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
 import type { StoneMaterial } from "../catalog/stoneCatalog";
 import { addBracelet, changeBraceletQuantity, readBraceletCart, saveBraceletCart, type CartItem } from "../application/braceletCart";
 import type { createBraceletStore } from "../application/braceletStore";
@@ -168,7 +169,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
     pieces: pieces.map((piece, index) => piece.kind === "stone"
       ? { position: index + 1, kind: piece.kind, material: piece.name, diameterMm: piece.diameterMm,
         finish: piece.finish ?? "original" }
-      : { position: index + 1, kind: piece.kind, name: piece.name, material: "Plata .925",
+      : { position: index + 1, kind: piece.kind, name: plateLabel(piece.name), material: (piece.name === logoPlates.oro.name || piece.name === logoPlates.oroChica.name) ? "Oro 14" : "Plata .925",
         dimensionsMm: piece.dimensionsMm }),
   };
   const configurationUrl = configuration && visibleTab === "summary"
@@ -280,18 +281,20 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           >
             {plateSelected && <>
               <fieldset aria-label="Reemplazar placa con logotipo">
-                <div className={styles.plateOptions}>
+                <div className={`${styles.materials} ${styles.plateOptions}`}>
                   {plates.map((plate) => {
-                    const small = plate === logoPlates.chica;
+                    const small = plate === logoPlates.chica || plate === logoPlates.oroChica;
+                    const gold = plate === logoPlates.oro || plate === logoPlates.oroChica;
                     return (
-                      <button key={plate.name} type="button" aria-label={`Usar ${plate.name.toLowerCase()}`}
+                      <button key={plate.name} type="button" aria-label={`Usar ${plateLabel(plate.name).toLowerCase()}`}
                         aria-pressed={activePlate === plate}
                         onClick={() => replacePlate(plate)}>
-                        <span className={small ? styles.smallPlatePreview : styles.largePlatePreview} aria-hidden="true">
+                        <span className={small ? styles.smallPlatePreview : styles.largePlatePreview} data-gold={gold || undefined} aria-hidden="true">
                           <img src={small ? import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg" : brandMark} alt="" />
                         </span>
-                        <span>{plate.name}</span>
-                        <small>Plata .925{!small && ` · +${formatPesos(largePlateSurcharge)} MXN`}</small>
+                        <span>{plateLabel(plate.name)}</span>
+                        {gold && <small>{formatPesos(small ? smallGoldBraceletPrice : goldBraceletPrice)} MXN en total</small>}
+                        {!gold && !small && <small>+{formatPesos(largePlateSurcharge)} MXN</small>}
                       </button>
                     );
                   })}

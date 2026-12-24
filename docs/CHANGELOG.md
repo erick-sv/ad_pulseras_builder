@@ -2,7 +2,7 @@
 
 ## En desarrollo
 
-- RF-005 y DS-008. El catálogo conserva las muestras móviles con nombres en español y oculta temporalmente las acciones de grupo y generación. Se retiran los avisos redundantes del catálogo. Las placas se identifican como Plata .925 y la grande conserva el recargo visible.
+- RF-005 y DS-008. El catálogo conserva las muestras móviles con nombres en español y oculta temporalmente las acciones de grupo y generación. Se retiran los avisos redundantes del catálogo. Las placas de plata indican .925. El carrusel añade Oro 14 chica y Oro 14 con los tamaños de las placas de plata y totales respectivos de $14,000 y $19,000 MXN por pulsera (RF-006 y RF-013).
 
 - RF-002 y DS-008. El visor gana altura. El interruptor de fondo pasa junto al carrito. Para recuperar el encuadre completo, toca el fondo del visor o pulsa Escape.
 

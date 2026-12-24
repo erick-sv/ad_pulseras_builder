@@ -1,3 +1,4 @@
+import { plateLabel } from "./plateLabel";
 import { materialLabel } from "./materialLabel";
 import { useEffect, useRef } from "react";
 import type { CartItem } from "../application/braceletCart";
@@ -36,7 +37,7 @@ export function BraceletCart({ items, subtotal, onBack, onCheckout, onChangeQuan
                   ) : <span className={styles.cartThumbnail}>Vista previa no disponible</span>}
                   <div>
                     <h3>{title}</h3>
-                    <p>{item.wristSizeCm} cm · {composition.stoneCount} piezas · {composition.plates.map((plate) => plate.name).join(", ")}</p>
+                    <p>{item.wristSizeCm} cm · {composition.stoneCount} piezas · {composition.plates.map((plate) => plateLabel(plate.name)).join(", ")}</p>
                     <ul className={styles.cartMaterials}>
                       {composition.materials.map(({ name, diameterMm, finish, count }) => (
                         <li key={JSON.stringify([name, diameterMm, finish])}>

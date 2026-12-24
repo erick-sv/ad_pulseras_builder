@@ -18,6 +18,8 @@ export type BraceletPiece = LogoPlate | Stone;
 export const logoPlates = {
   chica: { kind: "logo-plate", name: "Placa chica", dimensionsMm: [9, 7.25, 5.25] },
   grande: { kind: "logo-plate", name: "Placa grande", dimensionsMm: [17, 7, 6] },
+  oroChica: { kind: "logo-plate", name: "Oro 14 chica", dimensionsMm: [9, 7.25, 5.25] },
+  oro: { kind: "logo-plate", name: "Oro 14", dimensionsMm: [17, 7, 6] },
 } as const satisfies Record<string, LogoPlate>;
 
 type ReplacementResult =
