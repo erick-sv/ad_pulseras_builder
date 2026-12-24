@@ -60,12 +60,12 @@ test("navigates catalog and summary by keyboard", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Usar jade · 8 mm" })).toBeEnabled();
 });
 
-test("fits textured material buttons on phones and tablets and preserves desktop swatches", async ({ page }) => {
+test("keeps square swatches in one scrollable row and preserves desktop diameters", async ({ page }) => {
   await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
   await page.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true }).press("Enter");
   const materials = page.getByRole("group", { name: "Catálogo de demostración" }).getByRole("button");
   const jasper = page.getByRole("button", { name: "Usar jaspe rojo · 8 mm", exact: true });
-  for (const [width, height, columns] of [[320, 720, 3], [390, 844, 3], [768, 1024, 3], [1024, 768, 2]]) {
+  for (const [width, height] of [[320, 720], [390, 844], [768, 1024], [1024, 768]]) {
     await page.setViewportSize({ width, height });
     const tiles = await materials.evaluateAll((buttons) => buttons.map((button) => ({
       y: button.getBoundingClientRect().top,
@@ -74,10 +74,18 @@ test("fits textured material buttons on phones and tablets and preserves desktop
       below: button.children[1].getBoundingClientRect().top > button.children[0].getBoundingClientRect().bottom,
       compact: parseFloat(getComputedStyle(button.children[1]).fontSize) <= 12,
     })));
-    expect(tiles.filter(({ y }) => y === tiles[0].y)).toHaveLength(columns);
+    expect(tiles.filter(({ y }) => y === tiles[0].y)).toHaveLength(tiles.length);
     expect(tiles.every(({ fits, fullWidth, below, compact }) => fits && fullWidth && below && compact)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+  await page.setViewportSize({ width: 320, height: 720 });
+  await materials.first().focus();
+  await expect(materials.last()).not.toBeInViewport();
+  for (let i = 1; i < await materials.count(); i++) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(materials.last()).toBeFocused();
+  await expect(materials.last()).toBeInViewport();
   await jasper.click();
   await expect(jasper).toHaveAttribute("aria-pressed", "true");
   await expect(jasper.getByText("Jaspe rojo", { exact: true })).toBeVisible();

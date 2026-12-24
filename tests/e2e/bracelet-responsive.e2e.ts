@@ -20,7 +20,11 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   const material = materials.getByRole("button", { name: "Usar ágata rosa · 10 mm" });
   const box = (await material.boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(44);
-  expect(box.height).toBeLessThan(72);
+  expect(box.height).toBeLessThan(160);
+  const sample = (await material.locator("span").first().boundingBox())!;
+  expect(sample.width).toBeCloseTo(sample.height);
+  const apply = page.getByRole("button", { name: "Aplicar a todas las piedras" });
+  expect((await apply.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height);
   await expect(page.getByRole("heading", { name: "Visor 3D" })).toHaveCount(0);
   const canvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");
   const toggle = page.getByRole("button", { name: /^Vistas ·/ });
