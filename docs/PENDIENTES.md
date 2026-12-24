@@ -73,3 +73,12 @@ Una revisión técnica sigue siendo independiente y el dictamen se vincula al SH
 - Propietario: aprobar planes y autorizar explícitamente cada merge. POL-001 y las reglas de AGENTS.md permanecen vigentes.
 - No sobrescribir cambios locales no publicados; sincronizarlos de forma segura antes de continuar. No considerar aprobadas pruebas no ejecutadas. Revalidar los cambios posteriores a un SHA revisado.
 - Pendiente: configurar el check obligatorio Validate builder en main y verificar las restricciones administrativas restantes.
+
+### Registro de decisión del propietario — plan correctivo v2 (PR #69)
+
+- Fecha: 2026-12-23 (Mazatlán; 2026-12-24 UTC).
+- Procedencia: autorización explícita del propietario en la conversación de ChatGPT, transcrita por el operador autorizado. No constituye una aprobación formal de GitHub.
+- Declaración: «Apruebo el plan correctivo v2 y autorizo documentar el alcance operativo de ChatGPT y Codex, corregir F-001, actualizar el PR #69 y solicitar una nueva auditoría independiente, sin modificar POL-001 ni realizar el merge.»
+- Alcance aprobado: distribución operativa descrita arriba y en AGENTS.md; ChatGPT implementa y publica cambios autorizados, Codex valida, AG-011 revisa independientemente y el propietario conserva la aprobación de planes y merges. Esta decisión no autoriza futuras tareas sin sus respectivas aprobaciones.
+- Incidencia histórica: [F-001](https://github.com/erick-sv/ad_pulseras_builder/pull/69#issuecomment-8014235388), revisión REQUEST_CHANGES sobre c26bd0c46ed6eeb609d37ee8f4a8f6a025ac4ce4 contra cb4c60703f9ffa4748c41fb75211303542f017b6. La aprobación previa del plan original no quedó demostrada; esta autorización correctiva es posterior y no se retrofecha.
+- Estado: corrección documental presentada; cierre de F-001 sujeto a nueva auditoría independiente sobre el SHA actualizado. Validaciones GR-006 pendientes de evidencia; merge no autorizado.
