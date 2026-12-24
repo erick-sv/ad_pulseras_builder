@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- PR #70 · DS-008. El catálogo muestra las texturas en un carrusel horizontal con nombres y selección dorada. Las acciones de edición pasan debajo de las muestras y los botones se redondean.
+
 - El builder permite agregar diseños al carrito, ajustar cantidades, eliminar artículos y pasar a un cobro simulado con confirmación de prueba.
 - La vista inicial aleatoria usa 20 piedras y una placa. El carrito muestra una imagen JPEG del diseño, se conserva en el mismo navegador y elimina la miniatura junto con su artículo.
 
