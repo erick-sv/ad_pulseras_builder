@@ -1,6 +1,6 @@
 # Design System — Bracelet Builder
 
-- Versión: 0.4
+- Versión: 0.5
 - Estado: dirección visual, layouts, paleta, tokens y componentes iniciales aprobados; detalles pendientes.
 
 ## DS-001 — Dirección visual
@@ -44,9 +44,10 @@ Desktop, mobile y tablet tienen igual prioridad. Distribución adaptativa, contr
 
 - Celular y tablet vertical: visor superior con encabezado integrado y materiales justo debajo al abrir Catálogo. La vista inicial omite la leyenda de ejemplo. Los controles alternativos de selección aparecen al navegar con teclado o si el visor no puede usar WebGL.
 - Tablet horizontal de 768 a 1199 px: visor a la izquierda del catálogo. En escritorio amplio se mantiene el visor superior.
-- En pantallas de menos de 1200 px, cada ficha muestra una textura rectangular de ancho completo con el nombre centrado debajo (11–12 px). La muestra y el nombre forman un único botón con un área táctil mínima de 44 px. El borde dorado y la marca de verificación identifican la muestra seleccionada. El catálogo usa tres columnas, salvo en horizontal de 768 a 1199 px, donde usa dos.
+- En móvil, tablet y escritorio, en ambas orientaciones, el catálogo presenta los materiales en una sola fila. Si no caben, el carrusel se desplaza horizontalmente dentro del panel. Al recorrer las muestras con el teclado, el botón enfocado permanece visible.
+- Cada botón reúne una textura cuadrada de esquinas redondeadas y el nombre centrado en una cápsula debajo (11–12 px en pantallas de menos de 1200 px). El área táctil mínima es de 44 × 44 px. Un borde dorado, una marca de verificación y la cápsula dorada indican la selección.
 - En dispositivos táctiles se gira arrastrando sobre el visor y se conserva el interruptor de fondo. En pantallas compactas con ratón, los ángulos siguen disponibles en Vistas. Después de elegir las medidas, la pestaña de talla muestra la combinación actual y permite volver a cambiarla.
-- En pantallas compactas, las pestañas mantienen un área táctil mínima de 44 px. El catálogo muestra un aviso breve cuando el ajuste está pendiente y presenta el encabezado de materiales directamente encima de las fichas.
+- En pantallas compactas, las pestañas mantienen un área táctil mínima de 44 px. El catálogo muestra un aviso breve cuando el ajuste está pendiente y conserva la leyenda de materiales para lectores de pantalla. Los botones «Aplicar a todas las piedras» y «Generar otro diseño» aparecen debajo del carrusel.
 - La barra superior permanece visible al desplazarse. Integra en una sola fila el monograma AD, el título del configurador y el contador del carrito, que pulsa cuando aumenta la cantidad total, tanto desde el builder como desde el carrito, si el usuario permite movimiento.
 - Las pestañas se distribuyen según el ancho disponible. Cambiar de pestaña conserva el diseño, la selección, el historial y la cámara.
 

@@ -269,17 +269,6 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             tabIndex={selectedPieceIndex === null ? 0 : undefined}
           >
             {unverifiedFit && <p className={styles.fitNotice}>Ajuste pendiente de verificar.</p>}
-            <button type="button" className={styles.bulkMaterialToggle} aria-pressed={applyToAll}
-              disabled={!firstStone} onClick={() => {
-                setApplyToAll(!applyToAll);
-                setPlateSelected(false);
-              }}>
-              Aplicar a todas las piedras
-            </button>
-            <button type="button" className={styles.bulkMaterialToggle}
-              disabled={materials.length < 2 || !firstStone || plateIndex < 0} onClick={generateDesign}>
-              Generar otro diseño
-            </button>
             {plateSelected && <>
               <fieldset>
                 <legend>Reemplazar placa con logotipo</legend>
@@ -306,7 +295,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             {!plateSelected && <>
               {!applyToAll && selectedStone?.kind !== "stone" && <p>Selecciona una pieza para cambiarla.</p>}
               <fieldset className={styles.catalog} disabled={!applyToAll && selectedStone?.kind !== "stone"}>
-                <legend>{catalogLabel}</legend>
+                <legend className={styles.visuallyHidden}>{catalogLabel}</legend>
                 <div className={styles.materials}>
                   {materials.map(({ stone, color, textureUrl }) => (
                     <button
@@ -338,6 +327,21 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 ? (patternStatus === null ? "" : patternMessages[patternStatus])
                 : (stoneStatus === null ? "" : stoneMessages[stoneStatus])}</p>
             </>}
+            <div className={styles.materialActions}>
+              <button type="button" className={styles.bulkMaterialToggle} aria-pressed={applyToAll}
+                disabled={!firstStone} onClick={() => {
+                  setApplyToAll(!applyToAll);
+                  setPlateSelected(false);
+                }}>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5" /></svg>
+                Aplicar a todas las piedras
+              </button>
+              <button type="button" className={styles.bulkMaterialToggle}
+                disabled={materials.length < 2 || !firstStone || plateIndex < 0} onClick={generateDesign}>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h3c6 0 8 12 14 12h3m-4-4 4 4-4 4M2 18h3q3 0 5-4m4-5q2-3 5-3h3m-4-4 4 4-4 4" /></svg>
+                Generar otro diseño
+              </button>
+            </div>
             <section className={styles.keyboardPieces} aria-label="Piezas de la pulsera"
               data-revealed={showKeyboardPieces ? "" : undefined} onFocus={() => setShowKeyboardPieces(true)}>
               <BraceletPieceList

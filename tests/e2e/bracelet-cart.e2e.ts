@@ -56,10 +56,15 @@ test("keeps the cart visible and animates each addition with motion enabled", as
   await page.getByRole("combobox", { name: "Tamaño de piedra" }).selectOption("10");
 
   const materials = page.getByRole("group", { name: "Materiales AD" });
+  await page.setViewportSize({ width: 390, height: 420 });
   await materials.getByRole("button").last().scrollIntoViewIfNeeded();
+  await expect(materials.getByRole("button").last()).toBeInViewport();
+  await expect(materials.getByRole("button").first()).not.toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await expect(cart).toBeInViewport({ ratio: 1 });
   expect((await cart.boundingBox())!.y).toBeLessThan(8);
+  await page.setViewportSize({ width: 390, height: 844 });
 
   await editorTab(page, "Resumen").click();
   await cart.evaluate((button) => {
