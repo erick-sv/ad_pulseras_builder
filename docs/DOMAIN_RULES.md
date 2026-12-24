@@ -73,7 +73,7 @@ El propietario confirmó la comodidad de ambas muestras físicas. La observació
 | Chica, de forma más cuadrada | 9 mm | 7.25 mm | 5.25 mm |
 | Grande, de forma más rectangular | 17 mm | 7 mm | 6 mm |
 
-Las dos referencias de plata se muestran como Placa chica .925 y Placa grande .925. El propietario aprobó Oro 14 chica con las dimensiones de la chica (9 × 7.25 × 5.25 mm) por $14,000 MXN y Oro 14 con las dimensiones de la grande (17 × 7 × 6 mm) y un precio total de $19,000 MXN por pulsera. La referencia de la placa chica lleva un grabado en V y la de la grande lleva el monograma AD.
+Los nombres comerciales usan 8mm y 16mm. Las dimensiones físicas se conservan en 9 × 7.25 × 5.25 mm y 17 × 7 × 6 mm respectivamente para Plata .925, Oro 14k Amarillo y Oro 14k Blanco. Los dos colores de oro tienen el mismo precio por tamaño (RF-013). La referencia de la placa chica lleva un grabado en V y la de la grande lleva el monograma AD.
 
 Ambas muestras llevan cuentas y una placa, sin separadores. Los separadores se reservan para fases futuras. El builder solicita talla y diámetro al inicio. Cada diseño inicial usa placa chica y la cantidad inicial aprobada en la tabla siguiente. La muestra física de 20 cm con 19 cuentas de 10 mm se probó con placa grande. El diseño de 20 cm con 20 cuentas de 10 mm y placa chica sigue pendiente de prueba física.
 

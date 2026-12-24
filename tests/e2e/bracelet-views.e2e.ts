@@ -44,19 +44,19 @@ test("moves the camera for all six buttons and preserves it during plate replace
   const rightOrientation = views[3][1];
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" }).getByRole("listitem");
 
-  await page.getByRole("button", { name: "Placa chica .925", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Plata .925 8mm", exact: true }).press("Enter");
   const rightImage = await canvas.screenshot();
-  await page.getByRole("button", { name: "Usar placa grande .925" }).click();
+  await page.getByRole("button", { name: "Usar plata .925 16mm" }).click();
   await editorTab(page, "Catálogo").click();
-  await expect(pieces.nth(1)).toHaveText("Placa grande .925");
+  await expect(pieces.nth(1)).toHaveText("Plata .925 16mm");
   await expect.poll(() => canvas.screenshot()).not.toEqual(rightImage);
   await expect(canvas).toHaveAttribute(orientationAttribute, rightOrientation);
   await expect(canvas).toHaveAttribute("data-camera-moved", "false");
   await expect(controls.getByRole("button", { name: "Derecha", pressed: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Usar placa chica .925" }).click();
+  await page.getByRole("button", { name: "Usar plata .925 8mm" }).click();
   await editorTab(page, "Catálogo").click();
-  await expect(pieces.nth(1)).toHaveText("Placa chica .925");
+  await expect(pieces.nth(1)).toHaveText("Plata .925 8mm");
   await expect(pieces).toHaveCount(3);
   await expect.poll(() => canvas.screenshot()).toEqual(rightImage);
   await expect(canvas).toHaveAttribute(orientationAttribute, rightOrientation);

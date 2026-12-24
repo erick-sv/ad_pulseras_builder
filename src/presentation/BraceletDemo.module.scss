@@ -185,6 +185,12 @@ button.bulkMaterialToggle {
   background: linear-gradient(145deg, #ffe7aa, #c39343 65%, #fae0a1);
 }
 
+.smallPlatePreview[data-white],
+.largePlatePreview[data-white] {
+  border-color: #d7d4ca;
+  background: linear-gradient(145deg, #fffefa, #d7d4ca 65%, #faf9f3);
+}
+
 .editor fieldset .plateOptions button {
   flex: 0 0 9rem;
   scroll-snap-align: start;
