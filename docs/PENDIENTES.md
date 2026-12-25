@@ -64,13 +64,15 @@ El propietario pidió expresamente incluir el mensaje «de que tiene garantia de
 - Revisar solo los archivos y el diff afectados. En una segunda revisión, usar el último SHA aprobado como base del delta y comprobar las interacciones que cambien. Conservar los identificadores de hallazgos abiertos.
 - Ejecutar durante el desarrollo la prueba más pequeña que cubra el cambio. Si falla CI, leer primero el paso fallido y reproducir esa prueba antes de repetir la suite. Ejecutar una sola vez los chequeos completos por SHA listo para integrar, salvo fallos o resultados inconclusos. Mantener las validaciones de GR-006.
 - Hacer en la misma sesión los cambios relacionados. Al cambiar de tema o retomar una sesión larga, usar un resumen corto con objetivo, rama, SHA, resultado y bloqueo. Compartir enlaces a PR y CI en lugar de copiar logs.
-- Pedir reportes técnicos en inglés breve. Responder al propietario en español y mencionar el resultado, la validación y el bloqueo real. Pedir comandos locales solo si falta una comprobación que no se puede hacer en el entorno disponible. La brevedad y el alcance suelen ahorrar más contexto que el idioma por sí solo.
+- Optimizar siempre el uso de tokens. Resumir novedades, validaciones y bloqueos en español para el propietario. Mantener los informes técnicos breves en inglés y enlazar la evidencia en lugar de copiar registros completos.
+- Para cada auditoría, AG-001 envía un solo comando listo para ejecutar desde el repositorio. El propietario lo ejecuta localmente con Codex. El comando prepara una copia de trabajo aislada en el SHA exacto del PR e inicia AG-011 en modo de solo lectura con la base y el alcance de revisión. Para otras comprobaciones, pedir ejecución local solo cuando el entorno disponible sea insuficiente.
 
 ### Formatos de reporte
 
 **Review (AG-011)**
 ```text
 Review PR #N @ SHA against BASE. Scope: <changed behavior>.
+Confirm read-only or stop. Report SHA and blockers briefly.
 Return: APPROVE | REQUEST_CHANGES | BLOCKED.
 Findings only: ID | severity | file:line | impact | fix.
 Checks: passed / failed / not run. Link evidence. No GitHub writes.

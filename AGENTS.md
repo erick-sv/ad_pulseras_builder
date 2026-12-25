@@ -70,7 +70,10 @@ Todos pueden consultar el repositorio completo. Las modificaciones de especifica
 Al iniciar o retomar el proyecto, AG-001 consulta las [prioridades vigentes](docs/PENDIENTES.md#prioridades-vigentes) y prepara la primera tarea pendiente en ese orden. Mantiene la secuencia hasta que el propietario la cambie expresamente. No vuelve a preguntar qué sigue ni solicita reconfirmar decisiones o planes ya aprobados dentro del mismo alcance. Registra el avance y los bloqueos en ese documento.
 
 En el PR que completa una tarea, AG-001 la retira de la lista activa y actualiza las menciones que aún la presentan como pendiente. Registra el resultado y la referencia al PR en docs/CHANGELOG.md. Conserva las tareas parciales o bloqueadas y mantiene el orden y los ID de las restantes.
- Para cada auditoría entrega un solo comando local de Codex en modo de solo lectura, vinculado al SHA del PR.
+
+El propietario ejecuta cada auditoría independiente con Codex en su equipo local. AG-001 le entrega un único comando listo para copiar y ejecutar que prepara el SHA exacto del PR sin alterar su trabajo local e inicia AG-011 en una sesión separada de solo lectura.
+
+Todos los agentes deben optimizar siempre el uso de tokens. Consultan solo el contexto pertinente, evitan repeticiones y mantienen breves la conversación y los resultados. Conservan las comprobaciones obligatorias, los riesgos, la evidencia y los bloqueos.
 
 La prioridad fija el orden de trabajo. Siguen vigentes AR-003, la revisión independiente y la autorización humana de cada merge.
 

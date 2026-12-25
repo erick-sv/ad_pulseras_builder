@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- Se formalizó el uso eficiente de tokens en todo el proyecto. El propietario ejecuta cada auditoría con Codex local mediante un solo comando preparado por AG-001.
+
 - Se registró el [orden de trabajo aprobado](PENDIENTES.md#prioridades-vigentes), incluida la campaña Make it Real. AG-001 retoma la siguiente tarea sin volver a pedir la prioridad. Al cerrar cada tarea, la retira de los pendientes y registra aquí el resultado y el PR correspondiente.
 
 - El visor inicia con las texturas de la pulsera de muestra. La compilación incorpora el catálogo validado por la aplicación y evita solicitar su JSON al abrir GitHub Pages.
