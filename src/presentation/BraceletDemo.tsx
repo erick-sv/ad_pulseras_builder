@@ -153,13 +153,14 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
     ? materials : catalog.filter(({ stone }) => stone.diameterMm === displayedDiameter);
   const stoneColors = Object.fromEntries(displayedMaterials.map(({ stone, color }) => [stone.name, color]));
   const stoneSurfaces = useMemo(() => Object.fromEntries(
-    catalog.filter(({ stone }) => stone.diameterMm === displayedDiameter)
+    catalog.filter(({ stone }) => stone.diameterMm === displayedDiameter &&
+      (!preview || preview.some((piece) => piece.kind === "stone" && piece.name === stone.name)))
       .map(({ stone, textureUrl, roughness, metalness, clearcoat, bumpUrl }) => [stone.name, {
         url: import.meta.env.BASE_URL + textureUrl,
         roughness, metalness, clearcoat,
         bumpUrl: bumpUrl && import.meta.env.BASE_URL + bumpUrl,
       }]),
-  ), [catalog, displayedDiameter]);
+  ), [catalog, displayedDiameter, preview]);
   const verifiedFit = wristSizeCm !== null &&
     matchesComfortableWristReference(pieces, wristSizeCm, stoneDiameterMm);
   const visibleTab = preview ? "sizing" : activeTab;

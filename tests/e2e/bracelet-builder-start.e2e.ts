@@ -180,15 +180,28 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(summary).toContainText("Plata .925 16mm");
 });
 
+test("starts the mobile preview with only three stone textures even when downloads fail", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const textures = new Set<string>();
+  await page.route("**/assets/materials/*.webp", (route) => {
+    textures.add(route.request().url());
+    return route.abort();
+  });
+  await page.goto("/");
+  await expect(page.locator("canvas[data-camera-orientation]")).toBeVisible();
+  await expect.poll(() => textures.size).toBe(3);
+  await expect(page.getByRole("combobox", { name: "Circunferencia de muñeca" })).toBeEnabled();
+});
+
 test("loads the AD catalog from data and offers only the listed 10 mm stones", async ({ page }) => {
   const textureLoaded = page.waitForResponse((response) =>
     response.ok() && response.url().endsWith("/assets/materials/agata-negra.webp"));
   await page.goto("/");
-  await textureLoaded;
   const diameter = page.getByRole("combobox", { name: "Tamaño de piedra" });
   await expect(diameter.locator('option[value="8"]')).toBeEnabled();
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
   await diameter.selectOption("10");
+  await textureLoaded;
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   await pieces.getByRole("button", { name: "Ágata negra · 10 mm · Pieza 2", exact: true }).press("Enter");
   const catalog = page.getByRole("group", { name: "Materiales AD" });
