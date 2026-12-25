@@ -9,8 +9,7 @@ Al completar una tarea, elimina su fila, actualiza la columna Orden sin cambiar 
 | Orden | ID | Tarea | Estado |
 | --- | --- | --- | --- |
 | 1 | 04 | Validar la apariencia con fondos claro y oscuro. | Siguiente |
-| 2 | 16 | Integrar la campaña Make it Real. | Alcance por definir |
-| 3 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
+| 2 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
 
 ## Tareas pospuestas
 

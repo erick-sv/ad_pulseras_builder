@@ -1,6 +1,6 @@
 # Identidad de AD Jewelry Store
 
-**Nombre de la marca:** AD Jewelry Store. El rótulo de referencia identifica la marca como «Jewelry Store» y muestra «Est. 2017». La confirmación del configurador presenta «AD Jewelry Store» y «Joyería artesanal · Desde 2017». La introducción muestra el nombre del configurador «AD Bracalet Builder».
+**Nombre de la marca:** AD Jewelry Store. El rótulo de referencia identifica la marca como «Jewelry Store» y muestra «Est. 2017». La confirmación del configurador presenta «AD Jewelry Store» y «Joyería artesanal · Desde 2017». La introducción muestra el monograma AD y debajo «Make it real» en tipografía serif de color grafito sobre fondo marfil. Dura dos segundos, con un fundido en los últimos 400 ms. Se omite si el dispositivo solicita movimiento reducido.
 
 ## Monograma y grabados
 

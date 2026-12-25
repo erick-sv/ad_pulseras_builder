@@ -340,3 +340,18 @@ for (const color of ["Amarillo", "Blanco"]) test(`Oro 14k ${color} preserves phy
   await cart.getByRole("button", { name: "Comprar", exact: true }).click();
   await expect(page.getByRole("region", { name: "Compra de demostración" })).toContainText("$19,000 MXN");
 });
+
+test("shows Make it real under the monogram for a two-second intro only", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const tagline = page.getByText("Make it real", { exact: true });
+  await expect(tagline).toHaveCount(1);
+  const intro = page.locator('[aria-hidden="true"]').filter({ has: tagline });
+  await expect(intro.locator('img[src$="/ad-monogram.svg"]')).toHaveCount(1);
+  await expect(intro).toHaveCSS("animation-duration", "2s");
+  await expect(intro).toHaveCSS("pointer-events", "none");
+  await expect(intro).toBeHidden();
+  await expect(page.locator("header").getByRole("img", { name: "AD" })).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(intro).toHaveCSS("display", "none");
+});
