@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- Tarea 01 (DS-008, PR #75). Los carruseles de materiales y placas vuelven a mostrar la opción seleccionada al reabrir el catálogo o cambiar el ancho disponible. Se ajustan el manejo táctil y el espacio para nombres y precios.
+
 - Se formalizó el uso eficiente de tokens en todo el proyecto. El propietario ejecuta cada auditoría con Codex local mediante un solo comando preparado por AG-001.
 
 - Se registró el [orden de trabajo aprobado](PENDIENTES.md#prioridades-vigentes), incluida la campaña Make it Real. AG-001 retoma la siguiente tarea sin volver a pedir la prioridad. Al cerrar cada tarea, la retira de los pendientes y registra aquí el resultado y el PR correspondiente.
