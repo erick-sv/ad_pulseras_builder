@@ -79,3 +79,44 @@ test.each([8, 10])("changes palettes at %i mm even with a fixed random source", 
   expect(paletteKey(next)).not.toBe(paletteKey(first));
   expect(next.every((stone) => stone.diameterMm === diameter)).toBe(true);
 });
+
+test("keeps every color in all four layouts for every preview palette", () => {
+  for (let index = 0; index < 13; index++) {
+    for (const pattern of [0, 0.25, 0.5, 0.75]) {
+      const choices = [(index + 0.5) / 13, pattern];
+      const [plate, ...stones] = createPreviewBracelet(realCatalog, () => choices.shift() ?? 0);
+      expect(plate).toBe(logoPlates.chica);
+      expect(stones).toHaveLength(20);
+      expect(new Set(stones.map((stone) => stone.name)).size).toBe(3);
+      expect(stones[0]).toBe(stones.at(-1));
+      if (pattern !== 0.75) expect(stones).toEqual([...stones].reverse());
+    }
+  }
+});
+
+const accentCatalog = [
+  { ...material("Hematita azul", 10), color: "#33497f", metalness: 0.72 },
+  { ...material("Cornalina", 10), color: "#aa5522" },
+  { ...material("Ágata blanca (Dragon Vein)", 10), color: "#eeeeee" },
+];
+
+test.each([19, 20])("places exactly two metallic accents around the plate at %i stones", (count) => {
+  const stones = createStoneDesign(accentCatalog, count, () => 0.6);
+  expect(stones).toHaveLength(count);
+  expect(stones).toEqual([...stones].reverse());
+  expect(stones[0]).toBe(accentCatalog[0].stone);
+  expect(stones.filter((stone) => stone === stones[0])).toHaveLength(2);
+});
+
+test("orders a gradient by brightness instead of palette order", () => {
+  const catalog = accentCatalog.map((item, index) => ({ ...item, color: ["#888888", "#111111", "#ffffff"][index] }));
+  for (const direction of [0, 0.9]) {
+    const choices = [0, 0.3, direction];
+    const stones = createStoneDesign(catalog, 19, () => choices.shift() ?? 0.5);
+    const half = stones.slice(0, 10);
+    const expected = [catalog[1].stone, catalog[0].stone, catalog[2].stone];
+    if (!direction) expected.reverse();
+    expect(half.filter((stone, index) => stone !== half[index - 1])).toEqual(expected);
+    expect(stones).toEqual([...stones].reverse());
+  }
+});

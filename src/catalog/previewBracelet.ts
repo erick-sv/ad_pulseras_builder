@@ -21,11 +21,21 @@ const palettes = {
   ],
 } as const;
 
+// Each block reserves one stone. The weight distributes the remaining stones.
 const layouts = [
-  { mirrored: true, blocks: [[2, 1], [0, 2], [1, 3], [0, 2], [2, 1], [0, 1]] },
-  { mirrored: false, blocks: [[0, 4], [1, 3], [2, 5], [1, 3], [0, 5]] },
-  { mirrored: false, blocks: [[2, 1], [0, 4], [1, 2], [0, 4], [2, 1], [0, 2], [1, 2], [0, 4]] },
+  { kind: "mirror", blocks: [[2, 0], [0, 3], [1, 2], [0, 2], [2, 0], [1, 1]] },
+  { kind: "gradient", blocks: [[0, 3], [1, 3], [2, 3]] },
+  { kind: "accent", blocks: [[2, 0], [0, 4], [1, 2], [0, 2]] },
+  { kind: "blocks", blocks: [[0, 3], [2, 0], [0, 1], [1, 3], [0, 2], [2, 0], [1, 2], [0, 3]] },
 ] as const;
+
+function luminance({ color }: StoneMaterial) {
+  const channel = (start: number) => {
+    const value = parseInt(color.slice(start, start + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
 
 function sameMaterial(stone: Stone, other?: Stone) {
   return stone.name === other?.name && stone.finish === other.finish;
@@ -33,10 +43,10 @@ function sameMaterial(stone: Stone, other?: Stone) {
 
 function compatiblePalettes(catalog: readonly StoneMaterial[], diameter: 8 | 10) {
   const byName = new Map(catalog.filter(({ stone }) => stone.diameterMm === diameter)
-    .map(({ stone }) => [stone.name, stone]));
+    .map((item) => [item.stone.name, item]));
   return palettes[diameter].map((names) => names.flatMap((name) => {
-    const stone = byName.get(name);
-    return stone ? [stone] : [];
+    const item = byName.get(name);
+    return item ? [item] : [];
   })).filter((palette) => palette.length === 3);
 }
 
@@ -44,8 +54,8 @@ export function paletteKey(stones: readonly Stone[]) {
   return JSON.stringify([...new Set(stones.map((stone) => [stone.diameterMm, stone.name].join(":")))].sort());
 }
 
-function choosePalette(options: Stone[][], previous: string, random: () => number) {
-  const alternatives = options.filter((palette) => paletteKey(palette) !== previous);
+function choosePalette(options: StoneMaterial[][], previous: string, random: () => number) {
+  const alternatives = options.filter((palette) => paletteKey(palette.map(({ stone }) => stone)) !== previous);
   const pool = alternatives.length ? alternatives : options;
   return pool[Math.floor(random() * pool.length)];
 }
@@ -65,7 +75,7 @@ export function createStoneDesign(
     const pool = [...materials];
     availablePalettes.push(Array.from({ length: Math.min(3, materials.length) }, () => {
       const index = Math.floor(random() * pool.length);
-      return pool.splice(index, 1)[0].stone;
+      return pool.splice(index, 1)[0];
     }));
   }
 
@@ -86,19 +96,38 @@ export function createStoneDesign(
   return design;
 }
 
-function arrangeStones(palette: readonly Stone[], count: number, random: () => number) {
+function arrangeStones(palette: readonly StoneMaterial[], count: number, random: () => number) {
   const layout = layouts[Math.floor(random() * layouts.length)];
-  const halfLength = layout.mirrored ? Math.ceil(count / 2) : count;
-  let totalWeight = 0;
-  const blocks = layout.blocks.map(([material, weight]) => {
-    totalWeight += weight * (0.5 + random());
-    return { stone: palette[material % palette.length], end: totalWeight };
+  const ordered = [...palette];
+  if (layout.kind === "gradient") {
+    ordered.sort((a, b) => luminance(a) - luminance(b));
+    if (random() < 0.5) ordered.reverse();
+  } else if (layout.kind === "accent") {
+    // Put the most metallic material next to the plate on both sides.
+    ordered.sort((a, b) => (a.metalness ?? 0) - (b.metalness ?? 0));
+  }
+
+  const mirrored = layout.kind !== "blocks";
+  const length = mirrored ? Math.ceil(count / 2) : count;
+  if (length < layout.blocks.length) {
+    return Array.from({ length: count }, (_, index) => {
+      const offset = mirrored && length >= ordered.length ? Math.min(index, count - 1 - index) : index;
+      return ordered[offset % ordered.length].stone;
+    });
+  }
+
+  const extra = length - layout.blocks.length;
+  const weights = layout.blocks.map(([, weight]) => weight * (0.5 + random()));
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  let cumulative = 0;
+  const row: Stone[] = [];
+  layout.blocks.forEach(([index], block) => {
+    cumulative += weights[block];
+    const end = block + 1 + Math.round(extra * cumulative / total);
+    while (row.length < end) row.push(ordered[index % ordered.length].stone);
   });
-  return Array.from({ length: count }, (_, index) => {
-    const offset = layout.mirrored ? Math.min(index, count - 1 - index) : index;
-    const position = (offset + 0.5) * totalWeight / halfLength;
-    return blocks.find(({ end }) => position < end)!.stone;
-  });
+  // For odd counts the stone opposite the plate belongs to both halves.
+  return mirrored ? [...row, ...row.slice(0, Math.floor(count / 2)).reverse()] : row;
 }
 
 export function createPreviewBracelet(catalog: readonly StoneMaterial[], random = Math.random, previous = "") {
@@ -106,8 +135,5 @@ export function createPreviewBracelet(catalog: readonly StoneMaterial[], random 
   if (!options.length) return [logoPlates.chica, ...createStoneDesign(catalog, 20, random)] as const;
 
   const palette = choosePalette(options, previous, random);
-  // A very short accent block can disappear when rounded to whole stones.
-  const stones = arrangeStones(palette, 20, random);
-  const complete = new Set(stones).size === palette.length;
-  return [logoPlates.chica, ...(complete ? stones : arrangeStones(palette, 20, () => 0.5))] as const;
+  return [logoPlates.chica, ...arrangeStones(palette, 20, random)] as const;
 }

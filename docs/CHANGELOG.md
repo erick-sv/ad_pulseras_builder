@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- Tarea 08 (RF-018, PR #78). La muestra de 20 piedras conserva los tres materiales de cada paleta. El generador elige al azar entre cuatro tipos de distribución. El espejo y el degradado se reflejan alrededor de la placa. El degradado ordena los tonos según la luminosidad del color de catálogo. En el patrón de acentos, el material con mayor metalicidad flanquea la placa. Si todos tienen la misma metalicidad se usa el tercer material. Los bloques asimétricos comienzan y terminan con la misma piedra base.
+
 - Tarea 07 (RF-018, PR #77). Se conservan las cinco paletas originales de 10 mm y se añaden Noche violeta, Arena y lava y Rosa y plata. Las de 8 mm son Grafito y oro, Azul glaciar, Bosque, Rosa humo y Tierra. La muestra inicial elige una combinación completa de un solo diámetro. Con alternativas disponibles, el generador evita la combinación actual. Al recargar la misma pestaña, recuerda la última paleta mediante sessionStorage si el navegador lo permite. Las muestras con piedra volcánica también descargan su mapa de relieve.
 
 - Tarea 03 (RF-002, DS-008, PR #76). Se conservó la cámara actual tras validar el encuadre en Chromium sobre `1a24fcb`. La suite de encuadre pasó las seis vistas en tres configuraciones y tres anchos (320, 900 y 1280 px), incluido el zoom intencional. En seis tamaños emulados, la vista inicial y el editor de 20 cm con piedras de 10 mm dejaron al menos 20 px entre la pulsera y el borde del lienzo. Se comprobó por separado que la barra superior no tapara el visor al inicio. La tarea 02 queda pospuesta hasta definir la navegación.
