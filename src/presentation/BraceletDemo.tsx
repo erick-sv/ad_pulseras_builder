@@ -1,7 +1,7 @@
 import { plateLabel } from "./plateLabel";
 import { materialLabel } from "./materialLabel";
 import { createStoneDesign } from "../catalog/previewBracelet";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { getBraceletPrice, goldBraceletPrice, smallGoldBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
 import type { StoneMaterial } from "../catalog/stoneCatalog";
@@ -164,6 +164,29 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const verifiedFit = wristSizeCm !== null &&
     matchesComfortableWristReference(pieces, wristSizeCm, stoneDiameterMm);
   const visibleTab = preview ? "sizing" : activeTab;
+  const carousel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = carousel.current;
+    if (!row || visibleTab !== "catalog") return;
+
+    const revealSelection = () => {
+      const button = row.querySelector<HTMLButtonElement>("button:focus-visible") ??
+        row.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+      if (!button) return;
+      const bounds = row.getBoundingClientRect();
+      const item = button.getBoundingClientRect();
+      // Scroll only this row, preserving the viewer position and keyboard focus.
+      if (item.left < bounds.left || item.right > bounds.right) {
+        const inset = parseFloat(getComputedStyle(row).paddingLeft);
+        row.scrollLeft += item.left - bounds.left - row.clientLeft - inset;
+      }
+    };
+    revealSelection();
+    const observer = new ResizeObserver(revealSelection);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [visibleTab, pieceSelectionVersion, selectedPieceIndex, currentMaterial, activePlate, plateSelected]);
+
   const configuration = wristSizeCm === null ? undefined : {
     schemaVersion: 1,
     wristSizeCm,
@@ -282,7 +305,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           >
             {plateSelected && <>
               <fieldset aria-label="Reemplazar pieza con logotipo">
-                <div className={`${styles.materials} ${styles.plateOptions}`}>
+                <div ref={carousel} className={`${styles.materials} ${styles.plateOptions}`}>
                   {plates.map((plate) => {
                     const { small, metal } = plateVariant(plate.name);
                     const gold = metal !== "Plata .925";
@@ -306,7 +329,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
             {!plateSelected && <>
               <fieldset className={styles.catalog} disabled={!applyToAll && selectedStone?.kind !== "stone"}>
                 <legend className={styles.visuallyHidden}>{catalogLabel}</legend>
-                <div className={styles.materials}>
+                <div ref={carousel} className={styles.materials}>
                   {materials.map(({ stone, color, textureUrl }) => (
                     <button
                       key={stone.name}

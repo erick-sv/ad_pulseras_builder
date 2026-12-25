@@ -88,3 +88,35 @@ test("keeps square swatches in one scrollable row and preserves desktop diameter
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(jasper.getByText("8 mm", { exact: true })).toBeVisible();
 });
+
+test("restores selected stones and plates without moving keyboard focus", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("15");
+  await page.getByRole("combobox", { name: "Tamaño de piedra" }).selectOption("8");
+
+  for (const piece of [/Pieza 2$/, /^Plata \.925 8mm$/]) {
+    await page.getByRole("region", { name: "Piezas de la pulsera" }).getByRole("button", { name: piece }).press("Enter");
+    const options = page.getByRole("tabpanel").getByRole("button", { name: /^Usar / });
+    const last = options.last();
+    await last.click();
+    await expect(last).toHaveAttribute("aria-pressed", "true");
+    await options.first().focus();
+    const fullyInRow = () => last.evaluate((button) => {
+      const item = button.getBoundingClientRect();
+      const row = button.parentElement!.getBoundingClientRect();
+      return item.left >= row.left && item.right <= row.right;
+    });
+    await expect.poll(fullyInRow).toBe(false);
+    await editorTab(page, "Resumen").click();
+    await editorTab(page, "Catálogo").click();
+    await expect(editorTab(page, "Catálogo")).toBeFocused();
+    for (const width of [360, 768, 1280, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect.poll(fullyInRow).toBe(true);
+      expect(await options.evaluateAll((items) => items.every((item) =>
+        item.scrollWidth <= item.clientWidth && item.scrollHeight <= item.clientHeight))).toBe(true);
+    }
+  }
+});

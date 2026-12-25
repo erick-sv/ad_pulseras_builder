@@ -8,15 +8,14 @@ Al completar una tarea, elimina su fila, actualiza la columna Orden sin cambiar 
 
 | Orden | ID | Tarea | Estado |
 | --- | --- | --- | --- |
-| 1 | 01 | Validar y refinar los carruseles de materiales y placas. | Siguiente |
-| 2 | 02 | Revisar botones, espaciados y altura de pestañas. | Pendiente |
-| 3 | 03 | Optimizar el encuadre 3D en móvil, tablet y escritorio. | Pendiente |
-| 4 | 04 | Validar la apariencia con fondos claro y oscuro. | Pendiente |
-| 5 | 07 | Mejorar las combinaciones automáticas de colores. | Pendiente |
-| 6 | 08 | Perfeccionar los patrones aleatorios de la pulsera inicial. | Pendiente |
-| 7 | 09 | Reproducir las dos referencias de Heriberto. | Faltan los materiales exactos |
-| 8 | 16 | Integrar la campaña Make it Real. | Alcance por definir |
-| 9 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
+| 1 | 02 | Revisar botones, espaciados y altura de pestañas. | Siguiente |
+| 2 | 03 | Optimizar el encuadre 3D en móvil, tablet y escritorio. | Pendiente |
+| 3 | 04 | Validar la apariencia con fondos claro y oscuro. | Pendiente |
+| 4 | 07 | Mejorar las combinaciones automáticas de colores. | Pendiente |
+| 5 | 08 | Perfeccionar los patrones aleatorios de la pulsera inicial. | Pendiente |
+| 6 | 09 | Reproducir las dos referencias de Heriberto. | Faltan los materiales exactos |
+| 7 | 16 | Integrar la campaña Make it Real. | Alcance por definir |
+| 8 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
 
 ## Otros pendientes del producto
 
