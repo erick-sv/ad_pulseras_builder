@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- Tarea 03 (RF-002, DS-008, PR #76). Se conservó la cámara actual tras validar el encuadre en Chromium sobre `1a24fcb`. La suite de encuadre pasó las seis vistas en tres configuraciones y tres anchos (320, 900 y 1280 px), incluido el zoom intencional. En seis tamaños emulados, la vista inicial y el editor de 20 cm con piedras de 10 mm dejaron al menos 20 px entre la pulsera y el borde del lienzo. Se comprobó por separado que la barra superior no tapara el visor al inicio. La tarea 02 queda pospuesta hasta definir la navegación.
+
 - Tarea 01 (DS-008, PR #75). Los carruseles de materiales y placas vuelven a mostrar la opción seleccionada al reabrir el catálogo o cambiar el ancho disponible. Se ajustan el manejo táctil y el espacio para nombres y precios.
 
 - Se formalizó el uso eficiente de tokens en todo el proyecto. El propietario ejecuta cada auditoría con Codex local mediante un solo comando preparado por AG-001.
