@@ -9,11 +9,10 @@ Al completar una tarea, elimina su fila, actualiza la columna Orden sin cambiar 
 | Orden | ID | Tarea | Estado |
 | --- | --- | --- | --- |
 | 1 | 04 | Validar la apariencia con fondos claro y oscuro. | Siguiente |
-| 2 | 07 | Mejorar las combinaciones automáticas de colores. | Pendiente |
-| 3 | 08 | Perfeccionar los patrones aleatorios de la pulsera inicial. | Pendiente |
-| 4 | 09 | Reproducir las dos referencias de Heriberto. | Faltan los materiales exactos |
-| 5 | 16 | Integrar la campaña Make it Real. | Alcance por definir |
-| 6 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
+| 2 | 08 | Perfeccionar los patrones aleatorios de la pulsera inicial. | Pendiente |
+| 3 | 09 | Reproducir las dos referencias de Heriberto. | Faltan los materiales exactos |
+| 4 | 16 | Integrar la campaña Make it Real. | Alcance por definir |
+| 5 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
 
 ## Tareas pospuestas
 
@@ -39,8 +38,8 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 ## Patrones de color para la vista inicial
 
-- Continuar la investigación de paletas y secuencias para la pulsera aleatoria de inicio. Probar materiales del catálogo por diámetro y considerar el tono de fondo, el acabado mate, los reflejos metálicos y las vetas o motas de cada textura.
-- La vista inicial ya elige una paleta compatible y una secuencia de 20 piedras. Puede mostrar un patrón en espejo, una transición o una distribución por bloques con acentos. Las longitudes de los bloques varían y «Generar otro diseño» garantiza un cambio respecto al actual si hay otro material compatible. Queda pendiente ajustar la distribución de cada variante con muestras físicas.
+- Continuar la investigación de secuencias para la pulsera aleatoria de inicio. Probar materiales del catálogo por diámetro y considerar el tono de fondo, el acabado mate, los reflejos metálicos y las vetas o motas de cada textura.
+- La vista inicial elige una de las 13 paletas compatibles del catálogo completo y una secuencia de 20 piedras. Puede mostrar un patrón en espejo, una transición o una distribución por bloques con acentos. Las longitudes de los bloques varían y «Generar otro diseño» garantiza un cambio respecto al actual si hay otro material compatible. Queda pendiente ajustar la distribución de cada variante con muestras físicas.
 - Comparar las propuestas con el visor en fondo claro y oscuro. Verificar que se distingan las piezas y la placa y que las texturas más llamativas conserven protagonismo. Usar los colores del catálogo como referencia inicial y contrastar con las muestras físicas cuando estén disponibles.
 
 Primeras propuestas con materiales AD de 10 mm:

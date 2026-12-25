@@ -189,8 +189,35 @@ test("starts the mobile preview with only three stone textures even when downloa
   });
   await page.goto("/");
   await expect(page.locator("canvas[data-camera-orientation]")).toBeVisible();
-  await expect.poll(() => textures.size).toBe(3);
+  const colors = () => [...textures].filter((url) => !url.includes("-relieve"));
+  await expect.poll(() => colors().length).toBe(3);
+  for (const url of textures) {
+    if (url.endsWith("/lava-relieve-8.webp")) expect(colors()).toContain(url.replace("-relieve", ""));
+    else if (url.endsWith("/piedra-volcanica-relieve.webp")) expect(colors()).toContain(url.replace("-relieve", ""));
+    else expect(colors()).toContain(url);
+  }
   await expect(page.getByRole("combobox", { name: "Circunferencia de muñeca" })).toBeEnabled();
+});
+
+test("alternates between two available palettes across reloads in the same tab", async ({ page }) => {
+  test.setTimeout(60_000);
+  const names = new Set(["Piedra volcánica", "Labradorita gris", "Hematita dorada",
+    "Jade azul", "Jade azul cielo", "Hematita plateada"]);
+  const catalog: { name: string; diameterMm: number; textureUrl: string }[] =
+    JSON.parse(await readFile("public/catalog/materials.json", "utf8"));
+  const subset = catalog.filter((item) => item.diameterMm === 8 && names.has(item.name));
+  await page.route("**/catalog/materials.json", (route) => route.fulfill({ json: subset }));
+  const loaded = new Set<string>();
+  await page.route("**/assets/materials/*.webp", (route) => {
+    for (const item of subset) {
+      if (route.request().url().endsWith(item.textureUrl)) loaded.add(item.name);
+    }
+    return route.continue();
+  });
+  await page.goto("/");
+  await expect.poll(() => loaded.size).toBe(3);
+  await page.reload();
+  await expect.poll(() => loaded.size).toBe(6);
 });
 
 test("loads the AD catalog from data and offers only the listed 10 mm stones", async ({ page }) => {

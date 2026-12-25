@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
-import { createPreviewBracelet } from "../catalog/previewBracelet";
+import { createPreviewBracelet, paletteKey } from "../catalog/previewBracelet";
 import { loadStoneCatalog, type StoneMaterial } from "../catalog/stoneCatalog";
 import type { Stone } from "../domain/replaceLogoPlate";
 import { isWristSizeCm, wristSizesCm, type WristSizeCm } from "../domain/wristSize";
@@ -72,9 +72,27 @@ function BraceletMeasurements({ store, catalog, onConfigured, verifiedFit }: {
   );
 }
 
+const previewKey = "ad-bracelet-preview-palette-v1";
+
+function lastPalette() {
+  try {
+    return sessionStorage.getItem(previewKey) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 function ConfiguredBuilder({ catalog }: { readonly catalog: readonly StoneMaterial[] }) {
   const [store] = useState(() => createBraceletStore([]));
-  const [previewPieces] = useState(() => createPreviewBracelet(catalog));
+  const [previewPieces] = useState(() => createPreviewBracelet(catalog, Math.random, lastPalette()));
+  useEffect(() => {
+    const [, ...stones] = previewPieces;
+    try {
+      sessionStorage.setItem(previewKey, paletteKey(stones));
+    } catch {
+      // Storage is optional. The viewer must also start in restricted browsers.
+    }
+  }, [previewPieces]);
 
   return (
     <BraceletDemo braceletStore={store} catalog={catalog} catalogLabel="Materiales AD" previewPieces={previewPieces}

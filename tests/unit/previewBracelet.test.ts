@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
-import { createPreviewBracelet, createStoneDesign } from "../../src/catalog/previewBracelet";
+import { createPreviewBracelet, createStoneDesign, paletteKey } from "../../src/catalog/previewBracelet";
 import type { StoneMaterial } from "../../src/catalog/stoneCatalog";
+import entries from "../../public/catalog/materials.json";
 import { logoPlates } from "../../src/domain/replaceLogoPlate";
 
 const material = (name: string, diameterMm: 8 | 10): StoneMaterial => ({
@@ -50,4 +51,31 @@ test("varies block lengths and never returns the current design when alternative
 
   const fixed = createStoneDesign(catalog, 19, () => 0);
   expect(createStoneDesign(catalog, 19, () => 0, fixed)).not.toEqual(fixed);
+});
+
+const realCatalog = entries.map(({ name, diameterMm }) => material(name, diameterMm as 8 | 10));
+
+test("offers all thirteen complete palettes and avoids repeating the last preview", () => {
+  const seen = new Map<number, Set<string>>([[8, new Set()], [10, new Set()]]);
+  for (let index = 0; index < 13; index++) {
+    const random = () => (index + 0.5) / 13;
+    const [, ...stones] = createPreviewBracelet(realCatalog, random);
+    const key = paletteKey(stones);
+    expect(stones).toHaveLength(20);
+    expect(new Set(stones.map((stone) => stone.name)).size).toBe(3);
+    expect(stones.every((stone) => stone.diameterMm === stones[0].diameterMm)).toBe(true);
+    seen.get(stones[0].diameterMm)!.add(key);
+    const [, ...next] = createPreviewBracelet(realCatalog, random, key);
+    expect(paletteKey(next)).not.toBe(key);
+  }
+  expect(seen.get(8)?.size).toBe(5);
+  expect(seen.get(10)?.size).toBe(8);
+});
+
+test.each([8, 10])("changes palettes at %i mm even with a fixed random source", (diameter) => {
+  const catalog = realCatalog.filter(({ stone }) => stone.diameterMm === diameter);
+  const first = createStoneDesign(catalog, 20, () => 0);
+  const next = createStoneDesign(catalog, 20, () => 0, first);
+  expect(paletteKey(next)).not.toBe(paletteKey(first));
+  expect(next.every((stone) => stone.diameterMm === diameter)).toBe(true);
 });
