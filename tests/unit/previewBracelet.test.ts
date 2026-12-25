@@ -55,20 +55,20 @@ test("varies block lengths and never returns the current design when alternative
 
 const realCatalog = entries.map(({ name, diameterMm }) => material(name, diameterMm as 8 | 10));
 
-test("offers all thirteen complete palettes and avoids repeating the last preview", () => {
+test("offers thirteen palettes and two inspired designs and avoids repeating the last preview", () => {
   const seen = new Map<number, Set<string>>([[8, new Set()], [10, new Set()]]);
-  for (let index = 0; index < 13; index++) {
-    const random = () => (index + 0.5) / 13;
+  for (let index = 0; index < 15; index++) {
+    const random = () => (index + 0.5) / 15;
     const [, ...stones] = createPreviewBracelet(realCatalog, random);
     const key = paletteKey(stones);
     expect(stones).toHaveLength(20);
-    expect(new Set(stones.map((stone) => stone.name)).size).toBe(3);
+    expect(new Set(stones.map((stone) => stone.name)).size).toBe(index === 13 ? 2 : 3);
     expect(stones.every((stone) => stone.diameterMm === stones[0].diameterMm)).toBe(true);
     seen.get(stones[0].diameterMm)!.add(key);
     const [, ...next] = createPreviewBracelet(realCatalog, random, key);
     expect(paletteKey(next)).not.toBe(key);
   }
-  expect(seen.get(8)?.size).toBe(5);
+  expect(seen.get(8)?.size).toBe(7);
   expect(seen.get(10)?.size).toBe(8);
 });
 
@@ -83,7 +83,7 @@ test.each([8, 10])("changes palettes at %i mm even with a fixed random source", 
 test("keeps every color in all four layouts for every preview palette", () => {
   for (let index = 0; index < 13; index++) {
     for (const pattern of [0, 0.25, 0.5, 0.75]) {
-      const choices = [(index + 0.5) / 13, pattern];
+      const choices = [(index + 0.5) / 15, pattern];
       const [plate, ...stones] = createPreviewBracelet(realCatalog, () => choices.shift() ?? 0);
       expect(plate).toBe(logoPlates.chica);
       expect(stones).toHaveLength(20);
@@ -119,4 +119,21 @@ test("orders a gradient by brightness instead of palette order", () => {
     expect(half.filter((stone, index) => stone !== half[index - 1])).toEqual(expected);
     expect(stones).toEqual([...stones].reverse());
   }
+});
+
+test.each([
+  ["Hematita dorada", ["Piedra volcánica", "Hematita dorada"], [1, 0, 0, 0, 1, 0, 0, 0, 0, 0]],
+  ["Sugilita morada", ["Sugilita morada", "Ágata blanca", "Jade azul"], [0, 0, 1, 2, 2, 2, 1, 0, 0, 0]],
+] as const)("mirrors the inspired design starting with %s using only compatible stones", (_, names, indices) => {
+  const catalog = realCatalog.filter(({ stone }) => names.some((name) => name === stone.name));
+  const [plate, ...stones] = createPreviewBracelet(catalog, () => 0.99);
+  expect(plate).toBe(logoPlates.chica);
+  expect(stones.every((stone) => stone.diameterMm === 8)).toBe(true);
+  const half = indices.map((index) => names[index]);
+  expect(stones.map((stone) => stone.name)).toEqual([...half, ...half.reverse()]);
+
+  const partial = catalog.filter(({ stone }) => stone.name !== names[0]);
+  const [, ...fallback] = createPreviewBracelet(partial, () => 0.99);
+  expect(fallback).toHaveLength(20);
+  expect(fallback.every((stone) => partial.some((item) => item.stone === stone))).toBe(true);
 });

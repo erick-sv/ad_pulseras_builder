@@ -2,6 +2,10 @@
 
 ## En desarrollo
 
+- Tarea 09 (RF-018, PR #79). El propietario indicó que las fotos ya no están disponibles y autorizó trabajar con los datos conservados. Las dos composiciones son interpretaciones de los colores y la simetría descritos en el historial. La selección de materiales, el diámetro y las secuencias son propuestas para el visor. Ambas muestras usan la placa chica y 20 piedras de 8 mm, con la misma secuencia a cada lado de la placa.
+  - Negro y dorado. Desde la placa, una hematita dorada, tres piedras volcánicas, una hematita dorada y cinco volcánicas.
+  - Morado, blanco y azul. Desde la placa, dos sugilitas moradas, un ágata blanca, tres jades azules, un ágata blanca y tres sugilitas moradas.
+
 - Tarea 08 (RF-018, PR #78). La muestra de 20 piedras conserva los tres materiales de cada paleta. El generador elige al azar entre cuatro tipos de distribución. El espejo y el degradado se reflejan alrededor de la placa. El degradado ordena los tonos según la luminosidad del color de catálogo. En el patrón de acentos, el material con mayor metalicidad flanquea la placa. Si todos tienen la misma metalicidad se usa el tercer material. Los bloques asimétricos comienzan y terminan con la misma piedra base.
 
 - Tarea 07 (RF-018, PR #77). Se conservan las cinco paletas originales de 10 mm y se añaden Noche violeta, Arena y lava y Rosa y plata. Las de 8 mm son Grafito y oro, Azul glaciar, Bosque, Rosa humo y Tierra. La muestra inicial elige una combinación completa de un solo diámetro. Con alternativas disponibles, el generador evita la combinación actual. Al recargar la misma pestaña, recuerda la última paleta mediante sessionStorage si el navegador lo permite. Las muestras con piedra volcánica también descargan su mapa de relieve.
