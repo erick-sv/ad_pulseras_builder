@@ -2,7 +2,7 @@
 
 ## En desarrollo
 
-- Se registró el [orden de trabajo aprobado](PENDIENTES.md#prioridades-vigentes), incluida la campaña Make it Real. AG-001 retoma la siguiente tarea sin volver a pedir la prioridad.
+- Se registró el [orden de trabajo aprobado](PENDIENTES.md#prioridades-vigentes), incluida la campaña Make it Real. AG-001 retoma la siguiente tarea sin volver a pedir la prioridad. Al cerrar cada tarea, la retira de los pendientes y registra aquí el resultado y el PR correspondiente.
 
 - El visor inicia con las texturas de la pulsera de muestra. La compilación incorpora el catálogo validado por la aplicación y evita solicitar su JSON al abrir GitHub Pages.
 

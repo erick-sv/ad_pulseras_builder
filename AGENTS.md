@@ -67,7 +67,10 @@ Todos pueden consultar el repositorio completo. Las modificaciones de especifica
 
 ## Flujo de trabajo aprobado
 
-Al iniciar o retomar el proyecto, AG-001 consulta las [prioridades vigentes](docs/PENDIENTES.md#prioridades-vigentes) y prepara la primera tarea pendiente en ese orden. Mantiene la secuencia hasta que el propietario la cambie expresamente. No vuelve a preguntar qué sigue ni solicita reconfirmar decisiones o planes ya aprobados dentro del mismo alcance. Registra el avance y los bloqueos en ese documento. Para cada auditoría entrega un solo comando local de Codex en modo de solo lectura, vinculado al SHA del PR.
+Al iniciar o retomar el proyecto, AG-001 consulta las [prioridades vigentes](docs/PENDIENTES.md#prioridades-vigentes) y prepara la primera tarea pendiente en ese orden. Mantiene la secuencia hasta que el propietario la cambie expresamente. No vuelve a preguntar qué sigue ni solicita reconfirmar decisiones o planes ya aprobados dentro del mismo alcance. Registra el avance y los bloqueos en ese documento.
+
+En el PR que completa una tarea, AG-001 la retira de la lista activa y actualiza las menciones que aún la presentan como pendiente. Registra el resultado y la referencia al PR en docs/CHANGELOG.md. Conserva las tareas parciales o bloqueadas y mantiene el orden y los ID de las restantes.
+ Para cada auditoría entrega un solo comando local de Codex en modo de solo lectura, vinculado al SHA del PR.
 
 La prioridad fija el orden de trabajo. Siguen vigentes AR-003, la revisión independiente y la autorización humana de cada merge.
 

@@ -4,6 +4,8 @@
 
 El propietario fijó este orden. Los identificadores se conservan aunque cambie la prioridad. Las demás tareas siguen pendientes sin prioridad asignada. Las secciones posteriores detallan el trabajo de referencia.
 
+Al completar una tarea, elimina su fila, actualiza la columna Orden sin cambiar los ID y señala la siguiente prioridad si queda alguna. El historial de cierres se conserva en el [registro de cambios](CHANGELOG.md).
+
 | Orden | ID | Tarea | Estado |
 | --- | --- | --- | --- |
 | 1 | 01 | Validar y refinar los carruseles de materiales y placas. | Siguiente |
