@@ -1,6 +1,22 @@
 # Pendientes del builder
 
-- Verificar el arranque en GitHub Pages sin caché con los datos móviles del dispositivo afectado tras publicar la optimización del visor.
+## Prioridades vigentes
+
+El propietario fijó este orden. Los identificadores se conservan aunque cambie la prioridad. Las demás tareas siguen pendientes sin prioridad asignada. Las secciones posteriores detallan el trabajo de referencia.
+
+| Orden | ID | Tarea | Estado |
+| --- | --- | --- | --- |
+| 1 | 01 | Validar y refinar los carruseles de materiales y placas. | Siguiente |
+| 2 | 02 | Revisar botones, espaciados y altura de pestañas. | Pendiente |
+| 3 | 03 | Optimizar el encuadre 3D en móvil, tablet y escritorio. | Pendiente |
+| 4 | 04 | Validar la apariencia con fondos claro y oscuro. | Pendiente |
+| 5 | 07 | Mejorar las combinaciones automáticas de colores. | Pendiente |
+| 6 | 08 | Perfeccionar los patrones aleatorios de la pulsera inicial. | Pendiente |
+| 7 | 09 | Reproducir las dos referencias de Heriberto. | Faltan los materiales exactos |
+| 8 | 16 | Integrar la campaña Make it Real. | Alcance por definir |
+| 9 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
+
+## Otros pendientes del producto
 
 - Contrastar las 32 variantes de 8 mm con muestras físicas para ajustar color, vetas y brillo.
 - Comparar los 23 materiales de 10 mm con fotografías de las piedras reales y ajustar las texturas de referencia.
