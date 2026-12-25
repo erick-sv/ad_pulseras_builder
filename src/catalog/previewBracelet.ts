@@ -130,10 +130,34 @@ function arrangeStones(palette: readonly StoneMaterial[], count: number, random:
   return mirrored ? [...row, ...row.slice(0, Math.floor(count / 2)).reverse()] : row;
 }
 
+// Interpretations of Heriberto’s color references, not verified originals.
+// Each sequence starts beside the plate and ends opposite it.
+function inspiredHalves(catalog: readonly StoneMaterial[]) {
+  const byName = new Map(catalog.filter(({ stone }) => stone.diameterMm === 8)
+    .map((item) => [item.stone.name, item]));
+  const black = byName.get("Piedra volcánica");
+  const gold = byName.get("Hematita dorada");
+  const purple = byName.get("Sugilita morada");
+  const white = byName.get("Ágata blanca");
+  const blue = byName.get("Jade azul");
+  const halves: StoneMaterial[][] = [];
+  if (black && gold) {
+    halves.push([gold, black, black, black, gold, black, black, black, black, black]);
+  }
+  if (purple && white && blue) {
+    halves.push([purple, purple, white, blue, blue, blue, white, purple, purple, purple]);
+  }
+  return halves;
+}
+
 export function createPreviewBracelet(catalog: readonly StoneMaterial[], random = Math.random, previous = "") {
-  const options = [...compatiblePalettes(catalog, 10), ...compatiblePalettes(catalog, 8)];
+  const halves = inspiredHalves(catalog);
+  const options = [...compatiblePalettes(catalog, 10), ...compatiblePalettes(catalog, 8), ...halves];
   if (!options.length) return [logoPlates.chica, ...createStoneDesign(catalog, 20, random)] as const;
 
   const palette = choosePalette(options, previous, random);
-  return [logoPlates.chica, ...arrangeStones(palette, 20, random)] as const;
+  const stones = halves.includes(palette)
+    ? [...palette, ...[...palette].reverse()].map(({ stone }) => stone)
+    : arrangeStones(palette, 20, random);
+  return [logoPlates.chica, ...stones] as const;
 }

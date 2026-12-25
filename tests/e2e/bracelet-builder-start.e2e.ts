@@ -180,7 +180,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   await expect(summary).toContainText("Plata .925 16mm");
 });
 
-test("starts the mobile preview with only three stone textures even when downloads fail", async ({ page }) => {
+test("starts the mobile preview with only the selected stone textures even when downloads fail", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const textures = new Set<string>();
   await page.route("**/assets/materials/*.webp", (route) => {
@@ -190,7 +190,10 @@ test("starts the mobile preview with only three stone textures even when downloa
   await page.goto("/");
   await expect(page.locator("canvas[data-camera-orientation]")).toBeVisible();
   const colors = () => [...textures].filter((url) => !url.includes("-relieve"));
-  await expect.poll(() => colors().length).toBe(3);
+  await expect.poll(() => {
+    const files = colors().map((url) => url.split("/").pop()).sort();
+    return files.length === 3 || files.join(",") === "hematita-dorada.webp,lava-8.webp";
+  }).toBe(true);
   for (const url of textures) {
     if (url.endsWith("/lava-relieve-8.webp")) expect(colors()).toContain(url.replace("-relieve", ""));
     else if (url.endsWith("/piedra-volcanica-relieve.webp")) expect(colors()).toContain(url.replace("-relieve", ""));
@@ -201,7 +204,7 @@ test("starts the mobile preview with only three stone textures even when downloa
 
 test("alternates between two available palettes across reloads in the same tab", async ({ page }) => {
   test.setTimeout(60_000);
-  const names = new Set(["Piedra volcánica", "Labradorita gris", "Hematita dorada",
+  const names = new Set(["Jade verde oscuro", "Prehnita", "Ágata blanca",
     "Jade azul", "Jade azul cielo", "Hematita plateada"]);
   const catalog: { name: string; diameterMm: number; textureUrl: string }[] =
     JSON.parse(await readFile("public/catalog/materials.json", "utf8"));

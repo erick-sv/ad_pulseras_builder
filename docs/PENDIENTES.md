@@ -9,9 +9,8 @@ Al completar una tarea, elimina su fila, actualiza la columna Orden sin cambiar 
 | Orden | ID | Tarea | Estado |
 | --- | --- | --- | --- |
 | 1 | 04 | Validar la apariencia con fondos claro y oscuro. | Siguiente |
-| 2 | 09 | Reproducir las dos referencias de Heriberto. | Faltan los materiales exactos |
-| 3 | 16 | Integrar la campaña Make it Real. | Alcance por definir |
-| 4 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
+| 2 | 16 | Integrar la campaña Make it Real. | Alcance por definir |
+| 3 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
 
 ## Tareas pospuestas
 
@@ -33,11 +32,9 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 - RF-002 y DS-008. El propietario aprobó mover el interruptor de fondo junto al carrito, ampliar el visor y sustituir «Centrar pulsera» por un toque en el fondo o Escape. Encuadre y separación de la barra superior verificados en la tarea 03 (PR #76).
 
-- Confirmar los materiales de las dos referencias de Heriberto para reproducir sus combinaciones exactas. El generador inicial ya puede reflejar una mitad en la otra tomando la placa como referencia.
-
 ## Patrones de color para la vista inicial
 
-- La vista inicial elige una de las 13 paletas compatibles del catálogo completo y una secuencia de 20 piedras. Puede mostrar un espejo, un degradado por luminosidad, acentos a ambos lados de la placa o bloques asimétricos. Las longitudes de los bloques varían y «Generar otro diseño» garantiza un cambio respecto al actual si hay otro material compatible. Queda pendiente ajustar la distribución de cada variante con muestras físicas.
+- La vista inicial ofrece 13 paletas variables y dos composiciones en espejo inspiradas en las referencias de Heriberto. Cada muestra contiene 20 piedras. Puede mostrar un espejo, un degradado por luminosidad, acentos a ambos lados de la placa o bloques asimétricos. Las longitudes de los bloques varían y «Generar otro diseño» garantiza un cambio respecto al actual si hay otro material compatible. Queda pendiente ajustar la distribución de cada variante con muestras físicas.
 - Comparar las propuestas con el visor en fondo claro y oscuro. Verificar que se distingan las piezas y la placa y que las texturas más llamativas conserven protagonismo. Usar los colores del catálogo como referencia inicial y contrastar con las muestras físicas cuando estén disponibles.
 
 Primeras propuestas con materiales AD de 10 mm:
