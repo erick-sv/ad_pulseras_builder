@@ -8,14 +8,16 @@ Al completar una tarea, elimina su fila, actualiza la columna Orden sin cambiar 
 
 | Orden | ID | Tarea | Estado |
 | --- | --- | --- | --- |
-| 1 | 02 | Revisar botones, espaciados y altura de pestañas. | Siguiente |
-| 2 | 03 | Optimizar el encuadre 3D en móvil, tablet y escritorio. | Pendiente |
-| 3 | 04 | Validar la apariencia con fondos claro y oscuro. | Pendiente |
-| 4 | 07 | Mejorar las combinaciones automáticas de colores. | Pendiente |
-| 5 | 08 | Perfeccionar los patrones aleatorios de la pulsera inicial. | Pendiente |
-| 6 | 09 | Reproducir las dos referencias de Heriberto. | Faltan los materiales exactos |
-| 7 | 16 | Integrar la campaña Make it Real. | Alcance por definir |
-| 8 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
+| 1 | 04 | Validar la apariencia con fondos claro y oscuro. | Siguiente |
+| 2 | 07 | Mejorar las combinaciones automáticas de colores. | Pendiente |
+| 3 | 08 | Perfeccionar los patrones aleatorios de la pulsera inicial. | Pendiente |
+| 4 | 09 | Reproducir las dos referencias de Heriberto. | Faltan los materiales exactos |
+| 5 | 16 | Integrar la campaña Make it Real. | Alcance por definir |
+| 6 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
+
+## Tareas pospuestas
+
+- **02** · Revisar botones, espaciados y altura de pestañas cuando se defina la nueva navegación, por decisión del propietario.
 
 ## Otros pendientes del producto
 
@@ -29,9 +31,9 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 ## Personalización y espacio del builder
 
-- PR #70 · DS-008. Tras la revisión de AG-011 sobre `7624582`, el propietario aprobó el plan correctivo (AR-004) para sustituir la cuadrícula por un carrusel horizontal en móvil, tablet y escritorio y conservar el rediseño. Validar visualmente la distancia al visor, las acciones bajo las muestras y la altura de las pestañas. La aprobación del plan no autoriza el merge.
+- PR #70 · DS-008. Tras la revisión de AG-011 sobre `7624582`, el propietario aprobó el plan correctivo (AR-004) para sustituir la cuadrícula por un carrusel horizontal en móvil, tablet y escritorio y conservar el rediseño. Tras definir la nueva navegación (02), validar visualmente la distancia al visor, las acciones bajo las muestras y la altura de las pestañas. La aprobación del plan no autoriza el merge.
 
-- RF-002 y DS-008. El propietario aprobó mover el interruptor de fondo junto al carrito, ampliar el visor y sustituir «Centrar pulsera» por un toque en el fondo o Escape. Validar el encuadre y la barra superior en móvil, tablet y escritorio.
+- RF-002 y DS-008. El propietario aprobó mover el interruptor de fondo junto al carrito, ampliar el visor y sustituir «Centrar pulsera» por un toque en el fondo o Escape. Encuadre y separación de la barra superior verificados en la tarea 03 (PR #76).
 
 - Confirmar los materiales de las dos referencias de Heriberto para reproducir sus combinaciones exactas. El generador inicial ya puede reflejar una mitad en la otra tomando la placa como referencia.
 
