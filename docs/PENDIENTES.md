@@ -1,5 +1,7 @@
 # Pendientes del builder
 
+- Verificar el arranque en GitHub Pages sin caché con los datos móviles del dispositivo afectado tras publicar la optimización del visor.
+
 - Contrastar las 32 variantes de 8 mm con muestras físicas para ajustar color, vetas y brillo.
 - Comparar los 23 materiales de 10 mm con fotografías de las piedras reales y ajustar las texturas de referencia.
 - Validar físicamente las cantidades estimadas por talla y el ajuste con ambas placas.

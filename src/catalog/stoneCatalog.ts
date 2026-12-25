@@ -48,10 +48,17 @@ function parseMaterial(value: unknown): StoneMaterial {
   };
 }
 
-export async function loadStoneCatalog(signal: AbortSignal): Promise<readonly StoneMaterial[]> {
+declare const __AD_CATALOG__: unknown;
+
+async function fetchDevelopmentCatalog(signal: AbortSignal): Promise<unknown> {
   const response = await fetch(import.meta.env.BASE_URL + "catalog/materials.json", { cache: "no-cache", signal });
   if (!response.ok) throw new Error("Catálogo no disponible");
-  const entries: unknown = await response.json();
+  return response.json();
+}
+
+export async function loadStoneCatalog(signal: AbortSignal): Promise<readonly StoneMaterial[]> {
+  // Keep the deployed viewer independent of a second network round trip.
+  const entries = import.meta.env.PROD ? __AD_CATALOG__ : await fetchDevelopmentCatalog(signal);
   if (!Array.isArray(entries) || !entries.length) throw new Error("Catálogo vacío o inválido");
   const materials = entries.map(parseMaterial);
   if (new Set(materials.map(({ stone }) => JSON.stringify([stone.diameterMm, stone.name]))).size !== materials.length) {

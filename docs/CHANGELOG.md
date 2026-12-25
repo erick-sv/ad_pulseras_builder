@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- El visor inicia con las texturas de la pulsera de muestra. La compilación incorpora el catálogo validado por la aplicación y evita solicitar su JSON al abrir GitHub Pages.
+
 - RF-006 y RF-013. Se añaden las dos piezas de Oro 14k Blanco. El propietario confirmó que 8mm y 16mm son nombres comerciales. Se conservan las medidas físicas y los precios. Los diseños anteriores de oro conservan el acabado amarillo.
 
 - RF-005 y DS-008. El catálogo conserva las muestras móviles con nombres en español y oculta temporalmente las acciones de grupo y generación. Se retiran los avisos redundantes del catálogo. Las placas de plata indican .925. El carrusel añade Oro 14 chica y Oro 14 con los tamaños de las placas de plata y totales respectivos de $14,000 y $19,000 MXN por pulsera (RF-006 y RF-013).
