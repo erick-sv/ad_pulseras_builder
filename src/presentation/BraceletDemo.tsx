@@ -17,7 +17,6 @@ import { BraceletSummary, formatPesos } from "./BraceletSummary";
 import styles from "./BraceletDemo.module.scss";
 
 const plates = Object.values(logoPlates);
-const brandName = "AD Bracalet Builder";
 const brandMark = import.meta.env.BASE_URL + "assets/brand/ad-monogram.svg";
 
 const editorTabs = [
@@ -206,7 +205,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
         <div className={styles.brandIntro} aria-hidden="true">
           <div className={styles.introBrand}>
             <img src={brandMark} alt="" width="144" height="69" />
-            <span>{brandName}</span>
+            <span>Make it real</span>
           </div>
         </div>
       )}

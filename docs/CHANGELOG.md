@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- Tarea 16 (PR #80). La introducción conserva el monograma AD y muestra «Make it real» durante una secuencia de dos segundos. La campaña se limita a la introducción. Se mantienen el arranque en paralelo del visor y la preferencia de movimiento reducido.
+
 - Tarea 09 (RF-018, PR #79). El propietario indicó que las fotos ya no están disponibles y autorizó trabajar con los datos conservados. Las dos composiciones son interpretaciones de los colores y la simetría descritos en el historial. La selección de materiales, el diámetro y las secuencias son propuestas para el visor. Ambas muestras usan la placa chica y 20 piedras de 8 mm, con la misma secuencia a cada lado de la placa.
   - Negro y dorado. Desde la placa, una hematita dorada, tres piedras volcánicas, una hematita dorada y cinco volcánicas.
   - Morado, blanco y azul. Desde la placa, dos sugilitas moradas, un ágata blanca, tres jades azules, un ágata blanca y tres sugilitas moradas.
