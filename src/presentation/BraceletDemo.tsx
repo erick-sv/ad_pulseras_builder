@@ -4,7 +4,7 @@ import { materialLabel } from "./materialLabel";
 import { createStoneDesign } from "../catalog/previewBracelet";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
-import { getBraceletPrice, goldBraceletPrice, smallGoldBraceletPrice, largePlateSurcharge } from "../domain/braceletPrice";
+import { getBraceletPrice } from "../domain/braceletPrice";
 import type { StoneMaterial } from "../catalog/stoneCatalog";
 import { addBracelet, changeBraceletQuantity, readBraceletCart, saveBraceletCart, type CartItem } from "../application/braceletCart";
 import type { createBraceletStore } from "../application/braceletStore";
@@ -338,16 +338,16 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                   {plates.map((plate) => {
                     const { small, metal } = plateVariant(plate.name);
                     const gold = metal !== "Plata .925";
+                    const total = `${formatPesos(getBraceletPrice([plate]).subtotal)} MXN en total`;
                     return (
                       <button key={plate.name} type="button" aria-label={`Usar ${plateLabel(plate.name).toLowerCase()}`}
-                        aria-pressed={activePlate === plate}
+                        aria-description={total} aria-pressed={activePlate === plate}
                         onClick={() => replacePlate(plate)}>
                         <span className={small ? styles.smallPlatePreview : styles.largePlatePreview} data-gold={gold || undefined} data-white={metal === "Oro 14k Blanco" || undefined} aria-hidden="true">
                           <img src={small ? import.meta.env.BASE_URL + "assets/brand/small-plate-mark.svg" : brandMark} alt="" />
                         </span>
                         <span>{plateLabel(plate.name)}</span>
-                        {gold && <small>{formatPesos(small ? smallGoldBraceletPrice : goldBraceletPrice)} MXN en total</small>}
-                        {!gold && !small && <small>+{formatPesos(largePlateSurcharge)} MXN</small>}
+                        <small>{total}</small>
                       </button>
                     );
                   })}
