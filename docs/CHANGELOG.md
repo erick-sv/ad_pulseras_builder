@@ -2,7 +2,7 @@
 
 ## En desarrollo
 
-- RF-002, RF-005 y DS-008. El propietario solicitó habilitar el modo oscuro antes de elegir medidas y mostrar «Generar diseño aleatorio» debajo de los materiales. Se mantienen la talla, el diámetro, la cantidad de piedras y la pieza con logotipo.
+- RF-002, RF-005 y DS-008. El propietario solicitó habilitar el modo oscuro antes de elegir medidas y mostrar «Generar diseño aleatorio» debajo de los materiales. Se mantienen la talla, el diámetro, la cantidad de piedras y la pieza con logotipo. El interruptor usa sol y luna. Se retira el título de medidas y se anima el nombre del material seleccionado.
 
 - Tarea 16 · Ampliación aprobada por el propietario (RF-002, DS-002, DS-003 y DS-007). El configurador inicia en modo claro y recuerda el tema elegido desde la barra superior. «Make it real» aparece en la introducción, el título y el fondo del catálogo. Se conserva el visor gris y la paleta dorada en modo oscuro.
 - RF-013 y DS-008. El propietario aprobó 17 × 9 × 8 mm para las tres piezas largas, con el mismo nombre comercial y precio. El visor y el resumen usan las nuevas medidas. Los nombres de las piedras se muestran solo al seleccionarlas y siguen disponibles para lectores de pantalla.

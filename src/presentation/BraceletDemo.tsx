@@ -223,8 +223,18 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           <button className={styles.backgroundControl} type="button" role="switch"
             aria-label="Modo oscuro" title="Modo oscuro" aria-checked={darkBackground}
             onClick={toggleTheme}>
-            <span className={styles.backgroundLabel}>Modo oscuro</span>
-            <span className={styles.switchTrack} aria-hidden="true" />
+            <span className={styles.switchTrack} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                {darkBackground ? (
+                  <path d="M16 2.8a9.8 9.8 0 1 0 0 18.4 10.4 10.4 0 0 1 0-18.4Z" />
+                ) : (
+                  <>
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2" />
+                  </>
+                )}
+              </svg>
+            </span>
           </button>
         )}
         <button className={styles.cartToggle} type="button" ref={cartButton}
