@@ -6,6 +6,10 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  const theme = page.getByRole("switch", { name: "Modo oscuro" });
+  await expect(theme).not.toBeChecked();
+  await theme.click();
+  await expect(theme).toBeChecked();
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");
   await page.getByRole("combobox", { name: "Tamaño de piedra" }).selectOption("10");
   const sizeTab = editorTab(page, "Talla y diámetro");
@@ -29,7 +33,10 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   await expect(materials.getByText(/Dragon Vein|Mixed|Perlin Tourmaline/)).toHaveCount(0);
   await expect(page.getByText("Selecciona una pieza para cambiarla.")).toHaveCount(0);
   await expect(page.getByText("Aplicar a todas las piedras")).toBeHidden();
-  await expect(page.getByText("Generar otro diseño")).toBeHidden();
+  await expect(theme).toBeChecked();
+  const random = page.getByRole("button", { name: "Generar diseño aleatorio" });
+  await expect(random).toBeEnabled();
+  expect((await random.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height);
   await expect(page.getByRole("heading", { name: "Visor 3D" })).toHaveCount(0);
   const canvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");
   const toggle = page.getByRole("button", { name: /^Vistas ·/ });

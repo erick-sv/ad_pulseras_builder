@@ -33,7 +33,7 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 ## Patrones de color para la vista inicial
 
-- La vista inicial ofrece 13 paletas variables y dos composiciones en espejo inspiradas en las referencias de Heriberto. Cada muestra contiene 20 piedras. Puede mostrar un espejo, un degradado por luminosidad, acentos a ambos lados de la placa o bloques asimétricos. Las longitudes de los bloques varían y «Generar otro diseño» garantiza un cambio respecto al actual si hay otro material compatible. Queda pendiente ajustar la distribución de cada variante con muestras físicas.
+- La vista inicial ofrece 13 paletas variables y dos composiciones en espejo inspiradas en las referencias de Heriberto. Cada muestra contiene 20 piedras. Puede mostrar un espejo, un degradado por luminosidad, acentos a ambos lados de la placa o bloques asimétricos. Las longitudes de los bloques varían y «Generar diseño aleatorio» garantiza un cambio respecto al actual si hay otro material compatible. Queda pendiente ajustar la distribución de cada variante con muestras físicas.
 - Comparar las propuestas con el visor en fondo claro y oscuro. Verificar que se distingan las piezas y la placa y que las texturas más llamativas conserven protagonismo. Usar los colores del catálogo como referencia inicial y contrastar con las muestras físicas cuando estén disponibles.
 
 Primeras propuestas con materiales AD de 10 mm:

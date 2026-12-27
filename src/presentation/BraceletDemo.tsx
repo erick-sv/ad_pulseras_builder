@@ -219,7 +219,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
       <header className={styles.topBar} data-builder={screen === "builder" ? "" : undefined}>
         <img className={styles.topBarMark} src={brandMark} alt="AD" width="44" height="21" />
         <h1>Make it real</h1>
-        {screen === "builder" && !preview && (
+        {screen === "builder" && (
           <button className={styles.backgroundControl} type="button" role="switch"
             aria-label="Modo oscuro" title="Modo oscuro" aria-checked={darkBackground}
             onClick={toggleTheme}>
@@ -378,10 +378,12 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5" /></svg>
                 Aplicar a todas las piedras
               </button>
+            </div>
+            <div className={styles.materialActions} hidden={plateSelected}>
               <button type="button" className={styles.bulkMaterialToggle}
                 disabled={materials.length < 2 || !firstStone || plateIndex < 0} onClick={generateDesign}>
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h3c6 0 8 12 14 12h3m-4-4 4 4-4 4M2 18h3q3 0 5-4m4-5q2-3 5-3h3m-4-4 4 4-4 4" /></svg>
-                Generar otro diseño
+                Generar diseño aleatorio
               </button>
             </div>
             <section className={styles.keyboardPieces} aria-label="Piezas de la pulsera"
