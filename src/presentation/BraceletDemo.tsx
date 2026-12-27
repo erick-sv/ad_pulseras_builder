@@ -219,12 +219,22 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
       <header className={styles.topBar} data-builder={screen === "builder" ? "" : undefined}>
         <img className={styles.topBarMark} src={brandMark} alt="AD" width="44" height="21" />
         <h1>Make it real</h1>
-        {screen === "builder" && !preview && (
+        {screen === "builder" && (
           <button className={styles.backgroundControl} type="button" role="switch"
             aria-label="Modo oscuro" title="Modo oscuro" aria-checked={darkBackground}
             onClick={toggleTheme}>
-            <span className={styles.backgroundLabel}>Modo oscuro</span>
-            <span className={styles.switchTrack} aria-hidden="true" />
+            <span className={styles.switchTrack} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                {darkBackground ? (
+                  <path d="M16 2.8a9.8 9.8 0 1 0 0 18.4 10.4 10.4 0 0 1 0-18.4Z" />
+                ) : (
+                  <>
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2" />
+                  </>
+                )}
+              </svg>
+            </span>
           </button>
         )}
         <button className={styles.cartToggle} type="button" ref={cartButton}
@@ -246,6 +256,16 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
         <div className={styles.viewer}>
           <BraceletViewer
             darkBackground={darkBackground}
+            overlay={visibleTab === "catalog" && (
+              <button type="button" className={styles.shuffle} aria-label="Generar diseño aleatorio"
+                title="Generar diseño aleatorio" disabled={materials.length < 2 || !firstStone || plateIndex < 0}
+                onClick={generateDesign}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 6h3c6 0 8 12 14 12h3m-4-4 4 4-4 4M2 18h3q3 0 5-4m4-5q2-3 5-3h3m-4-4 4 4-4 4" />
+                </svg>
+              </button>
+            )}
             active={screen === "builder" && !studioOpen}
             captureRef={captureThumbnail}
             pieces={preview ?? pieces}
@@ -377,11 +397,6 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
                 }}>
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5" /></svg>
                 Aplicar a todas las piedras
-              </button>
-              <button type="button" className={styles.bulkMaterialToggle}
-                disabled={materials.length < 2 || !firstStone || plateIndex < 0} onClick={generateDesign}>
-                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h3c6 0 8 12 14 12h3m-4-4 4 4-4 4M2 18h3q3 0 5-4m4-5q2-3 5-3h3m-4-4 4 4-4 4" /></svg>
-                Generar otro diseño
               </button>
             </div>
             <section className={styles.keyboardPieces} aria-label="Piezas de la pulsera"

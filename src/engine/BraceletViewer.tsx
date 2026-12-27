@@ -20,6 +20,7 @@ interface BraceletDesign {
 }
 
 interface BraceletViewerProps extends BraceletDesign {
+  readonly overlay?: ReactNode;
   readonly darkBackground: boolean;
   readonly selectedPieceIndex: number | null;
   readonly focusSelectedStone?: boolean;
@@ -524,7 +525,7 @@ export function BraceletStudio(props: BraceletDesign) {
   );
 }
 
-export function BraceletViewer({ darkBackground, preview = false, active = true, captureRef, focusSelectedStone = false, pieceSelectionVersion = 0, ...props }: BraceletViewerProps) {
+export function BraceletViewer({ overlay, darkBackground, preview = false, active = true, captureRef, focusSelectedStone = false, pieceSelectionVersion = 0, ...props }: BraceletViewerProps) {
   const root = useRef<RootState | null>(null);
   const thumbnailReady = useRef(false);
   useImperativeHandle(captureRef, () => () =>
@@ -583,6 +584,7 @@ export function BraceletViewer({ darkBackground, preview = false, active = true,
                 rotating={active && preview && !introInteracted && !reducedMotion} reducedMotion={reducedMotion} />
             </Canvas>
           </ViewerErrorBoundary>
+          {overlay}
         </div>
         {!preview && !freeOrbit && (
           <div className={styles.controls} onKeyDown={(event) => {

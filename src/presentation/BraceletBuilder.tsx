@@ -36,8 +36,7 @@ function BraceletMeasurements({ store, catalog, onConfigured, verifiedFit }: {
   }
 
   return (
-    <section className={`${styles.sizing} ${styles.measurements}`} aria-labelledby="builder-measurements">
-      <h2 id="builder-measurements">Medidas de la pulsera</h2>
+    <section className={`${styles.sizing} ${styles.measurements}`} aria-label="Medidas de la pulsera">
       {wristSizeCm !== null && <p>Elegir otra combinación disponible reinicia la pulsera con sus piedras iniciales.</p>}
       <div className={styles.measurementOptions}>
         <div className={styles.summaryCard}>
