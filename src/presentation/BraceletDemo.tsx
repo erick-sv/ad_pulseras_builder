@@ -380,10 +380,11 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
               </button>
             </div>
             <div className={styles.materialActions} hidden={plateSelected}>
-              <button type="button" className={styles.bulkMaterialToggle}
+              <button type="button" className={styles.bulkMaterialToggle} aria-label="Generar diseño aleatorio"
                 disabled={materials.length < 2 || !firstStone || plateIndex < 0} onClick={generateDesign}>
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h3c6 0 8 12 14 12h3m-4-4 4 4-4 4M2 18h3q3 0 5-4m4-5q2-3 5-3h3m-4-4 4 4-4 4" /></svg>
-                Generar diseño aleatorio
+                <span className={styles.fullTabLabel}>Generar diseño aleatorio</span>
+                <span className={styles.compactTabLabel}>Aleatorio</span>
               </button>
             </div>
             <section className={styles.keyboardPieces} aria-label="Piezas de la pulsera"

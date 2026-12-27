@@ -33,9 +33,13 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   await expect(materials.getByText(/Dragon Vein|Mixed|Perlin Tourmaline/)).toHaveCount(0);
   await expect(page.getByText("Selecciona una pieza para cambiarla.")).toHaveCount(0);
   await expect(page.getByText("Aplicar a todas las piedras")).toBeHidden();
+  const label = materials.getByText("Ágata negra mate", { exact: true });
+  await expect(label).toHaveCSS("animation-name", "none");
   await expect(theme).toBeChecked();
   const random = page.getByRole("button", { name: "Generar diseño aleatorio" });
   await expect(random).toBeEnabled();
+  expect((await random.boundingBox())!.x).toBeLessThanOrEqual(box.x);
+  expect((await random.boundingBox())!.width).toBeLessThan(195);
   expect((await random.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height);
   await expect(page.getByRole("heading", { name: "Visor 3D" })).toHaveCount(0);
   const canvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");

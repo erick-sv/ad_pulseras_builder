@@ -85,9 +85,12 @@ test("keeps square swatches in one scrollable row and preserves desktop diameter
   await expect(materials.last()).toBeFocused();
   await expect(materials.last()).toBeInViewport();
   await expect(jasper.getByText("Jaspe rojo", { exact: true })).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await jasper.click();
   await expect(jasper).toHaveAttribute("aria-pressed", "true");
-  await expect(jasper.getByText("Jaspe rojo", { exact: true })).toBeVisible();
+  const label = jasper.getByText("Jaspe rojo", { exact: true });
+  await expect(label).toBeVisible();
+  await expect(label).toHaveCSS("animation-duration", "0.18s");
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(jasper.getByText("8 mm", { exact: true })).toBeVisible();
 });
