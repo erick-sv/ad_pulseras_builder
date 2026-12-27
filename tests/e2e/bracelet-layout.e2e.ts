@@ -119,6 +119,15 @@ test("restores selected stones and plates without moving keyboard focus", async 
     for (const width of [360, 768, 1280, 360]) {
       await page.setViewportSize({ width, height: 800 });
       await expect.poll(fullyInRow).toBe(true);
+      if (await page.getByRole("group", { name: "Reemplazar pieza con logotipo" }).isVisible()) {
+        const cards = await options.evaluateAll((buttons) => buttons.map((button) => ({
+          height: button.getBoundingClientRect().height,
+          priceTop: button.querySelector("small")!.getBoundingClientRect().top,
+        })));
+        expect(cards).toHaveLength(6);
+        expect(new Set(cards.map((card) => card.height)).size).toBe(1);
+        expect(new Set(cards.map((card) => card.priceTop)).size).toBe(1);
+      }
       expect(await options.evaluateAll((items) => items.every((item) =>
         item.scrollWidth <= item.clientWidth && item.scrollHeight <= item.clientHeight))).toBe(true);
     }

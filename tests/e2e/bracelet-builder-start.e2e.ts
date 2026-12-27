@@ -107,7 +107,12 @@ test("prefills measured and estimated sizes and edits individual stones only in 
   const plates = page.getByRole("group", { name: "Reemplazar pieza con logotipo" });
   await expect(plates.getByText(/incluida/i)).toHaveCount(0);
   await expect(plates.getByText("Plata .925 8mm", { exact: true })).toBeVisible();
-  await expect(plates.getByText("+$500 MXN")).toBeVisible();
+  await expect(plates.getByText(/MXN en total$/)).toHaveCount(6);
+  for (const [size, price] of [["8mm", "$3,500"], ["16mm", "$4,000"]]) {
+    const silver = plates.getByRole("button", { name: `Usar plata .925 ${size}` });
+    await expect(silver.getByText(`${price} MXN en total`, { exact: true })).toBeVisible();
+    await expect(silver).toHaveAccessibleDescription(`${price} MXN en total`);
+  }
   await expect(plates.locator("img")).toHaveCount(6);
   await plates.getByRole("button", { name: "Usar plata .925 16mm" }).click();
   await expect(pieces.getByRole("button", { name: "Plata .925 16mm", exact: true })).toHaveAttribute("aria-pressed", "true");
