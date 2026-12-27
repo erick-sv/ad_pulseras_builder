@@ -70,7 +70,7 @@ test("prefills measured and estimated sizes and edits individual stones only in 
     schemaVersion: 1,
     wristSizeCm: 15,
     pieces: [
-      { position: 1, kind: "logo-plate", name: "Plata .925 16mm", material: "Plata .925", dimensionsMm: [17, 7, 6] },
+      { position: 1, kind: "logo-plate", name: "Plata .925 16mm", material: "Plata .925", dimensionsMm: [17, 9, 8] },
       { position: 2, kind: "stone", material: "Jaspe rojo", diameterMm: 8, finish: "original" },
       ...Array.from({ length: 20 }, (_, index) => ({
         position: index + 3, kind: "stone", material: "Jade", diameterMm: 8, finish: "original",
@@ -330,7 +330,7 @@ for (const color of ["Amarillo", "Blanco"]) test(`Oro 14k ${color} preserves phy
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await editorTab(page, "Resumen").click();
   const summary = page.getByRole("region", { name: "Resumen de la pulsera" });
-  await expect(summary).toContainText(`Oro 14k ${color} 16mm · 17 × 7 × 6 mm`);
+  await expect(summary).toContainText(`Oro 14k ${color} 16mm · 17 × 9 × 8 mm`);
   await expect(summary.getByText("$19,000 MXN", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Agregar al carrito" }).click();
   await page.getByRole("button", { name: /^Carrito,/ }).click();
@@ -344,9 +344,9 @@ for (const color of ["Amarillo", "Blanco"]) test(`Oro 14k ${color} preserves phy
 test("shows Make it real under the monogram for a two-second intro only", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const tagline = page.getByText("Make it real", { exact: true });
-  await expect(tagline).toHaveCount(1);
-  const intro = page.locator('[aria-hidden="true"]').filter({ has: tagline });
+  const intro = page.locator('main > div[aria-hidden="true"]').filter({ hasText: "Make it real" });
+  await expect(intro.getByText("Make it real", { exact: true })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1, name: "Make it real" })).toBeVisible();
   await expect(intro.locator('img[src$="/ad-monogram.svg"]')).toHaveCount(1);
   await expect(intro).toHaveCSS("animation-duration", "2s");
   await expect(intro).toHaveCSS("pointer-events", "none");

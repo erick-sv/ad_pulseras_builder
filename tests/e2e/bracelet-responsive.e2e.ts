@@ -24,7 +24,8 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   const sample = (await material.locator("span").first().boundingBox())!;
   expect(sample.width).toBeCloseTo(sample.height);
   await expect(material.locator("span").first()).toHaveCSS("background-image", /url\(/);
-  await expect(materials.getByText("Ágata mixta", { exact: true })).toBeVisible();
+  await expect(materials.getByText("Ágata mixta", { exact: true })).toBeHidden();
+  await expect(materials.getByText("Ágata negra mate", { exact: true })).toBeVisible();
   await expect(materials.getByText(/Dragon Vein|Mixed|Perlin Tourmaline/)).toHaveCount(0);
   await expect(page.getByText("Selecciona una pieza para cambiarla.")).toHaveCount(0);
   await expect(page.getByText("Aplicar a todas las piedras")).toBeHidden();

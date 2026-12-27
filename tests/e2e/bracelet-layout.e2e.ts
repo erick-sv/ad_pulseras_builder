@@ -82,6 +82,7 @@ test("keeps square swatches in one scrollable row and preserves desktop diameter
   }
   await expect(materials.last()).toBeFocused();
   await expect(materials.last()).toBeInViewport();
+  await expect(jasper.getByText("Jaspe rojo", { exact: true })).toBeHidden();
   await jasper.click();
   await expect(jasper).toHaveAttribute("aria-pressed", "true");
   await expect(jasper.getByText("Jaspe rojo", { exact: true })).toBeVisible();
@@ -119,4 +120,29 @@ test("restores selected stones and plates without moving keyboard focus", async 
         item.scrollWidth <= item.clientWidth && item.scrollHeight <= item.clientHeight))).toBe(true);
     }
   }
+});
+
+test("starts light, keeps the catalog mounted and remembers dark mode", async ({ page }) => {
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
+  const toggle = page.getByRole("switch", { name: "Modo oscuro" });
+  const editor = page.getByRole("region", { name: "Edición de la pulsera" });
+  await expect(toggle).not.toBeChecked();
+  await expect(editor).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  const signature = editor.getByText("Make it real", { exact: true });
+  await expect(signature).toHaveCSS("position", "absolute");
+  await expect(signature).toHaveCSS("pointer-events", "none");
+  const title = page.getByRole("heading", { name: "Make it real", level: 1 });
+  const size = await title.evaluate((node) => getComputedStyle(node).fontSize);
+  const catalogTab = editorTab(page, "Catálogo");
+  await expect(catalogTab).toHaveCSS("border-radius", "32px");
+  await toggle.press("Space");
+  await expect(catalogTab).toHaveCSS("border-radius", "32px");
+  await expect(title).toHaveCSS("font-size", size);
+  await expect(editor).toHaveCSS("background-color", "rgb(28, 28, 28)");
+  await expect(editorTab(page, "Catálogo")).toHaveAttribute("aria-selected", "true");
+  await page.reload();
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await page.reload();
+  await expect(toggle).not.toBeChecked();
 });

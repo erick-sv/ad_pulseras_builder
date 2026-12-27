@@ -17,11 +17,11 @@ export type BraceletPiece = LogoPlate | Stone;
 
 export const logoPlates = {
   chica: { kind: "logo-plate", name: "Placa chica", dimensionsMm: [9, 7.25, 5.25] },
-  grande: { kind: "logo-plate", name: "Placa grande", dimensionsMm: [17, 7, 6] },
+  grande: { kind: "logo-plate", name: "Placa grande", dimensionsMm: [17, 9, 8] },
   oroChica: { kind: "logo-plate", name: "Oro 14 chica", dimensionsMm: [9, 7.25, 5.25] },
-  oro: { kind: "logo-plate", name: "Oro 14", dimensionsMm: [17, 7, 6] },
+  oro: { kind: "logo-plate", name: "Oro 14", dimensionsMm: [17, 9, 8] },
   blancoChica: { kind: "logo-plate", name: "Oro 14k Blanco 8mm", dimensionsMm: [9, 7.25, 5.25] },
-  blanco: { kind: "logo-plate", name: "Oro 14k Blanco 16mm", dimensionsMm: [17, 7, 6] },
+  blanco: { kind: "logo-plate", name: "Oro 14k Blanco 16mm", dimensionsMm: [17, 9, 8] },
 } as const satisfies Record<string, LogoPlate>;
 
 // Existing names are persistence keys for previously saved carts.

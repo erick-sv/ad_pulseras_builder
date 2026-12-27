@@ -110,6 +110,7 @@ test("syncs the highlighted stone with the list and retains it after edits", asy
 
 test("changes the selected stone material without moving the camera or other pieces", async ({ page }) => {
   await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
+  await page.getByRole("switch", { name: "Modo oscuro" }).click();
 
   const pieces = page.getByRole("region", { name: "Piezas de la pulsera" });
   const canvas = page.locator("canvas");

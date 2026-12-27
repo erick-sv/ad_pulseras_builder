@@ -2,6 +2,9 @@
 
 ## En desarrollo
 
+- Tarea 16 · Ampliación aprobada por el propietario (RF-002, DS-002, DS-003 y DS-007). El configurador inicia en modo claro y recuerda el tema elegido desde la barra superior. «Make it real» aparece en la introducción, el título y el fondo del catálogo. Se conserva el visor gris y la paleta dorada en modo oscuro.
+- RF-013 y DS-008. El propietario aprobó 17 × 9 × 8 mm para las tres piezas largas, con el mismo nombre comercial y precio. El visor y el resumen usan las nuevas medidas. Los nombres de las piedras se muestran solo al seleccionarlas y siguen disponibles para lectores de pantalla.
+
 - Tarea 16 (PR #80). La introducción conserva el monograma AD y muestra «Make it real» durante una secuencia de dos segundos. La campaña se limita a la introducción. Se mantienen el arranque en paralelo del visor y la preferencia de movimiento reducido.
 
 - Tarea 09 (RF-018, PR #79). El propietario indicó que las fotos ya no están disponibles y autorizó trabajar con los datos conservados. Las dos composiciones son interpretaciones de los colores y la simetría descritos en el historial. La selección de materiales, el diámetro y las secuencias son propuestas para el visor. Ambas muestras usan la placa chica y 20 piedras de 8 mm, con la misma secuencia a cada lado de la placa.
