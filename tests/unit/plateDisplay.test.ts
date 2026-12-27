@@ -8,9 +8,10 @@ it.each(Object.values(logoPlates))("limits visual changes to long plates in the 
   const display = plateDisplay(plate, small, false);
   expect(display.adjusted).toBe(!small);
   expect(display.rotation).toBe(Math.PI);
-  expect(display.widthRatio * plate.dimensionsMm[1]).toBeCloseTo(small ? 7.25 : 7);
+  expect(display.widthRatio * plate.dimensionsMm[1]).toBeCloseTo(small ? 7.25 : 8);
+  expect(display.thicknessRatio * plate.dimensionsMm[2]).toBeCloseTo(small ? 5.25 : 6);
   expect(plateDisplay(plate, small, true)).toEqual({
-    adjusted: false, widthRatio: 1, rotation: small ? Math.PI : 0,
+    adjusted: false, widthRatio: 1, thicknessRatio: 1, rotation: small ? Math.PI : 0,
   });
   expect(plate.dimensionsMm).toEqual(small ? [9, 7.25, 5.25] : [17, 9, 8]);
 });
@@ -23,18 +24,21 @@ it("preserves the original cart projection and restores the viewer after capture
   front.name = frontMark;
   rear.name = rearMark;
   plate.add(front, rear);
-  plate.scale.y = 7;
-  front.scale.x = 7 / 9;
+  plate.scale.set(1, 8, 6);
+  plate.userData.physicalThicknessScale = 8;
+  front.scale.x = 8 / 9;
   front.rotation.z = Math.PI;
   expect(() => withCartPlate(plate, () => {
     expect(plate.scale.y).toBeCloseTo(9);
+    expect(plate.scale.z).toBe(8);
     expect(front.scale.x).toBe(1);
     expect(front.rotation.z).toBe(0);
     expect(rear.visible).toBe(false);
     throw new Error("capture interrupted");
   })).toThrow("capture interrupted");
-  expect(plate.scale.y).toBe(7);
-  expect(front.scale.x).toBe(7 / 9);
+  expect(plate.scale.y).toBe(8);
+  expect(plate.scale.z).toBe(6);
+  expect(front.scale.x).toBe(8 / 9);
   expect(front.rotation.z).toBe(Math.PI);
   expect(rear.visible).toBe(true);
 });

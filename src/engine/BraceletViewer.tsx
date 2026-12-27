@@ -394,7 +394,8 @@ function BraceletScene({
           return (
             <group key={index} position={position} rotation={[0, 0, angle + Math.PI / 2]}
               name={display.adjusted ? viewerPlate : ""}
-              scale={[sceneScale * length / 12, sceneScale * width * display.widthRatio / 8, sceneScale * height / 2]}
+              userData={{ physicalThicknessScale: sceneScale * height / 2 }}
+              scale={[sceneScale * length / 12, sceneScale * width * display.widthRatio / 8, sceneScale * height * display.thicknessRatio / 2]}
               onClick={onSelectPiece ? (event) => {
                 if (event.delta > 6) return;
                 event.stopPropagation();
