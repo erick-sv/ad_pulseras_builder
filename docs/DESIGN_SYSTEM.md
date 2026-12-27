@@ -9,7 +9,7 @@ El propietario aprueba el estilo Nike By You como referencia para una experienci
 
 ## DS-002 — Tema visual
 
-El modo claro es el inicial. El interruptor «Modo oscuro» cambia la interfaz y el fondo del visor sin reiniciar la pulsera. Se recuerda la elección en el navegador cuando el almacenamiento está disponible.
+El modo claro es el inicial. El interruptor «Modo oscuro» cambia la interfaz y el fondo del visor sin reiniciar la pulsera. Los botones de navegación y acciones mantienen la misma forma redondeada y los tamaños tipográficos son iguales en ambos temas. Se recuerda la elección en el navegador cuando el almacenamiento está disponible.
 
 ## DS-003 — Tipografía
 
@@ -49,7 +49,7 @@ Modo oscuro — visor #49515B y la siguiente paleta.
 - Celular y tablet vertical: visor superior con encabezado integrado y materiales justo debajo al abrir Catálogo. La vista inicial omite la leyenda de ejemplo. Los controles alternativos de selección aparecen al navegar con teclado o si el visor no puede usar WebGL.
 - Tablet horizontal de 768 a 1199 px: visor a la izquierda del catálogo. En escritorio amplio se mantiene el visor superior.
 - En móvil, tablet y escritorio, en ambas orientaciones, el catálogo presenta los materiales en una sola fila. Si no caben, el carrusel se desplaza horizontalmente dentro del panel. Al recorrer las muestras con el teclado, el botón enfocado permanece visible.
-- Cada botón reúne una textura cuadrada de esquinas redondeadas y el nombre centrado en una cápsula debajo (11–12 px en pantallas de menos de 1200 px). El área táctil mínima es de 44 × 44 px. Un borde, una marca de verificación y la cápsula indican la selección en negro para el modo claro y dorado para el oscuro.
+- Cada botón reúne una textura cuadrada de esquinas redondeadas y muestra el nombre solo al seleccionar el material, centrado en una cápsula debajo (11–12 px en pantallas de menos de 1200 px). El área táctil mínima es de 44 × 44 px. Un borde, una marca de verificación y la cápsula indican la selección en negro para el modo claro y dorado para el oscuro.
 - En dispositivos táctiles se gira arrastrando sobre el visor y el fondo se cambia desde la barra superior, junto al carrito, igual que con ratón. El visor aprovecha el espacio de «Centrar pulsera» y recupera el encuadre según RF-002. En pantallas compactas con ratón, los ángulos siguen disponibles en Vistas. Después de elegir las medidas, la pestaña de talla muestra la combinación actual y permite volver a cambiarla.
 - En pantallas compactas, las pestañas mantienen un área táctil mínima de 44 px. El catálogo conserva las muestras de color y textura en móvil y los nombres en español. El aviso de ajuste permanece en Talla y diámetro. Los botones «Aplicar a todas las piedras» y «Generar otro diseño» quedan ocultos temporalmente hasta definir su ubicación.
 - La barra superior permanece visible al desplazarse. Integra en una sola fila el monograma AD, el título del configurador y el contador del carrito, que pulsa cuando aumenta la cantidad total, tanto desde el builder como desde el carrito, si el usuario permite movimiento.

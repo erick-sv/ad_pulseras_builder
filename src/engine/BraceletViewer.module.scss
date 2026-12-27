@@ -31,7 +31,7 @@
   min-height: 44px;
   padding: 0.375rem 0.75rem;
   border: 1px solid var(--ad-border, #383838);
-  border-radius: 0.375rem;
+  border-radius: 2rem;
   background: var(--ad-panel, #1c1c1c);
   color: var(--ad-ink, #f5f5f5);
   cursor: pointer;
@@ -48,10 +48,10 @@
   min-height: 44px;
   padding-inline: 0.75rem;
   border: 1px solid var(--ad-trim, #65563c);
-  border-radius: var(--ad-view-radius, 0.5rem);
+  border-radius: 2rem;
   background: var(--ad-panel, #1c1c1c);
   color: var(--ad-ink, #f5f5f5);
-  font: var(--ad-view-font, inherit);
+  font: 500 0.8125rem Arial, sans-serif;
   cursor: pointer;
 }
 

@@ -7,7 +7,7 @@ const stone: Stone = { kind: "stone", name: "Verde bosque", diameterMm: 8 };
 describe("loadWristReference", () => {
   it.each([
     { wrist: 15, count: 21, diameter: 8, name: "Placa chica", dimensions: [9, 7.25, 5.25] },
-    { wrist: 20, count: 19, diameter: 10, name: "Placa grande", dimensions: [17, 7, 6] },
+    { wrist: 20, count: 19, diameter: 10, name: "Placa grande", dimensions: [17, 9, 8] },
   ] as const)("loads the measured $wrist cm build", ({ wrist, count, diameter, name, dimensions }) => {
     const store = createBraceletStore([stone]);
     store.getState().selectStone(0);

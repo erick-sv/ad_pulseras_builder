@@ -155,6 +155,8 @@ button.bulkMaterialToggle {
   box-shadow: inset 0 0 0 1px #ffffff30;
 }
 
+.material:not([aria-pressed="true"]) .materialName { visibility: hidden; }
+
 .materialName {
   padding: 0.25rem 0.375rem;
   border-radius: 1rem;
@@ -197,7 +199,7 @@ button.bulkMaterialToggle {
   scroll-snap-align: start;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 2.25rem auto minmax(2.25rem, auto);
+  grid-template-rows: 2.5rem auto minmax(2.25rem, auto);
   overflow-wrap: anywhere;
   text-wrap: balance;
   align-items: center;
@@ -225,7 +227,7 @@ button.bulkMaterialToggle {
 }
 
 .smallPlatePreview { width: 2.5rem; }
-.largePlatePreview { width: 4.5rem; }
+.largePlatePreview { height: 2.25rem; width: auto; aspect-ratio: 17 / 9; }
 
 :global(body) {
   margin: 0;
@@ -331,11 +333,12 @@ button.bulkMaterialToggle {
     outline-offset: 2px;
   }
 
+
   .tabs button,
   fieldset:not(.catalog) button {
     padding: 0.375rem 0.5rem;
     border: 1px solid var(--ad-border, #383838);
-    border-radius: 0.375rem;
+    border-radius: 2rem;
     background: var(--ad-control, #292929);
     color: var(--ad-ink, #f5f5f5);
     font: inherit;
@@ -347,6 +350,8 @@ button.bulkMaterialToggle {
       color: var(--ad-page, #101010);
     }
   }
+
+  .tabs button { font-weight: 600; }
 
   fieldset:not(.catalog) {
     min-inline-size: 0;
@@ -562,7 +567,7 @@ button.bulkMaterialToggle {
   box-sizing: border-box;
   padding-inline: 0.875rem;
   border: 1px solid var(--ad-trim, #65563c);
-  border-radius: 0.375rem;
+  border-radius: 2rem;
   color: var(--ad-highlight, #e3c48c);
   text-decoration: none;
 
@@ -576,7 +581,7 @@ button.bulkMaterialToggle {
 .renderHeader button {
   padding: 0.375rem 0.875rem;
   border: 1px solid var(--ad-accent, #c6a66b);
-  border-radius: 0.375rem;
+  border-radius: 2rem;
   background: var(--ad-accent, #c6a66b);
   color: var(--ad-page, #101010);
   font: inherit;
@@ -731,7 +736,7 @@ button.bulkMaterialToggle {
 .checkoutBack {
   padding-inline: 0.875rem;
   border: 1px solid var(--ad-trim, #65563c);
-  border-radius: 0.375rem;
+  border-radius: 2rem;
   background: transparent;
   color: var(--ad-ink, #f5f5f5);
   font: inherit;
@@ -809,7 +814,7 @@ button.bulkMaterialToggle {
   min-height: 44px;
   padding-inline: 0.25rem;
   border: 1px solid var(--ad-border, #383838);
-  border-radius: 0.375rem;
+  border-radius: 2rem;
   background: var(--ad-control, #292929);
   color: var(--ad-ink, #f5f5f5);
   font: inherit;
@@ -864,7 +869,7 @@ button.bulkMaterialToggle {
   min-height: 44px;
   padding: 0.375rem 0.625rem;
   border: 1px solid var(--ad-trim, #65563c);
-  border-radius: 0.5rem;
+  border-radius: 2rem;
   background: var(--ad-panel, #1c1c1c);
   color: var(--ad-ink, #f5f5f5);
   font: inherit;
@@ -948,7 +953,7 @@ button.bulkMaterialToggle {
   button {
     min-width: 44px;
     border: 1px solid var(--ad-trim, #65563c);
-    border-radius: 0.375rem;
+    border-radius: 2rem;
     background: var(--ad-panel, #1c1c1c);
     color: var(--ad-ink, #f5f5f5);
     font: inherit;
@@ -1111,8 +1116,7 @@ button.bulkMaterialToggle {
   --ad-muted: #636363;
   --ad-secondary: #505050;
   --ad-value: #222;
-  --ad-view-radius: 2rem;
-  --ad-view-font: 500 0.8125rem Arial, sans-serif;
+
   background: white;
 
   .signature { color: black; }
@@ -1127,8 +1131,6 @@ button.bulkMaterialToggle {
   }
   .editor .tabs button {
     border-color: transparent;
-    border-radius: 2rem;
-    font-weight: 600;
   }
-  .material:not([aria-pressed="true"]) .materialName { background: transparent; }
+
 }

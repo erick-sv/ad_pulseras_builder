@@ -55,7 +55,7 @@ test("replaces either sample plate by keyboard without changing its stones or vi
   await expect(canvas).toHaveAttribute("data-camera-orientation", orientation, { timeout: 10_000 });
 
   for (const [wrist, diameter, active, alternate, plate, dimensions] of [
-    ["15", 8, small, large, "Plata .925 16mm", "17 × 7 × 6"],
+    ["15", 8, small, large, "Plata .925 16mm", "17 × 9 × 8"],
     ["20", 10, large, small, "Plata .925 8mm", "9 × 7.25 × 5.25"],
   ] as const) {
     await editorTab(page, "Talla y diámetro").click();
