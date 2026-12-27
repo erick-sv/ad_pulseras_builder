@@ -598,31 +598,6 @@ button.bulkMaterialToggle {
   flex-wrap: wrap;
   gap: 0.5rem;
 
-  button {
-    position: relative;
-    padding: 0.375rem 0.25rem;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-
-    &::after {
-      content: "";
-      position: absolute;
-      inset: auto 13px 5px;
-      height: 1px;
-      background: var(--ad-border, #565656);
-    }
-
-    &[aria-selected="true"] {
-      color: var(--ad-accent, #c6a66b);
-      font-weight: 600;
-
-      &::after { height: 2px; background: currentColor; }
-    }
-  }
-
   button:disabled {
     opacity: 0.5;
     cursor: default;

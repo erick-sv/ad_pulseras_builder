@@ -149,3 +149,23 @@ test("starts light, keeps the catalog mounted and remembers dark mode", async ({
   await page.reload();
   await expect(toggle).not.toBeChecked();
 });
+
+test("keeps summary actions filled and limits underlines to tabs in both themes", async ({ page }) => {
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
+  const summary = editorTab(page, "Resumen");
+  await summary.click();
+  const panel = page.getByRole("tabpanel", { name: "Resumen" });
+  const theme = page.getByRole("switch", { name: "Modo oscuro" });
+
+  for (const accent of ["rgb(17, 17, 17)", "rgb(198, 166, 107)"]) {
+    await expect(summary).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    expect(await summary.evaluate((tab) => getComputedStyle(tab, "::after").height)).toBe("2px");
+    for (const name of ["Agregar al carrito", "Ver render"]) {
+      const action = panel.getByRole("button", { name, exact: true });
+      await expect(action).toHaveCSS("background-color", accent);
+      await expect(action).toHaveCSS("border-top-width", "1px");
+      expect(await action.evaluate((button) => getComputedStyle(button, "::after").content)).toBe("none");
+    }
+    if (!await theme.isChecked()) await theme.click();
+  }
+});
