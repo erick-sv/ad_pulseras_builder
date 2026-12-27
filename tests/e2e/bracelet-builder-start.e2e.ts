@@ -344,9 +344,9 @@ for (const color of ["Amarillo", "Blanco"]) test(`Oro 14k ${color} preserves phy
 test("shows Make it real under the monogram for a two-second intro only", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const tagline = page.getByText("Make it real", { exact: true });
-  await expect(tagline).toHaveCount(1);
-  const intro = page.locator('[aria-hidden="true"]').filter({ has: tagline });
+  const intro = page.locator('main > div[aria-hidden="true"]').filter({ hasText: "Make it real" });
+  await expect(intro.getByText("Make it real", { exact: true })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1, name: "Make it real" })).toBeVisible();
   await expect(intro.locator('img[src$="/ad-monogram.svg"]')).toHaveCount(1);
   await expect(intro).toHaveCSS("animation-duration", "2s");
   await expect(intro).toHaveCSS("pointer-events", "none");

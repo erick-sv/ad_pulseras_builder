@@ -47,7 +47,7 @@ test("keeps the cart visible and animates each addition with motion enabled", as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const header = page.locator("header").filter({
-    has: page.getByRole("heading", { name: "Configurador de pulseras", level: 1 }),
+    has: page.getByRole("heading", { name: "Make it real", level: 1 }),
   });
   await expect(header.getByRole("img", { name: "AD", exact: true })).toBeVisible();
   const cart = header.getByRole("button", { name: /^Carrito,/ });

@@ -16,20 +16,20 @@
   min-height: 44px;
   margin-block: 0.125rem;
   padding-inline: 0.375rem;
-  border: 1px solid #383838;
+  border: 1px solid var(--ad-border, #383838);
   border-radius: 0.375rem;
-  background: #1c1c1c;
-  color: #f5f5f5;
+  background: var(--ad-panel, #1c1c1c);
+  color: var(--ad-ink, #f5f5f5);
   cursor: pointer;
 
   &[aria-pressed="true"] {
-    border-color: #c6a66b;
-    box-shadow: inset 0 0 0 1px #c6a66b;
-    color: #e3c48c;
+    border-color: var(--ad-accent, #c6a66b);
+    box-shadow: inset 0 0 0 1px var(--ad-accent, #c6a66b);
+    color: var(--ad-highlight, #e3c48c);
   }
 
   &:focus-visible {
-    outline: 2px solid #f5f5f5;
+    outline: 2px solid var(--ad-ink, #f5f5f5);
     outline-offset: 2px;
   }
 }
@@ -59,9 +59,9 @@ button.bulkMaterialToggle {
   justify-content: center;
   gap: 0.625rem;
   padding: 0.5rem 1rem;
-  border: 1px solid #65563c;
-  background: #292929;
-  color: #f5f5f5;
+  border: 1px solid var(--ad-trim, #65563c);
+  background: var(--ad-control, #292929);
+  color: var(--ad-ink, #f5f5f5);
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
@@ -71,14 +71,14 @@ button.bulkMaterialToggle {
     width: 1.125rem;
     height: 1.125rem;
     fill: none;
-    stroke: #e3c48c;
+    stroke: var(--ad-highlight, #e3c48c);
     stroke-width: 1.75;
     stroke-linejoin: round;
   }
 
   &[aria-pressed="true"] {
-    background: #c6a66b;
-    color: #101010;
+    background: var(--ad-accent, #c6a66b);
+    color: var(--ad-page, #101010);
     svg { stroke: currentColor; }
   }
 
@@ -98,7 +98,7 @@ button.bulkMaterialToggle {
   scroll-snap-type: x proximity;
   scroll-padding-inline: 5px;
   padding: 5px;
-  scrollbar-color: #c6a66b #1c1c1c;
+  scrollbar-color: var(--ad-accent, #c6a66b) var(--ad-panel, #1c1c1c);
   scrollbar-width: thin;
 }
 
@@ -111,7 +111,7 @@ button.bulkMaterialToggle {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #f5f5f5;
+  color: var(--ad-ink, #f5f5f5);
   font: inherit;
   font-size: 0.75rem;
   text-align: center;
@@ -122,7 +122,7 @@ button.bulkMaterialToggle {
 
   &[aria-pressed="true"] {
     .swatch {
-      box-shadow: inset 0 0 0 2px #c6a66b;
+      box-shadow: inset 0 0 0 2px var(--ad-accent, #c6a66b);
 
       &::after {
         content: "✓";
@@ -133,15 +133,15 @@ button.bulkMaterialToggle {
         width: 1.25rem;
         height: 1.25rem;
         border-radius: 50%;
-        background: #e3c48c;
-        color: #101010;
+        background: var(--ad-highlight, #e3c48c);
+        color: var(--ad-page, #101010);
         font-weight: 700;
       }
     }
 
     .materialName {
-      background: #c6a66b;
-      color: #101010;
+      background: var(--ad-accent, #c6a66b);
+      color: var(--ad-page, #101010);
       font-weight: 700;
     }
   }
@@ -158,7 +158,7 @@ button.bulkMaterialToggle {
 .materialName {
   padding: 0.25rem 0.375rem;
   border-radius: 1rem;
-  background: #292929;
+  background: var(--ad-control, #292929);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -172,12 +172,12 @@ button.bulkMaterialToggle {
 .stoneSwatch {
   width: 1rem;
   height: 1rem;
-  border: 1px solid #a3a3a3;
+  border: 1px solid var(--ad-muted, #a3a3a3);
   border-radius: 50%;
 }
 
 .diameter {
-  color: #a3a3a3;
+  color: var(--ad-muted, #a3a3a3);
 }
 
 .smallPlatePreview[data-gold],
@@ -229,7 +229,7 @@ button.bulkMaterialToggle {
 
 :global(body) {
   margin: 0;
-  background: #101010;
+  background: var(--ad-page, #101010);
 }
 
 .page {
@@ -239,7 +239,7 @@ button.bulkMaterialToggle {
   max-width: 100rem;
   margin-inline: auto;
   padding: 0.5rem;
-  color: #f5f5f5;
+  color: var(--ad-ink, #f5f5f5);
   font: 400 1rem/1.5 Inter, system-ui, sans-serif;
 
   h1, h2, p {
@@ -262,10 +262,10 @@ button.bulkMaterialToggle {
   justify-items: center;
   gap: 1.25rem;
   color: #303236;
-  font: 400 clamp(1.375rem, 3vw, 1.75rem) / 1.2 Georgia, "Times New Roman", serif;
-  letter-spacing: 0.09em;
+  font-size: clamp(1.625rem, 3.57vw, 2.08rem);
 
-  span { padding-inline-start: 0.09em; }
+
+  span { padding-inline-start: 0.045em; }
 }
 
 .brandIntro {
@@ -301,9 +301,9 @@ button.bulkMaterialToggle {
 .editor {
   min-width: 0;
   padding: 1rem;
-  border: 1px solid #383838;
+  border: 1px solid var(--ad-border, #383838);
   border-radius: 0.75rem;
-  background: #1c1c1c;
+  background: var(--ad-panel, #1c1c1c);
 }
 
 .tabs {
@@ -327,24 +327,24 @@ button.bulkMaterialToggle {
 
   button:focus-visible,
   [role="tabpanel"]:focus-visible {
-    outline: 2px solid #f5f5f5;
+    outline: 2px solid var(--ad-ink, #f5f5f5);
     outline-offset: 2px;
   }
 
   .tabs button,
   fieldset:not(.catalog) button {
     padding: 0.375rem 0.5rem;
-    border: 1px solid #383838;
+    border: 1px solid var(--ad-border, #383838);
     border-radius: 0.375rem;
-    background: #292929;
-    color: #f5f5f5;
+    background: var(--ad-control, #292929);
+    color: var(--ad-ink, #f5f5f5);
     font: inherit;
 
     &[aria-selected="true"],
     &[aria-pressed="true"] {
-      border-color: #c6a66b;
-      background: #c6a66b;
-      color: #101010;
+      border-color: var(--ad-accent, #c6a66b);
+      background: var(--ad-accent, #c6a66b);
+      color: var(--ad-page, #101010);
     }
   }
 
@@ -352,7 +352,7 @@ button.bulkMaterialToggle {
     min-inline-size: 0;
     margin: 0 0 0.75rem;
     padding: 0.5rem;
-    border: 1px solid #383838;
+    border: 1px solid var(--ad-border, #383838);
 
     button {
       margin: 0.125rem;
@@ -374,7 +374,7 @@ button.bulkMaterialToggle {
     align-items: center;
     min-width: 0;
     padding-inline: 0.375rem;
-    border: 1px solid #383838;
+    border: 1px solid var(--ad-border, #383838);
     border-radius: 0.375rem;
   }
 }
@@ -387,7 +387,7 @@ button.bulkMaterialToggle {
 
 .sizing {
   margin-block-end: 1rem;
-  border-bottom: 1px solid #383838;
+  border-bottom: 1px solid var(--ad-border, #383838);
 
   label {
     display: block;
@@ -395,7 +395,7 @@ button.bulkMaterialToggle {
   }
 
   p {
-    color: #a3a3a3;
+    color: var(--ad-muted, #a3a3a3);
   }
 }
 
@@ -405,15 +405,15 @@ button.bulkMaterialToggle {
   min-height: 2.75rem;
   margin-block-end: 0.5rem;
   padding-inline: 0.5rem;
-  border: 1px solid #383838;
+  border: 1px solid var(--ad-border, #383838);
   border-radius: 0.375rem;
-  background: #292929;
-  color: #f5f5f5;
-  color-scheme: dark;
+  background: var(--ad-control, #292929);
+  color: var(--ad-ink, #f5f5f5);
+  color-scheme: inherit;
   font: inherit;
 
   &:focus-visible {
-    outline: 2px solid #f5f5f5;
+    outline: 2px solid var(--ad-ink, #f5f5f5);
     outline-offset: 2px;
   }
 }
@@ -428,13 +428,13 @@ button.bulkMaterialToggle {
 
   select {
     margin: 0;
-    border-color: #65563c;
-    background: #1c1c1c;
+    border-color: var(--ad-trim, #65563c);
+    background: var(--ad-panel, #1c1c1c);
   }
 
   [role="status"]:not(:empty) {
     margin-block: 0.75rem 0;
-    color: #e3c48c;
+    color: var(--ad-highlight, #e3c48c);
   }
 }
 
@@ -463,9 +463,9 @@ button.bulkMaterialToggle {
 .summaryCard {
   min-width: 0;
   padding: clamp(0.875rem, 2vw, 1.25rem);
-  border: 1px solid #383838;
+  border: 1px solid var(--ad-border, #383838);
   border-radius: 0.625rem;
-  background: #292929;
+  background: var(--ad-control, #292929);
 
   h3 {
     margin: 0 0 1rem;
@@ -478,7 +478,7 @@ button.bulkMaterialToggle {
   }
 
   dt {
-    color: #c4c4c4;
+    color: var(--ad-secondary, #c4c4c4);
   }
 }
 
@@ -507,7 +507,7 @@ button.bulkMaterialToggle {
 }
 
 .summaryPrice {
-  border-color: #65563c;
+  border-color: var(--ad-trim, #65563c);
 }
 
 .summaryPrices {
@@ -535,11 +535,11 @@ button.bulkMaterialToggle {
   gap: 0.375rem 0.75rem;
   margin-block-start: 0.25rem;
   padding-block-start: 0.875rem;
-  border-block-start: 1px solid #65563c;
+  border-block-start: 1px solid var(--ad-trim, #65563c);
   font-weight: 600;
 
   dd {
-    color: #e3c48c;
+    color: var(--ad-highlight, #e3c48c);
     font-size: clamp(1.125rem, 2vw, 1.5rem);
   }
 }
@@ -561,13 +561,13 @@ button.bulkMaterialToggle {
   min-height: 44px;
   box-sizing: border-box;
   padding-inline: 0.875rem;
-  border: 1px solid #65563c;
+  border: 1px solid var(--ad-trim, #65563c);
   border-radius: 0.375rem;
-  color: #e3c48c;
+  color: var(--ad-highlight, #e3c48c);
   text-decoration: none;
 
   &:focus-visible {
-    outline: 2px solid #f5f5f5;
+    outline: 2px solid var(--ad-ink, #f5f5f5);
     outline-offset: 2px;
   }
 }
@@ -575,10 +575,10 @@ button.bulkMaterialToggle {
 .renderButton,
 .renderHeader button {
   padding: 0.375rem 0.875rem;
-  border: 1px solid #c6a66b;
+  border: 1px solid var(--ad-accent, #c6a66b);
   border-radius: 0.375rem;
-  background: #c6a66b;
-  color: #101010;
+  background: var(--ad-accent, #c6a66b);
+  color: var(--ad-page, #101010);
   font: inherit;
   cursor: pointer;
 }
@@ -588,10 +588,10 @@ button.bulkMaterialToggle {
   width: min(48rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 1rem;
-  border: 1px solid #65563c;
+  border: 1px solid var(--ad-trim, #65563c);
   border-radius: 0.75rem;
-  background: #1c1c1c;
-  color: #f5f5f5;
+  background: var(--ad-panel, #1c1c1c);
+  color: var(--ad-ink, #f5f5f5);
 
   &::backdrop {
     background: rgb(0 0 0 / 72%);
@@ -619,16 +619,16 @@ button.bulkMaterialToggle {
   max-width: 40rem;
   margin-inline: auto;
   padding: clamp(1rem, 4vw, 2rem);
-  border: 1px solid #65563c;
+  border: 1px solid var(--ad-trim, #65563c);
   border-radius: 0.75rem;
-  background: #1c1c1c;
+  background: var(--ad-panel, #1c1c1c);
 
   h2 {
     font-size: clamp(1.375rem, 4vw, 1.875rem);
   }
 
   p {
-    color: #c4c4c4;
+    color: var(--ad-secondary, #c4c4c4);
   }
 
   button {
@@ -637,7 +637,7 @@ button.bulkMaterialToggle {
 
   button:focus-visible,
   h2:focus-visible {
-    outline: 2px solid #f5f5f5;
+    outline: 2px solid var(--ad-ink, #f5f5f5);
     outline-offset: 2px;
   }
 }
@@ -649,13 +649,13 @@ button.bulkMaterialToggle {
   min-width: 0;
   margin: 1rem 0;
   padding: 0.875rem;
-  border: 1px solid #383838;
+  border: 1px solid var(--ad-border, #383838);
   border-radius: 0.625rem;
-  background: #292929;
+  background: var(--ad-control, #292929);
 
   legend {
     padding-inline: 0.25rem;
-    color: #e3c48c;
+    color: var(--ad-highlight, #e3c48c);
   }
 
   label {
@@ -677,9 +677,9 @@ button.bulkMaterialToggle {
     border: 1px solid #555;
     border-radius: 0.375rem;
     opacity: 1;
-    background: #1c1c1c;
-    color: #e5e5e5;
-    -webkit-text-fill-color: #e5e5e5;
+    background: var(--ad-panel, #1c1c1c);
+    color: var(--ad-value, #e5e5e5);
+    -webkit-text-fill-color: var(--ad-value, #e5e5e5);
     font: inherit;
   }
 }
@@ -688,13 +688,13 @@ button.bulkMaterialToggle {
 .checkoutCode {
   margin-block: 1rem;
   padding: 0.75rem;
-  border: 1px solid #65563c;
+  border: 1px solid var(--ad-trim, #65563c);
   border-radius: 0.5rem;
-  background: #292929;
+  background: var(--ad-control, #292929);
 
   dd {
     margin: 0;
-    color: #e3c48c;
+    color: var(--ad-highlight, #e3c48c);
     font-weight: 600;
   }
 }
@@ -715,10 +715,10 @@ button.bulkMaterialToggle {
   gap: 0.25rem;
   margin-block: 1rem;
   padding-block-start: 0.75rem;
-  border-block-start: 1px solid #383838;
+  border-block-start: 1px solid var(--ad-border, #383838);
 
   span {
-    color: #c4c4c4;
+    color: var(--ad-secondary, #c4c4c4);
     font-size: 0.875rem;
   }
 }
@@ -730,10 +730,10 @@ button.bulkMaterialToggle {
 
 .checkoutBack {
   padding-inline: 0.875rem;
-  border: 1px solid #65563c;
+  border: 1px solid var(--ad-trim, #65563c);
   border-radius: 0.375rem;
   background: transparent;
-  color: #f5f5f5;
+  color: var(--ad-ink, #f5f5f5);
   font: inherit;
   cursor: pointer;
 }
@@ -741,11 +741,11 @@ button.bulkMaterialToggle {
 .checkoutWarranty {
   margin-block: 1rem;
   padding-inline-start: 0.75rem;
-  border-inline-start: 2px solid #c6a66b;
+  border-inline-start: 2px solid var(--ad-accent, #c6a66b);
 
   h3 {
     margin: 0 0 0.25rem;
-    color: #e3c48c;
+    color: var(--ad-highlight, #e3c48c);
     font-size: 1rem;
   }
 
@@ -768,7 +768,7 @@ button.bulkMaterialToggle {
   padding-inline: clamp(0.375rem, 2vw, 0.75rem);
   border: 1px solid #554a38;
   border-radius: 0.5rem;
-  background: #1c1c1c;
+  background: var(--ad-panel, #1c1c1c);
 
   h1 {
     flex: 1;
@@ -808,10 +808,10 @@ button.bulkMaterialToggle {
   min-width: 44px;
   min-height: 44px;
   padding-inline: 0.25rem;
-  border: 1px solid #383838;
+  border: 1px solid var(--ad-border, #383838);
   border-radius: 0.375rem;
-  background: #292929;
-  color: #f5f5f5;
+  background: var(--ad-control, #292929);
+  color: var(--ad-ink, #f5f5f5);
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
@@ -825,7 +825,7 @@ button.bulkMaterialToggle {
   height: 1.25rem;
   padding-inline: 0.1875rem;
   box-sizing: border-box;
-  border: 1px solid #a3a3a3;
+  border: 1px solid var(--ad-muted, #a3a3a3);
   border-radius: 1rem;
 
   &::before {
@@ -833,22 +833,22 @@ button.bulkMaterialToggle {
     width: 0.75rem;
     height: 0.75rem;
     border-radius: 50%;
-    background: #f5f5f5;
+    background: var(--ad-ink, #f5f5f5);
   }
 }
 
 .backgroundControl[aria-checked="true"] .switchTrack {
   justify-content: flex-end;
-  border-color: #c6a66b;
-  background: #c6a66b;
+  border-color: var(--ad-accent, #c6a66b);
+  background: var(--ad-accent, #c6a66b);
 
   &::before {
-    background: #101010;
+    background: var(--ad-page, #101010);
   }
 }
 
 .backgroundControl:focus-visible {
-  outline: 2px solid #f5f5f5;
+  outline: 2px solid var(--ad-ink, #f5f5f5);
   outline-offset: 2px;
 }
 
@@ -863,10 +863,10 @@ button.bulkMaterialToggle {
   gap: 0.5rem;
   min-height: 44px;
   padding: 0.375rem 0.625rem;
-  border: 1px solid #65563c;
+  border: 1px solid var(--ad-trim, #65563c);
   border-radius: 0.5rem;
-  background: #1c1c1c;
-  color: #f5f5f5;
+  background: var(--ad-panel, #1c1c1c);
+  color: var(--ad-ink, #f5f5f5);
   font: inherit;
   cursor: pointer;
 
@@ -884,8 +884,8 @@ button.bulkMaterialToggle {
   min-width: 1.375rem;
   padding-inline: 0.25rem;
   border-radius: 1rem;
-  background: #e3c48c;
-  color: #101010;
+  background: var(--ad-highlight, #e3c48c);
+  color: var(--ad-page, #101010);
   font-size: 0.875rem;
   font-weight: 700;
   text-align: center;
@@ -903,7 +903,7 @@ button.bulkMaterialToggle {
 }
 
 .cartStatus {
-  color: #e3c48c;
+  color: var(--ad-highlight, #e3c48c);
 
   &:empty { margin: 0; }
 }
@@ -927,7 +927,7 @@ button.bulkMaterialToggle {
 .cartMaterials {
   margin-block: 0 1rem;
   padding-inline-start: 1.125rem;
-  color: #c4c4c4;
+  color: var(--ad-secondary, #c4c4c4);
 }
 
 .cartLine,
@@ -941,16 +941,16 @@ button.bulkMaterialToggle {
   flex-wrap: wrap;
   justify-content: space-between;
 
-  strong { color: #e3c48c; }
+  strong { color: var(--ad-highlight, #e3c48c); }
 }
 
 .cartQuantity {
   button {
     min-width: 44px;
-    border: 1px solid #65563c;
+    border: 1px solid var(--ad-trim, #65563c);
     border-radius: 0.375rem;
-    background: #1c1c1c;
-    color: #f5f5f5;
+    background: var(--ad-panel, #1c1c1c);
+    color: var(--ad-ink, #f5f5f5);
     font: inherit;
     cursor: pointer;
   }
@@ -963,7 +963,7 @@ button.bulkMaterialToggle {
 
 .cartToggle:focus-visible,
 .cartPage button:focus-visible {
-  outline: 2px solid #f5f5f5;
+  outline: 2px solid var(--ad-ink, #f5f5f5);
   outline-offset: 2px;
 }
 
@@ -985,9 +985,9 @@ button.bulkMaterialToggle {
   width: clamp(4.75rem, 20vw, 7rem);
   height: auto;
   aspect-ratio: 1;
-  border: 1px solid #65563c;
+  border: 1px solid var(--ad-trim, #65563c);
   border-radius: 0.5rem;
-  background: #1c1c1c;
+  background: var(--ad-panel, #1c1c1c);
   object-fit: cover;
   font-size: 0.75rem;
   text-align: center;
@@ -1055,4 +1055,80 @@ button.bulkMaterialToggle {
       top: calc(var(--top-bar-height) + 0.5rem);
     }
   }
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("./fonts/cormorant-garamond.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.page h1,
+.introBrand,
+.signature {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: 0.045em;
+  line-height: 1.2;
+}
+
+.page .topBar h1 { font-size: clamp(1.125rem, 6vw, 1.7rem); }
+
+.editor {
+  position: relative;
+  isolation: isolate;
+}
+
+.signature {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: -1;
+  font-size: 1.875rem;
+  color: #f4e5ca;
+  opacity: 0.14;
+  pointer-events: none;
+  user-select: none;
+}
+
+.page[data-theme="dark"] { color-scheme: dark; }
+
+:global(body):has(.page[data-theme="light"]) {
+  background: white;
+}
+
+.page[data-theme="light"] {
+  color-scheme: light;
+  --ad-page: white;
+  --ad-panel: white;
+  --ad-control: #f4f4f4;
+  --ad-border: #ddd;
+  --ad-trim: #ccc;
+  --ad-ink: #111;
+  --ad-accent: #111;
+  --ad-highlight: #111;
+  --ad-muted: #636363;
+  --ad-secondary: #505050;
+  --ad-value: #222;
+  --ad-view-radius: 2rem;
+  --ad-view-font: 500 0.8125rem Arial, sans-serif;
+  background: white;
+
+  .signature { color: black; }
+  .topBarMark { filter: brightness(0); }
+  .viewer, .editor, .topBar, .cartToggle, .backgroundControl {
+    border-color: transparent;
+  }
+  .backgroundControl { background: white; }
+  .switchTrack {
+    background: #111;
+    &::before { background: white; }
+  }
+  .editor .tabs button {
+    border-color: transparent;
+    border-radius: 2rem;
+    font-weight: 600;
+  }
+  .material:not([aria-pressed="true"]) .materialName { background: transparent; }
 }

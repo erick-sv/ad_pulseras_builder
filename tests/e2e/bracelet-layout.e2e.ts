@@ -120,3 +120,22 @@ test("restores selected stones and plates without moving keyboard focus", async 
     }
   }
 });
+
+test("starts light, keeps the catalog mounted and remembers dark mode", async ({ page }) => {
+  await page.goto("/tests/e2e/fixtures/bracelet-editor.html");
+  const toggle = page.getByRole("switch", { name: "Modo oscuro" });
+  const editor = page.getByRole("region", { name: "Edición de la pulsera" });
+  await expect(toggle).not.toBeChecked();
+  await expect(editor).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  const signature = editor.getByText("Make it real", { exact: true });
+  await expect(signature).toHaveCSS("position", "absolute");
+  await expect(signature).toHaveCSS("pointer-events", "none");
+  await toggle.press("Space");
+  await expect(editor).toHaveCSS("background-color", "rgb(28, 28, 28)");
+  await expect(editorTab(page, "Catálogo")).toHaveAttribute("aria-selected", "true");
+  await page.reload();
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await page.reload();
+  await expect(toggle).not.toBeChecked();
+});

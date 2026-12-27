@@ -1,3 +1,4 @@
+import { prefersDarkTheme, saveTheme } from "./builderTheme";
 import { plateLabel } from "./plateLabel";
 import { materialLabel } from "./materialLabel";
 import { createStoneDesign } from "../catalog/previewBracelet";
@@ -66,7 +67,13 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
   const addButton = useRef<HTMLButtonElement>(null);
   const cartButton = useRef<HTMLButtonElement>(null);
   const [items, setItems] = useState(readBraceletCart);
-  const [darkBackground, setDarkBackground] = useState(true);
+  const [darkBackground, setDarkBackground] = useState(prefersDarkTheme);
+
+  function toggleTheme() {
+    setDarkBackground(!darkBackground);
+    saveTheme(!darkBackground);
+  }
+
   const [screen, setScreen] = useState<"builder" | "cart" | "checkout">("builder");
   const [checkoutSubtotal, setCheckoutSubtotal] = useState(0);
   const [cartMessage, setCartMessage] = useState("");
@@ -200,7 +207,7 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
     : undefined;
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-theme={darkBackground ? "dark" : "light"}>
       {previewPieces && (
         <div className={styles.brandIntro} aria-hidden="true">
           <div className={styles.introBrand}>
@@ -211,12 +218,12 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
       )}
       <header className={styles.topBar} data-builder={screen === "builder" ? "" : undefined}>
         <img className={styles.topBarMark} src={brandMark} alt="AD" width="44" height="21" />
-        <h1>Configurador de pulseras</h1>
+        <h1>Make it real</h1>
         {screen === "builder" && !preview && (
           <button className={styles.backgroundControl} type="button" role="switch"
-            aria-label="Fondo gris" title="Fondo gris" aria-checked={darkBackground}
-            onClick={() => setDarkBackground((current) => !current)}>
-            <span className={styles.backgroundLabel}>Fondo gris</span>
+            aria-label="Modo oscuro" title="Modo oscuro" aria-checked={darkBackground}
+            onClick={toggleTheme}>
+            <span className={styles.backgroundLabel}>Modo oscuro</span>
             <span className={styles.switchTrack} aria-hidden="true" />
           </button>
         )}
@@ -255,6 +262,9 @@ export function BraceletDemo({ braceletStore, catalog, catalogLabel, previewPiec
           />
         </div>
         <section className={styles.editor} aria-label="Edición de la pulsera">
+          {visibleTab === "catalog" && (
+            <span className={styles.signature} aria-hidden="true">Make it real</span>
+          )}
           <div className={styles.tabs} role="tablist" aria-label="Edición de la pulsera">
             {editorTabs.map(([id, label], index) => (
               <button

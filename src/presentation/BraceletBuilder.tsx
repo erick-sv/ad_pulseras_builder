@@ -1,3 +1,4 @@
+import { prefersDarkTheme } from "./builderTheme";
 import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { createBraceletStore } from "../application/braceletStore";
@@ -101,6 +102,7 @@ function ConfiguredBuilder({ catalog }: { readonly catalog: readonly StoneMateri
 }
 
 export function BraceletBuilder() {
+  const [dark] = useState(prefersDarkTheme);
   const [catalog, setCatalog] = useState<readonly StoneMaterial[]>();
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -117,8 +119,8 @@ export function BraceletBuilder() {
 
   if (catalog) return <ConfiguredBuilder catalog={catalog} />;
   return (
-    <main className={styles.page}>
-      <h1>Configurador de pulseras</h1>
+    <main className={styles.page} data-theme={dark ? "dark" : "light"}>
+      <h1>Make it real</h1>
       <p role="status">{error ? "No se pudo cargar el catálogo de materiales." : "Cargando materiales de AD…"}</p>
       {error && <button type="button" className={styles.renderButton} onClick={() => {
         setError(false);

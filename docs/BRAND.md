@@ -14,3 +14,7 @@ El monograma combina una **A** angular con una **D** curva. Sus trazos se cruzan
 | Grano fino del acabado plateado de la placa chica | [small-plate-silver.webp](../public/assets/brand/small-plate-silver.webp) |
 
 Las fotos de la placa física sirven de referencia para el trazo oscuro y grueso de ambas caras, la plata ligeramente irregular y los bordes pulidos. En el visor se comprueban desde **Frente** y **Atrás**. El render de estudio muestra la cara frontal con la A hacia arriba.
+
+## Make it real
+
+El propietario aprobó Cormorant Garamond Medium para la introducción, el título y la firma del catálogo. La fuente se sirve localmente con licencia SIL OFL 1.1. La firma aparece una sola vez en la esquina inferior derecha del catálogo, al 14 % de opacidad y detrás de los controles. No añade altura, no recibe eventos y queda fuera del visor y del árbol de accesibilidad.
