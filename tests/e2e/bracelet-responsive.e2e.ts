@@ -10,8 +10,13 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   await expect(theme).not.toBeChecked();
   await expect(page.getByRole("heading", { name: "Medidas de la pulsera" })).toHaveCount(0);
   await expect(theme.locator("svg circle")).toHaveCount(1);
+  const track = theme.locator("span");
+  await expect(track).toHaveCSS("background-color", "rgb(17, 17, 17)");
+  await expect(track).toHaveCSS("color", "rgb(255, 255, 255)");
   await theme.click();
   await expect(theme.locator("svg circle")).toHaveCount(0);
+  await expect(track).toHaveCSS("background-color", "rgb(198, 166, 107)");
+  await expect(track).toHaveCSS("color", "rgb(16, 16, 16)");
   await expect(theme.locator("svg path")).toBeVisible();
   await expect(theme).toBeChecked();
   await page.getByRole("combobox", { name: "Circunferencia de muñeca" }).selectOption("20");

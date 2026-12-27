@@ -850,8 +850,8 @@ button.bulkMaterialToggle {
   height: 29px;
   padding: 4px;
   border-radius: 2rem;
-  color: white;
-  background: #f54906;
+  color: var(--ad-page, #101010);
+  background: var(--ad-accent, #c6a66b);
 
   svg { width: 18px; height: 18px; margin-inline: 2px; }
 
@@ -860,14 +860,12 @@ button.bulkMaterialToggle {
     width: 21px;
     height: 21px;
     border-radius: 50%;
-    background: white;
+    background: currentColor;
   }
 }
 
 .backgroundControl[aria-checked="true"] .switchTrack {
   flex-direction: row-reverse;
-  background: #202029;
-  box-shadow: inset 0 0 0 1px #777780;
 }
 
 .backgroundControl:focus-visible {
