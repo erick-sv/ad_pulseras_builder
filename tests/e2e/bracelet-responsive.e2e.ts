@@ -7,6 +7,8 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const theme = page.getByRole("switch", { name: "Modo oscuro" });
+  const random = page.getByRole("region", { name: "Visor 3D" }).getByRole("button", { name: "Generar diseño aleatorio" });
+  await expect(random).toHaveCount(0);
   await expect(theme).not.toBeChecked();
   await expect(page.getByRole("heading", { name: "Medidas de la pulsera" })).toHaveCount(0);
   await expect(theme.locator("svg circle")).toHaveCount(1);
@@ -45,13 +47,18 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   const label = materials.getByText("Ágata negra mate", { exact: true });
   await expect(label).toHaveCSS("animation-name", "none");
   await expect(theme).toBeChecked();
-  const random = page.getByRole("button", { name: "Generar diseño aleatorio" });
   await expect(random).toBeEnabled();
-  expect((await random.boundingBox())!.x).toBeLessThanOrEqual(box.x);
-  expect((await random.boundingBox())!.width).toBeLessThan(195);
-  expect((await random.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height);
+  await expect(random).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(random).toHaveText("");
   await expect(page.getByRole("heading", { name: "Visor 3D" })).toHaveCount(0);
   const canvas = page.getByRole("region", { name: "Visor 3D" }).locator("canvas");
+  const frame = (await canvas.boundingBox())!;
+  const icon = (await random.boundingBox())!;
+  expect(icon.width).toBe(44);
+  expect(icon.height).toBe(44);
+  expect(frame.x + frame.width - icon.x - icon.width).toBeCloseTo(5);
+  expect(frame.y + frame.height - icon.y - icon.height).toBeCloseTo(5);
+  expect((await sizeTab.boundingBox())!.y - frame.y - frame.height).toBeCloseTo(10);
   const toggle = page.getByRole("button", { name: /^Vistas ·/ });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByRole("group", { name: "Ángulos de la pulsera" })).toBeHidden();
@@ -64,4 +71,8 @@ test("keeps compact materials by the viewer and hides angles until requested", a
   await expect.poll(async () => (await materials.boundingBox())!.x)
     .toBeGreaterThan((await canvas.boundingBox())!.x + (await canvas.boundingBox())!.width);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024);
+  await editorTab(page, "Resumen").click();
+  await expect(random).toHaveCount(0);
+  await sizeTab.click();
+  await expect(random).toHaveCount(0);
 });

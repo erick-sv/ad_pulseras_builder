@@ -10,6 +10,7 @@
 }
 
 .canvas {
+  position: relative;
   height: clamp(20rem, calc(55dvh + 4.75rem), 38.75rem);
   min-width: 0;
 }

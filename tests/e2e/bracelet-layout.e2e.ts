@@ -49,8 +49,6 @@ test("navigates catalog and summary by keyboard", async ({ page }) => {
   await expect(catalog).toBeFocused();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Generar diseño aleatorio" })).toBeFocused();
-  await page.keyboard.press("Tab");
   const stone = page.getByRole("button", { name: "Jade · 8 mm · Pieza 1", exact: true });
   await expect(stone).toBeFocused();
   await page.keyboard.press("Enter");
@@ -139,9 +137,9 @@ test("starts light, keeps the catalog mounted and remembers dark mode", async ({
   const title = page.getByRole("heading", { name: "Make it real", level: 1 });
   const size = await title.evaluate((node) => getComputedStyle(node).fontSize);
   const catalogTab = editorTab(page, "Catálogo");
-  await expect(catalogTab).toHaveCSS("border-radius", "32px");
+  expect(await catalogTab.evaluate((tab) => getComputedStyle(tab, "::after").height)).toBe("2px");
   await toggle.press("Space");
-  await expect(catalogTab).toHaveCSS("border-radius", "32px");
+  expect(await catalogTab.evaluate((tab) => getComputedStyle(tab, "::after").height)).toBe("2px");
   await expect(title).toHaveCSS("font-size", size);
   await expect(editor).toHaveCSS("background-color", "rgb(28, 28, 28)");
   await expect(editorTab(page, "Catálogo")).toHaveAttribute("aria-selected", "true");

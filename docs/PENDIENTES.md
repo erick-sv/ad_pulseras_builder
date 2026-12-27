@@ -11,10 +11,6 @@ Al completar una tarea, elimina su fila, actualiza la columna Orden sin cambiar 
 | 1 | 04 | Validar la apariencia con fondos claro y oscuro. | Siguiente |
 | 2 | 19 | Actualizar la documentación y cerrar el incidente de carga móvil del PR #73. | El propietario confirmó la solución en su dispositivo. Falta el cierre documental |
 
-## Tareas pospuestas
-
-- **02** · Revisar botones, espaciados y altura de pestañas cuando se defina la nueva navegación, por decisión del propietario.
-
 ## Otros pendientes del producto
 
 - Contrastar las 32 variantes de 8 mm con muestras físicas para ajustar color, vetas y brillo.
@@ -27,7 +23,7 @@ El builder ya permite agregar diseños a un carrito local con miniaturas, editar
 
 ## Personalización y espacio del builder
 
-- PR #70 · DS-008. Tras la revisión de AG-011 sobre `7624582`, el propietario aprobó el plan correctivo (AR-004) para sustituir la cuadrícula por un carrusel horizontal en móvil, tablet y escritorio y conservar el rediseño. Tras definir la nueva navegación (02), validar visualmente la distancia al visor, las acciones bajo las muestras y la altura de las pestañas. La aprobación del plan no autoriza el merge.
+- PR #70 · DS-008. Tras la revisión de AG-011 sobre `7624582`, el propietario aprobó el plan correctivo (AR-004) para sustituir la cuadrícula por un carrusel horizontal en móvil, tablet y escritorio y conservar el rediseño. El PR #82 recoge la navegación elegida para la tarea 02 y sus comprobaciones de espaciado y altura. La aprobación del plan no autoriza el merge.
 
 - RF-002 y DS-008. El propietario aprobó mover el interruptor de fondo junto al carrito, ampliar el visor y sustituir «Centrar pulsera» por un toque en el fondo o Escape. Encuadre y separación de la barra superior verificados en la tarea 03 (PR #76).
 

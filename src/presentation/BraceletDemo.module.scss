@@ -48,7 +48,6 @@
   margin-block: 0.5rem;
 }
 
-.editor .tabs button,
 .summaryActions .renderButton,
 button.bulkMaterialToggle {
   border-radius: 999px;
@@ -291,7 +290,6 @@ button.bulkMaterialToggle {
   color: #303236;
   font-size: clamp(1.625rem, 3.57vw, 2.08rem);
 
-
   span { padding-inline-start: 0.045em; }
 }
 
@@ -339,6 +337,31 @@ button.bulkMaterialToggle {
   gap: 0.375rem;
   margin-block-end: 1rem;
 
+  button {
+    position: relative;
+    padding: 0.375rem 0.25rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 13px 5px;
+      height: 1px;
+      background: var(--ad-border, #565656);
+    }
+
+    &[aria-selected="true"] {
+      color: var(--ad-accent, #c6a66b);
+      font-weight: 600;
+
+      &::after { height: 2px; background: currentColor; }
+    }
+  }
+
   button:disabled {
     opacity: 0.5;
     cursor: default;
@@ -358,8 +381,6 @@ button.bulkMaterialToggle {
     outline-offset: 2px;
   }
 
-
-  .tabs button,
   fieldset:not(.catalog) button {
     padding: 0.375rem 0.5rem;
     border: 1px solid var(--ad-border, #383838);
@@ -375,8 +396,6 @@ button.bulkMaterialToggle {
       color: var(--ad-page, #101010);
     }
   }
-
-  .tabs button { font-weight: 600; }
 
   fieldset:not(.catalog) {
     min-inline-size: 0;
@@ -578,6 +597,31 @@ button.bulkMaterialToggle {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+
+  button {
+    position: relative;
+    padding: 0.375rem 0.25rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 13px 5px;
+      height: 1px;
+      background: var(--ad-border, #565656);
+    }
+
+    &[aria-selected="true"] {
+      color: var(--ad-accent, #c6a66b);
+      font-weight: 600;
+
+      &::after { height: 2px; background: currentColor; }
+    }
+  }
 
   button:disabled {
     opacity: 0.5;
@@ -1028,9 +1072,6 @@ button.bulkMaterialToggle {
 }
 
 @media (width < 1200px) {
-  .workspace {
-    gap: 0.5rem;
-  }
 
   .viewer,
   .editor {
@@ -1041,7 +1082,7 @@ button.bulkMaterialToggle {
     margin-block-end: 0.5rem;
 
     button {
-      padding: 0.25rem;
+      padding: 0.25rem 0;
       font-size: 0.8125rem;
       line-height: 1.2;
     }
@@ -1053,18 +1094,40 @@ button.bulkMaterialToggle {
 
   .compactTabLabel {
     display: block;
-    font-size: 0.75rem;
+    font-size: clamp(0.6875rem, 3.4vw, 0.75rem);
     font-variant-numeric: tabular-nums;
-  }
-
-  .materialActions:not([hidden]) {
-    margin-block-end: 0;
-    justify-items: left;
   }
 
   .material .diameter {
     display: none;
   }
+}
+
+// Two 2px paddings, two 1px borders and a 4px gap separate the canvas and tabs.
+.workspace {
+  row-gap: 4px;
+
+  .viewer { padding-bottom: 2px; }
+  .editor { padding-top: 2px; }
+}
+
+.shuffle {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ad-accent, #e3c48c);
+  cursor: pointer;
+
+  svg { width: 20px; height: 20px; }
+  &:focus-visible { outline: 2px solid currentColor; }
+  &:disabled { opacity: 0.5; cursor: default; }
 }
 
 @media (768px <= width < 1200px) and (orientation: landscape) {
@@ -1139,9 +1202,6 @@ button.bulkMaterialToggle {
   .signature { color: black; }
   .topBarMark { filter: brightness(0); }
   .viewer, .editor, .topBar, .cartToggle {
-    border-color: transparent;
-  }
-  .editor .tabs button {
     border-color: transparent;
   }
 
