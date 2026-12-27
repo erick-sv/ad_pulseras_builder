@@ -219,11 +219,12 @@ button.bulkMaterialToggle {
 }
 
 .editor fieldset .plateOptions button {
+  align-self: stretch;
   flex: 0 0 9rem;
   scroll-snap-align: start;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 2.5rem auto minmax(2.25rem, auto);
+  grid-template-rows: 2.5rem 1fr minmax(2.25rem, auto);
   overflow-wrap: anywhere;
   text-wrap: balance;
   align-items: center;

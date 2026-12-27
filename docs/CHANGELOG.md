@@ -2,7 +2,7 @@
 
 ## En desarrollo
 
-- RF-013 · El carrusel muestra el total por pulsera en las seis opciones. Plata .925 de 8mm muestra «$3,500 MXN en total» y la de 16mm «$4,000 MXN en total». Se conserva el desglose en Resumen.
+- RF-013 · El carrusel muestra seis tarjetas de igual altura con el total por pulsera alineado. Plata .925 de 8mm muestra «$3,500 MXN en total» y la de 16mm «$4,000 MXN en total». Se conserva el desglose en Resumen.
 
 - RF-013 · Solo en el visor interactivo, las piezas largas de plata y oro se muestran con 7 mm de ancho y el monograma AD en ambas caras, con la misma orientación vertical. Se conservan las medidas físicas de 17 × 9 × 8 mm, las miniaturas, el render de estudio y las piezas chicas.
 
