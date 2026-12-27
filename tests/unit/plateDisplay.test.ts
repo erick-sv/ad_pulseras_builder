@@ -9,7 +9,7 @@ it.each(Object.values(logoPlates))("limits visual changes to long plates in the 
   expect(display.adjusted).toBe(!small);
   expect(display.rotation).toBe(Math.PI);
   expect(display.widthRatio * plate.dimensionsMm[1]).toBeCloseTo(small ? 7.25 : 8);
-  expect(display.thicknessRatio * plate.dimensionsMm[2]).toBeCloseTo(small ? 5.25 : 6);
+  expect(display.thicknessRatio * plate.dimensionsMm[2]).toBeCloseTo(small ? 5.25 : 6.5);
   expect(plateDisplay(plate, small, true)).toEqual({
     adjusted: false, widthRatio: 1, thicknessRatio: 1, rotation: small ? Math.PI : 0,
   });
@@ -24,7 +24,7 @@ it("preserves the original cart projection and restores the viewer after capture
   front.name = frontMark;
   rear.name = rearMark;
   plate.add(front, rear);
-  plate.scale.set(1, 8, 6);
+  plate.scale.set(1, 8, 6.5);
   plate.userData.physicalThicknessScale = 8;
   front.scale.x = 8 / 9;
   front.rotation.z = Math.PI;
@@ -37,7 +37,7 @@ it("preserves the original cart projection and restores the viewer after capture
     throw new Error("capture interrupted");
   })).toThrow("capture interrupted");
   expect(plate.scale.y).toBe(8);
-  expect(plate.scale.z).toBe(6);
+  expect(plate.scale.z).toBe(6.5);
   expect(front.scale.x).toBe(8 / 9);
   expect(front.rotation.z).toBe(Math.PI);
   expect(rear.visible).toBe(true);

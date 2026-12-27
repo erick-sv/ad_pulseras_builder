@@ -2,7 +2,7 @@
 
 ## En desarrollo
 
-- RF-013 · El visor interactivo muestra las piezas largas de plata y oro a 17 × 8 × 6 mm. Se mantienen las dimensiones físicas, el estudio y las miniaturas del carrito.
+- RF-013 · El visor interactivo muestra las piezas largas de plata y oro a 17 × 8 × 6.5 mm. Se mantienen las dimensiones físicas, el estudio y las miniaturas del carrito.
 
 - RF-013 · El carrusel muestra seis tarjetas de igual altura con el total por pulsera alineado. Plata .925 de 8mm muestra «$3,500 MXN en total» y la de 16mm «$4,000 MXN en total». Se conserva el desglose en Resumen.
 

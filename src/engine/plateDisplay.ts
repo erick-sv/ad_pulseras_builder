@@ -11,7 +11,7 @@ export function plateDisplay(plate: LogoPlate, small: boolean, studio: boolean) 
   return {
     adjusted,
     widthRatio: adjusted ? 8 / width : 1,
-    thicknessRatio: adjusted ? 6 / plate.dimensionsMm[2] : 1,
+    thicknessRatio: adjusted ? 6.5 / plate.dimensionsMm[2] : 1,
     rotation: small || adjusted ? Math.PI : 0,
   };
 }
