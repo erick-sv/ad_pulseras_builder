@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- RF-013 · Solo en el visor interactivo, las piezas largas de plata y oro se muestran con 7 mm de ancho y el monograma AD en ambas caras, con la misma orientación vertical. Se conservan las medidas físicas de 17 × 9 × 8 mm, las miniaturas, el render de estudio y las piezas chicas.
+
 - Tarea 02 (PR #82) · RF-002, RF-005 y DS-008. El propietario solicitó habilitar el modo oscuro antes de elegir medidas y mostrar «Generar diseño aleatorio» solo en Catálogo, con flechas sin fondo en la esquina inferior derecha del visor. Se adoptan pestañas subrayadas y una separación vertical de 10 px. Se mantienen la talla, el diámetro, la cantidad de piedras y la pieza con logotipo. El interruptor usa sol y luna. Se retira el título de medidas y se anima el nombre del material seleccionado.
 
 - Tarea 16 · Ampliación aprobada por el propietario (RF-002, DS-002, DS-003 y DS-007). El configurador inicia en modo claro y recuerda el tema elegido desde la barra superior. «Make it real» aparece en la introducción, el título y el fondo del catálogo. Se conserva el visor gris y la paleta dorada en modo oscuro.

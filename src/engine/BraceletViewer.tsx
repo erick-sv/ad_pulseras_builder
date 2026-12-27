@@ -2,6 +2,7 @@ import { Environment, Lightformer, OrbitControls, RoundedBox } from "@react-thre
 import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
 import { Component, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from "react";
 import { BackSide, MathUtils, PCFShadowMap, PerspectiveCamera, RepeatWrapping, Spherical, SRGBColorSpace, TextureLoader, Vector3, type DirectionalLight, type Texture } from "three";
+import { frontMark, plateDisplay, rearMark, viewerPlate, withCartPlate } from "./plateDisplay";
 import styles from "./BraceletViewer.module.scss";
 import { logoPlates, plateVariant, type BraceletPiece } from "../domain/replaceLogoPlate";
 
@@ -101,7 +102,7 @@ function captureThumbnail({ gl, scene, invalidate }: RootState): string | undefi
   const outlineVisible = outline?.visible;
   if (outline) outline.visible = false;
   try {
-    gl.render(scene, camera);
+    withCartPlate(scene, () => gl.render(scene, camera));
     context.drawImage(source, (source.width - crop) / 2, (source.height - crop) / 2,
       crop, crop, 0, 0, thumbnail.width, thumbnail.height);
     return thumbnail.toDataURL("image/jpeg", 0.84);
@@ -385,14 +386,15 @@ function BraceletScene({
           const tint = metal === "Oro 14k Blanco" ? "#f4f1e7" : metal === "Oro 14k Amarillo" ? "#e5b65b" : "#d4d8dc";
           const markAspect = key === logoPlates.chica.name ? 192 / 144 : 512 / 244;
           const isSmallPlate = key === logoPlates.chica.name;
-          const backEngraving = isSmallPlate ? textures[smallPlateBackMark] : undefined;
+          const display = plateDisplay(piece, isSmallPlate, studio);
+          const backEngraving = isSmallPlate ? textures[smallPlateBackMark] : display.adjusted ? engraving : undefined;
           const silverGrain = isSmallPlate ? textures[smallPlateSilver] : undefined;
-          const markRotation = isSmallPlate ? Math.PI : 0;
           const markHeight = 0.43;
           const markWidth = markHeight * markAspect * (width / 8) / (length / 12);
           return (
             <group key={index} position={position} rotation={[0, 0, angle + Math.PI / 2]}
-              scale={[sceneScale * length / 12, sceneScale * width / 8, sceneScale * height / 2]}
+              name={display.adjusted ? viewerPlate : ""}
+              scale={[sceneScale * length / 12, sceneScale * width * display.widthRatio / 8, sceneScale * height / 2]}
               onClick={onSelectPiece ? (event) => {
                 if (event.delta > 6) return;
                 event.stopPropagation();
@@ -410,14 +412,17 @@ function BraceletScene({
                 </RoundedBox>
               )}
               {engraving && (
-                <mesh position={[0, 0, 0.097]} rotation={[0, 0, markRotation]}>
+                <mesh name={frontMark} position={[0, 0, 0.097]} rotation={[0, 0, display.rotation]}
+                  scale={[display.widthRatio, 1, 1]}>
                   <planeGeometry args={[markWidth, markHeight]} />
                   <meshStandardMaterial map={engraving} transparent alphaTest={0.15} depthWrite={false} roughness={0.65} />
                 </mesh>
               )}
               {backEngraving && (
-                <mesh position={[0, 0, -0.097]} rotation={[Math.PI, 0, 0]}>
-                  <planeGeometry args={[markHeight * (280 / 228) * (width / 8) / (length / 12), markHeight]} />
+                // A half turn about X faces the back and shares the rotated front's up vector.
+                <mesh name={rearMark} position={[0, 0, -0.097]} rotation={[Math.PI, 0, 0]}
+                  scale={[display.widthRatio, 1, 1]}>
+                  <planeGeometry args={[isSmallPlate ? markHeight * (280 / 228) * (width / 8) / (length / 12) : markWidth, markHeight]} />
                   <meshStandardMaterial map={backEngraving} transparent alphaTest={0.15} depthWrite={false} roughness={0.65} />
                 </mesh>
               )}
